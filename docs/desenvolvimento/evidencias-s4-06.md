@@ -1,0 +1,49 @@
+# Evidências locais: S4-06 / #80
+
+Verificação em 02/12/2026, branch `feat-80-orquestrador-rastros`, a partir da
+`main` em `0b7fb61`. Dados inteiramente fictícios. Este registro não substitui
+revisão e merge do PR.
+
+## O que foi entregue
+
+- Prazo por agente e total do fluxo: `packages/ai/src/finance_ai/agents/prazos.py`
+  e `grafo.py` (`construir_grafo(..., prazos=PrazosFluxo(...))`).
+- Rastro com IDs consumidos e produzidos por etapa: `EtapaRastro` em
+  `contratos.py` (campos novos com valor padrão; contratos antigos continuam válidos).
+- `executar_fluxo(..., registrar=...)`: entrega a resposta final com o rastro ao chamador.
+- Testes em `tests/test_orquestrador.py` e documento
+  [`orquestrador.md`](../arquitetura/agentes/orquestrador.md).
+
+## Critérios de aceite
+
+| Critério | Evidência |
+|---|---|
+| Quatro etapas identificáveis com entradas e saídas rastreáveis | `RastroTest`: cada etapa lista os IDs que consumiu e produziu, inclusive a rodada de cálculo; só IDs, sem texto nem valores |
+| Timeouts e reprovação com caminhos definidos | `FluxoComPrazosTest`: travamento real de Research, Analysis, Validation e Communication, prazo total esgotado antes de cada etapa, matriz de 4 etapas × (timeout, contrato, exceção) e reprovação |
+| Sem alterar dados sem ferramenta autorizada | `SomenteLeituraTest`: operações de escrita e identidade ou SQL nos parâmetros são recusadas, a Research não é chamada, e o backend só recebe as quatro ferramentas de leitura com a usuária da sessão. Confirmação aplicável: não há escrita no orquestrador (ver S5-03 / #97) |
+
+## Comandos executados
+
+```bash
+python -m pip install --editable './packages/ai[documents,agents]'
+python scripts/exportar_schemas_agentes.py --check
+python -m unittest discover -s tests
+python scripts/verificar_legado.py
+```
+
+`tests/test_orquestrador.py`: 28 testes passando. O conjunto completo roda 261
+testes; em Windows, `test_chunking.test_cli_writes_chunk_report` falha por
+causa do console (sem relação com esta issue), e a CI roda em Linux.
+
+## Decisões para revisar
+
+- Os prazos padrão (20/45/15/45 s por agente, 120 s no total) são uma proposta.
+- "Persistência" foi entendida como rastro serializável na resposta mais o
+  `registrar` opcional, sem modelo nem migração. Uma tabela de rastros entraria com a #99.
+- O orquestrador abandona a thread de um agente que estoura o prazo, em vez de
+  matá-la (limitação do Python); só há agentes de leitura.
+
+## Fora do escopo
+
+Ligação à view de chat, Chroma e Ollama reais (#99), logs sanitizados (#101),
+matriz de cenários (#81) e as sugestões do #129 (#149).

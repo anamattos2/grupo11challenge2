@@ -2,6 +2,7 @@
   "$defs": {
     "EtapaRastro": {
       "additionalProperties": false,
+      "description": "Uma etapa do fluxo: quem rodou, como terminou e o que entrou e saiu.\n\n``consumidos`` e ``produzidos`` ligam as etapas pelos IDs que cada uma\nrecebeu e devolveu (S4-06 / #80): Research produz evidências, Analysis\nconsome evidências e produz afirmações e pedidos de cálculo, Validation\nconsome afirmações e produz as aprovadas, e Communication consome as\naprovadas e produz as que o texto cobre. ``decisao`` só existe na Validation.",
       "properties": {
         "codigo": {
           "anyOf": [
@@ -16,6 +17,32 @@
           "default": null,
           "title": "Codigo"
         },
+        "consumidos": {
+          "default": [],
+          "items": {
+            "pattern": "^(doc:[0-9a-f]{16,64}|fin:[a-z_]{3,40}:[0-9a-f]{12}|a[0-9]{1,3}|c[0-9]{1,2})$",
+            "type": "string"
+          },
+          "title": "Consumidos",
+          "type": "array"
+        },
+        "decisao": {
+          "anyOf": [
+            {
+              "enum": [
+                "aprovada",
+                "aprovada_com_alertas",
+                "reprovada"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decisao"
+        },
         "duracao_ms": {
           "minimum": 0,
           "title": "Duracao Ms",
@@ -23,6 +50,15 @@
         },
         "papel": {
           "$ref": "#/$defs/Papel"
+        },
+        "produzidos": {
+          "default": [],
+          "items": {
+            "pattern": "^(doc:[0-9a-f]{16,64}|fin:[a-z_]{3,40}:[0-9a-f]{12}|a[0-9]{1,3}|c[0-9]{1,2})$",
+            "type": "string"
+          },
+          "title": "Produzidos",
+          "type": "array"
         },
         "status": {
           "pattern": "^[a-z_]{2,40}$",

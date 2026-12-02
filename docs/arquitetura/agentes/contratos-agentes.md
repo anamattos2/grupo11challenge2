@@ -279,7 +279,8 @@ diagrama estiverem desatualizados em relação ao código.
 
 | Pendência | Onde resolver |
 |---|---|
-| Valores de timeout por etapa, tempo total, checkpointer e rastros (LangSmith ou equivalente) | S4-06 / #80 (P09 da arquitetura) |
+| Timeouts por etapa, tempo total e rastros com IDs | Feito na S4-06 / #80: [orquestrador](orquestrador.md) |
+| Checkpointer e rastros em LangSmith ou equivalente | Fora da S4-06: o rastro vai na `RespostaFinal` e em `registrar`; persistência fica para a #99 (decisão do grupo) |
 | Prompt e LLM de Analysis e Communication (LangChain + Ollama, como na S4-02) | Issues dos agentes + P03 |
 | Implementação da Validation (regras acima) | Issue da Validation |
 | Lacunas de uma análise parcial já entram em `RespostaFinal.limites`; a redação delas | S4-05 (Communication) |

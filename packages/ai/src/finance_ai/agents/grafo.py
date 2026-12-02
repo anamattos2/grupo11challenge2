@@ -6,9 +6,10 @@ pelas funções ``apos_*``. As arestas condicionais só leem essa transição.
 Assim, a regra de negócio fica em funções puras e testáveis, e o LangGraph
 cuida da execução, do estado e da visualização.
 
-Os agentes entram por injeção (``Agentes``). Nesta issue eles são falsos nos
-testes; as implementações reais chegam nas issues de cada agente, e timeouts,
-persistência e rastros completos ficam para o orquestrador (S4-06 / #80).
+Os agentes entram por injeção (``Agentes``). Cada um roda com prazo próprio e
+o fluxo todo tem um prazo total (``PrazosFluxo``, S4-06 / #80); cada etapa do
+rastro lista os IDs que consumiu e produziu, e um ``registrar`` opcional recebe
+a resposta final para o chamador guardar o rastro onde quiser.
 
 Uso::
 
@@ -41,6 +42,7 @@ from .contratos import (
     SaidaPesquisa,
     SaidaValidacao,
 )
+from .prazos import PRAZOS_PADRAO, PrazosFluxo, executar_com_prazo
 from .fluxo import (
     MAX_RODADAS_CALCULO,
     MAX_REVISOES_PADRAO,
@@ -88,33 +90,56 @@ class EstadoFluxo(TypedDict, total=False):
     rodadas_calculo: int
     calculos_pedidos: tuple[str, ...]
     transicao: Transicao
+    prazo_final: float
+    """Instante (``time.monotonic``) em que o prazo total do fluxo termina."""
     # O redutor operator.add faz o LangGraph ACUMULAR as etapas de cada nó.
     etapas: Annotated[tuple[EtapaRastro, ...], operator.add]
     resposta: RespostaFinal
 
 
-def _executar_agente(papel: Papel, chamada: Callable[[], object], modelo, status_de):
+def _unicos(ids) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(ids))
+
+
+def _executar_agente(papel: Papel, chamada: Callable[[], object], modelo, status_de, *,
+                     prazo_s: float | None = None, restante_s: float | None = None,
+                     consumidos: tuple[str, ...] = (),
+                     produzidos_de: Callable[[object], tuple[str, ...]] = lambda saida: (),
+                     decisao_de: Callable[[object], str | None] = lambda saida: None):
     """Chama o agente, valida a saída e devolve (saida, etapa, transicao_de_falha).
 
     ``ler_contrato`` revalida a saída a partir de uma cópia: o estado nunca
     guarda o objeto que o agente devolveu, e sim um objeto novo e imutável.
+
+    O agente tem ``prazo_s`` segundos, e nunca mais do que ``restante_s`` do
+    prazo total. Sem tempo restante, ele nem é chamado. Estourar o prazo vira
+    ``tempo_esgotado``, o mesmo caminho de um ``TimeoutError`` do agente.
     """
     inicio = time.perf_counter()
-    try:
-        saida = ler_contrato(modelo, chamada())
-        falha = None
-        status, codigo = status_de(saida), None
-    except (ContratoInvalido, ValidationError):
-        saida, falha = None, falha_de_etapa(papel, contrato=True)
-        status, codigo = "erro", "contrato_invalido"
-    except TimeoutError:
-        saida, falha = None, falha_de_etapa(papel, tempo_esgotado=True)
-        status, codigo = "erro", "tempo_esgotado"
-    except Exception:  # noqa: BLE001 - qualquer erro de agente vira falha controlada
-        saida, falha = None, falha_de_etapa(papel)
-        status, codigo = "erro", "excecao"
+    prazos = [p for p in (prazo_s, restante_s) if p is not None]
+    saida = falha = None
+    produzidos: tuple[str, ...] = ()
+    decisao = None
+    if restante_s is not None and restante_s <= 0:
+        falha = falha_de_etapa(papel, tempo_esgotado=True)
+        status, codigo = "erro", "tempo_total_esgotado"
+    else:
+        try:
+            saida = ler_contrato(modelo, executar_com_prazo(chamada, min(prazos) if prazos else None))
+            status, codigo = status_de(saida), None
+            produzidos, decisao = _unicos(produzidos_de(saida)), decisao_de(saida)
+        except (ContratoInvalido, ValidationError):
+            saida, falha = None, falha_de_etapa(papel, contrato=True)
+            status, codigo = "erro", "contrato_invalido"
+        except TimeoutError:
+            saida, falha = None, falha_de_etapa(papel, tempo_esgotado=True)
+            status, codigo = "erro", "tempo_esgotado"
+        except Exception:  # noqa: BLE001 - qualquer erro de agente vira falha controlada
+            saida, falha = None, falha_de_etapa(papel)
+            status, codigo = "erro", "excecao"
     etapa = EtapaRastro(papel=papel, status=status, codigo=codigo,
-                        duracao_ms=max(0, round((time.perf_counter() - inicio) * 1000)))
+                        duracao_ms=max(0, round((time.perf_counter() - inicio) * 1000)),
+                        consumidos=_unicos(consumidos), produzidos=produzidos, decisao=decisao)
     return saida, etapa, falha
 
 
@@ -144,25 +169,41 @@ def _protegido(papel: Papel, no: Callable[[EstadoFluxo], dict]) -> Callable[[Est
     return envolvido
 
 
+def _ids_evidencias(pesquisa: SaidaPesquisa) -> tuple[str, ...]:
+    return tuple(e.id for e in pesquisa.evidencias)
+
+
 def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO,
-                    max_rodadas_calculo: int = MAX_RODADAS_CALCULO):
+                    max_rodadas_calculo: int = MAX_RODADAS_CALCULO,
+                    prazos: PrazosFluxo = PRAZOS_PADRAO):
     # Cada agente recebe CÓPIAS (``.copia()``) do que está no estado. Mesmo que
     # um agente tente alterar a entrada, o estado e as outras etapas não mudam.
+
+    def restante(estado: EstadoFluxo) -> float | None:
+        final = estado.get("prazo_final")
+        return None if final is None else final - time.monotonic()
 
     def no_pesquisa(estado: EstadoFluxo) -> dict:
         transicao = estado.get("transicao")
         calculos = transicao.calculos if transicao else ()
         entrada = EntradaPesquisa(contexto=estado["contexto"].copia(), pergunta=estado["pergunta"],
                                   chamadas_solicitadas=chamadas_para_calculos(calculos))
-        saida, etapa, falha = _executar_agente(Papel.RESEARCH, lambda: agentes.research(entrada),
-                                               SaidaPesquisa, lambda s: s.status)
+        # O prazo total começa na primeira etapa e vale para as rodadas seguintes.
+        prazo_final = estado.get("prazo_final")
+        if prazo_final is None and prazos.total is not None:
+            prazo_final = time.monotonic() + prazos.total
+        inicio = {} if prazo_final is None else {"prazo_final": prazo_final}
+        saida, etapa, falha = _executar_agente(
+            Papel.RESEARCH, lambda: agentes.research(entrada), SaidaPesquisa, lambda s: s.status,
+            prazo_s=prazos.research, restante_s=None if prazo_final is None else prazo_final - time.monotonic(),
+            consumidos=tuple(p.id for p in calculos), produzidos_de=_ids_evidencias)
         if falha:
-            return {"etapas": (etapa,), "transicao": falha}
+            return {**inicio, "etapas": (etapa,), "transicao": falha}
         if not calculos:
-            return {"pesquisa": saida, "etapas": (etapa,), "transicao": apos_pesquisa(saida)}
+            return {**inicio, "pesquisa": saida, "etapas": (etapa,), "transicao": apos_pesquisa(saida)}
         # Rodada de cálculo: junta com a pesquisa original e volta à Analysis.
         mesclada = mesclar_pesquisas(estado["pesquisa"], saida)
-        return {"pesquisa": mesclada, "etapas": (etapa,), "transicao": apos_pesquisa(mesclada),
+        return {**inicio, "pesquisa": mesclada, "etapas": (etapa,), "transicao": apos_pesquisa(mesclada),
                 "rodadas_calculo": estado.get("rodadas_calculo", 0) + 1,
                 "calculos_pedidos": estado.get("calculos_pedidos", ()) + tuple(p.id for p in calculos)}
 
@@ -173,8 +214,11 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
         entrada = EntradaAnalise(contexto=estado["contexto"].copia(), pergunta=estado["pergunta"],
                                  pesquisa=estado["pesquisa"].copia(), feedback_validacao=feedback,
                                  calculos_ja_pedidos=estado.get("calculos_pedidos", ()))
-        saida, etapa, falha = _executar_agente(Papel.ANALYSIS, lambda: agentes.analysis(entrada),
-                                               SaidaAnalise, lambda s: s.status)
+        saida, etapa, falha = _executar_agente(
+            Papel.ANALYSIS, lambda: agentes.analysis(entrada), SaidaAnalise, lambda s: s.status,
+            prazo_s=prazos.analysis, restante_s=restante(estado),
+            consumidos=_ids_evidencias(estado["pesquisa"]),
+            produzidos_de=lambda s: tuple(a.id for a in s.afirmacoes) + tuple(c.id for c in s.calculos))
         if falha:
             return {"etapas": (etapa,), "transicao": falha}
         proxima = apos_analise(saida, estado.get("rodadas_calculo", 0), max_rodadas_calculo,
@@ -184,8 +228,11 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
     def no_validacao(estado: EstadoFluxo) -> dict:
         entrada = EntradaValidacao(contexto=estado["contexto"].copia(), pergunta=estado["pergunta"],
                                    pesquisa=estado["pesquisa"].copia(), analise=estado["analise"].copia())
-        saida, etapa, falha = _executar_agente(Papel.VALIDATION, lambda: agentes.validation(entrada),
-                                               SaidaValidacao, lambda s: s.decisao)
+        saida, etapa, falha = _executar_agente(
+            Papel.VALIDATION, lambda: agentes.validation(entrada), SaidaValidacao, lambda s: s.decisao,
+            prazo_s=prazos.validation, restante_s=restante(estado),
+            consumidos=tuple(a.id for a in estado["analise"].afirmacoes),
+            produzidos_de=lambda s: s.afirmacoes_aprovadas, decisao_de=lambda s: s.decisao)
         if falha:
             return {"etapas": (etapa,), "transicao": falha}
         revisoes = estado.get("revisoes", 0)
@@ -201,8 +248,11 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
         entrada = EntradaComunicacao(contexto=estado["contexto"].copia(), pergunta=estado["pergunta"],
                                      pesquisa=estado["pesquisa"].copia(), analise=estado["analise"].copia(),
                                      validacao=estado["validacao"].copia())
-        saida, etapa, _falha = _executar_agente(Papel.COMMUNICATION, lambda: agentes.communication(entrada),
-                                                SaidaComunicacao, lambda s: "ok")
+        saida, etapa, _falha = _executar_agente(
+            Papel.COMMUNICATION, lambda: agentes.communication(entrada), SaidaComunicacao, lambda s: "ok",
+            prazo_s=prazos.communication, restante_s=restante(estado),
+            consumidos=estado["validacao"].afirmacoes_aprovadas,
+            produzidos_de=lambda s: tuple(i for p in s.paragrafos for i in p.afirmacoes_ids))
         # O conteúdo já foi aprovado: se a redação falhar, a resposta sai com o
         # texto literal das afirmações aprovadas, em vez de virar falha.
         return {"comunicacao": saida, "etapas": (etapa,), "transicao": Transicao(proxima=Etapa.RESPONDIDA)}
@@ -260,16 +310,27 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
     return grafo.compile()
 
 
-def executar_fluxo(grafo, contexto: ContextoAutorizado, pergunta: str) -> RespostaFinal:
-    """Sempre devolve uma ``RespostaFinal`` válida; nunca deixa exceção escapar."""
+def executar_fluxo(grafo, contexto: ContextoAutorizado, pergunta: str, *,
+                   registrar: Callable[[RespostaFinal], None] | None = None) -> RespostaFinal:
+    """Sempre devolve uma ``RespostaFinal`` válida; nunca deixa exceção escapar.
+
+    ``registrar`` recebe a resposta final, com o rastro em ``etapas``, para o
+    chamador guardá-la (arquivo, log, banco). Se ele falhar, a resposta sai igual.
+    """
     try:
         estado = grafo.invoke({"contexto": contexto, "pergunta": pergunta, "revisoes": 0,
                                "feedback_validacao": (), "rodadas_calculo": 0, "calculos_pedidos": (),
                                "etapas": ()})
-        return estado["resposta"]
+        resposta = estado["resposta"]
     except Exception:  # noqa: BLE001 - rede de segurança final
         etapa = EtapaRastro(papel=Papel.ORQUESTRADOR, status="erro", duracao_ms=0, codigo="erro_interno")
-        return resposta_segura(contexto, Etapa.FALHA, MotivoEncerramento.ERRO_INTERNO, (etapa,))
+        resposta = resposta_segura(contexto, Etapa.FALHA, MotivoEncerramento.ERRO_INTERNO, (etapa,))
+    if registrar is not None:
+        try:
+            registrar(resposta)
+        except Exception:  # noqa: BLE001 - guardar o rastro nunca muda a resposta
+            pass
+    return resposta
 
 
 def diagrama_mermaid() -> str:
