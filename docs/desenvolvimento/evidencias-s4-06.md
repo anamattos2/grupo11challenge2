@@ -1,7 +1,7 @@
 # Evidências locais: S4-06 / #80
 
 Verificação em 02/12/2026, branch `feat-80-orquestrador-rastros`, a partir da
-`main` em `0b7fb61`. Dados inteiramente fictícios. Este registro não substitui
+`main` em `dbb7685` (merge do #129). Dados inteiramente fictícios. Este registro não substitui
 revisão e merge do PR.
 
 ## O que foi entregue
@@ -11,6 +11,8 @@ revisão e merge do PR.
 - Rastro com IDs consumidos e produzidos por etapa: `EtapaRastro` em
   `contratos.py` (campos novos com valor padrão; contratos antigos continuam válidos).
 - `executar_fluxo(..., registrar=...)`: entrega a resposta final com o rastro ao chamador.
+- Exemplos novos: `RespostaFinal.respondida.json` (com rastro de IDs) e o inválido
+  `RespostaFinal.rastro_com_texto.json`.
 - Testes em `tests/test_orquestrador.py` e documento
   [`orquestrador.md`](../arquitetura/agentes/orquestrador.md).
 
@@ -32,8 +34,10 @@ python scripts/verificar_legado.py
 ```
 
 `tests/test_orquestrador.py`: 28 testes passando. O conjunto completo roda 261
-testes; em Windows, `test_chunking.test_cli_writes_chunk_report` falha por
-causa do console (sem relação com esta issue), e a CI roda em Linux.
+testes (`--check` dos schemas e `pip check` sem pendências). Em Windows, o
+`tests.test_chunking` tem 1 erro (`process.stdout` volta `None` em
+`test_cli_writes_chunk_report`) que **também ocorre na `main`**, sem as
+mudanças deste PR; a CI roda em Linux.
 
 ## Decisões para revisar
 

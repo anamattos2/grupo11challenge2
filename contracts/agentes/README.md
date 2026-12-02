@@ -50,7 +50,7 @@ de exemplo é gerada pela própria `fluxo.montar_resposta`.
 | [`RespostaFinal.abstencao.json`](exemplos/validos/RespostaFinal.abstencao.json) | Sem evidências: o sistema prefere não responder. |
 | [`RespostaFinal.falha.json`](exemplos/validos/RespostaFinal.falha.json) | Tempo esgotado na Analysis. |
 | [`RespostaFinal.pedido_complemento.json`](exemplos/validos/RespostaFinal.pedido_complemento.json) | Pede à usuária o dado que falta. |
-| [`RespostaFinal.respondida.json`](exemplos/validos/RespostaFinal.respondida.json) | Texto, citações, fontes e ligações montados pelo orquestrador. |
+| [`RespostaFinal.respondida.json`](exemplos/validos/RespostaFinal.respondida.json) | Texto, citações, fontes e ligações montados pelo orquestrador, com o rastro de IDs de cada etapa. |
 | [`RespostaFinal.respondida_literal.json`](exemplos/validos/RespostaFinal.respondida_literal.json) | Redação trouxe número inexistente; saiu o texto literal das afirmações. |
 | [`SaidaAnalise.analisada.json`](exemplos/validos/SaidaAnalise.analisada.json) | Duas afirmações, cada uma com sua evidência. |
 | [`SaidaAnalise.dados_insuficientes.json`](exemplos/validos/SaidaAnalise.dados_insuficientes.json) | Falta marcar categorias essenciais. |
@@ -79,6 +79,7 @@ de exemplo é gerada pela própria `fluxo.montar_resposta`.
 | [`RespostaFinal.abstencao_com_fontes.json`](exemplos/invalidos/RespostaFinal.abstencao_com_fontes.json) | Só resposta aprovada cita fontes. | `value_error` |
 | [`RespostaFinal.respondida_sem_fontes.json`](exemplos/invalidos/RespostaFinal.respondida_sem_fontes.json) | Resposta sem fonte não pode sair como respondida. | `value_error` |
 | [`RespostaFinal.respondida_sem_ligacoes.json`](exemplos/invalidos/RespostaFinal.respondida_sem_ligacoes.json) | Resposta aprovada mostra qual evidência sustenta cada afirmação. | `value_error` |
+| [`RespostaFinal.rastro_com_texto.json`](exemplos/invalidos/RespostaFinal.rastro_com_texto.json) | O rastro só guarda IDs: texto livre ou valor financeiro é recusado. | `string_pattern_mismatch` |
 | [`SaidaAnalise.afirmacao_sem_evidencia.json`](exemplos/invalidos/SaidaAnalise.afirmacao_sem_evidencia.json) | Toda afirmação precisa de ao menos uma evidência. | `too_short` |
 | [`SaidaAnalise.afirmacoes_repetidas.json`](exemplos/invalidos/SaidaAnalise.afirmacoes_repetidas.json) | IDs de afirmação únicos. | `value_error` |
 | [`SaidaAnalise.precisa_calculo_sem_pedido.json`](exemplos/invalidos/SaidaAnalise.precisa_calculo_sem_pedido.json) | 'precisa_calculo' exige pedidos. | `value_error` |

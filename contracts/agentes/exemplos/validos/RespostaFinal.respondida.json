@@ -42,25 +42,55 @@
         "papel": "research",
         "status": "concluida",
         "duracao_ms": 45,
-        "codigo": null
+        "codigo": null,
+        "consumidos": [],
+        "produzidos": [
+          "fin:resumo_transacoes:53dd2d27e384",
+          "doc:4ca5959e85ae1899"
+        ]
       },
       {
         "papel": "analysis",
         "status": "analisada",
         "duracao_ms": 900,
-        "codigo": null
+        "codigo": null,
+        "consumidos": [
+          "fin:resumo_transacoes:53dd2d27e384",
+          "doc:4ca5959e85ae1899"
+        ],
+        "produzidos": [
+          "a1",
+          "a2"
+        ]
       },
       {
         "papel": "validation",
         "status": "aprovada",
         "duracao_ms": 15,
-        "codigo": null
+        "codigo": null,
+        "consumidos": [
+          "a1",
+          "a2"
+        ],
+        "produzidos": [
+          "a1",
+          "a2"
+        ],
+        "decisao": "aprovada"
       },
       {
         "papel": "communication",
         "status": "ok",
         "duracao_ms": 700,
-        "codigo": null
+        "codigo": null,
+        "consumidos": [
+          "a1",
+          "a2"
+        ],
+        "produzidos": [
+          "a1",
+          "a2"
+        ]
       }
     ]
   }

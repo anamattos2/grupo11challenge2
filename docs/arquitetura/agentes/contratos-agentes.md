@@ -167,6 +167,13 @@ Especificação executável em duas camadas:
   condicionais só leem essa transição. O estado (`EstadoFluxo`) acumula as
   etapas com um redutor, o que dá o rastro da resposta final.
 
+Cada `EtapaRastro` da resposta traz `papel`, `status`, `codigo` e `duracao_ms` e,
+desde a S4-06 (#80), os campos opcionais `consumidos` e `produzidos` (listas de
+IDs de evidência, afirmação ou pedido de cálculo, nunca texto ou valores) e
+`decisao` (só na Validation). Os campos novos têm valor padrão, então a mudança é
+aditiva e a versão do contrato continua `1.0`. Quem lê `RespostaFinal.etapas`
+(PWA, logs) deve aceitar esses campos. Detalhes em [orquestrador](orquestrador.md).
+
 O diagrama abaixo é a versão comentada. A versão gerada pelo próprio grafo
 (`get_graph().draw_mermaid()`) fica em
 [`contracts/agentes/fluxo.mmd`](../../../contracts/agentes/fluxo.mmd), e um
