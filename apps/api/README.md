@@ -99,6 +99,24 @@ Agentes usam apenas as ferramentas permitidas, com parâmetros tipados, e a usu�
 sempre da sessão. Ferramentas, resultados e erros estão em
 [contracts/consultas-financeiras.md](../../contracts/consultas-financeiras.md).
 
+## Chat com os agentes
+
+`POST /api/chat/perguntas` roda o fluxo de quatro agentes para a usuária da
+sessão. Regras e formato em [contracts/chat.md](../../contracts/chat.md).
+Exige `pip install --editable './packages/ai[agents]'` (ver o guia de instalação).
+
+| Variável | Padrão | Efeito |
+|---|---|---|
+| `CHAT_MODO` | `fixtures` | `fixtures`: dados e documentos fictícios, sem Chroma nem Ollama. `integrado`: dados reais da usuária (BE-06) e busca no Chroma |
+| `CHAT_CHROMA_DB` | vazio | Pasta do banco Chroma (obrigatória no modo `integrado`) |
+| `CHAT_CHROMA_COLECAO` | vazio | Nome da coleção do índice (obrigatória no modo `integrado`) |
+| `CHAT_CATALOGO` | `knowledge/catalogo.json` | Catálogo com os títulos dos documentos citados |
+| `CHAT_OLLAMA_MODELO` | vazio | Modelo do Ollama para planejar e redigir (por exemplo `qwen2.5:7b`). Vazio: só regras. `OLLAMA_BASE_URL` indica o servidor |
+| `CHAT_PRAZO_TOTAL`, `CHAT_PRAZO_AGENTE` | prazos padrão | Segundos de cada agente e do fluxo todo (ver [orquestrador](../../docs/arquitetura/agentes/orquestrador.md)) |
+
+Cada pergunta gera uma linha JSON no logger `chat` (ID de correlação, usuária,
+estado, motivo e duração por etapa; nunca a pergunta nem a resposta).
+
 ## Contrato OpenAPI
 
 Ao alterar uma rota ou schema, atualize o contrato versionado em

@@ -321,7 +321,7 @@
         "title": "CsrfOut",
         "type": "object"
       },
-      "ErroOut": {
+      "ErroIAOut": {
         "properties": {
           "codigo": {
             "title": "Codigo",
@@ -334,6 +334,19 @@
         },
         "required": [
           "codigo",
+          "detail"
+        ],
+        "title": "ErroIAOut",
+        "type": "object"
+      },
+      "ErroOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
           "detail"
         ],
         "title": "ErroOut",
@@ -354,6 +367,68 @@
           "detail"
         ],
         "title": "ErroValidacaoOut",
+        "type": "object"
+      },
+      "EtapaOut": {
+        "description": "Rastro de uma etapa: só IDs, nunca texto nem valores.",
+        "properties": {
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "consumidos": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Consumidos",
+            "type": "array"
+          },
+          "decisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decisao"
+          },
+          "duracao_ms": {
+            "title": "Duracao Ms",
+            "type": "integer"
+          },
+          "papel": {
+            "title": "Papel",
+            "type": "string"
+          },
+          "produzidos": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Produzidos",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "papel",
+          "status",
+          "duracao_ms"
+        ],
+        "title": "EtapaOut",
         "type": "object"
       },
       "ExtracaoOut": {
@@ -593,6 +668,24 @@
         "title": "FiltrosReservaIn",
         "type": "object"
       },
+      "FonteOut": {
+        "properties": {
+          "evidencia_id": {
+            "title": "Evidencia Id",
+            "type": "string"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidencia_id",
+          "rotulo"
+        ],
+        "title": "FonteOut",
+        "type": "object"
+      },
       "HealthOut": {
         "properties": {
           "database": {
@@ -609,6 +702,27 @@
           "database"
         ],
         "title": "HealthOut",
+        "type": "object"
+      },
+      "LigacaoOut": {
+        "properties": {
+          "afirmacao_id": {
+            "title": "Afirmacao Id",
+            "type": "string"
+          },
+          "evidencias_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidencias Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "afirmacao_id",
+          "evidencias_ids"
+        ],
+        "title": "LigacaoOut",
         "type": "object"
       },
       "ListaMovimentacoesOut": {
@@ -947,6 +1061,25 @@
         "title": "PerfilOut",
         "type": "object"
       },
+      "PerguntaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "pergunta": {
+            "examples": [
+              "Quanto gastei com despesas essenciais em outubro?"
+            ],
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Pergunta",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pergunta"
+        ],
+        "title": "PerguntaIn",
+        "type": "object"
+      },
       "PeriodoOut": {
         "properties": {
           "fim": {
@@ -1094,6 +1227,110 @@
           "atualizado_em"
         ],
         "title": "ReservaOut",
+        "type": "object"
+      },
+      "RespostaChatOut": {
+        "properties": {
+          "correlation_id": {
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "respondida",
+              "abstencao",
+              "pedido_complemento",
+              "falha"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "etapas": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EtapaOut"
+            },
+            "title": "Etapas",
+            "type": "array"
+          },
+          "fontes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FonteOut"
+            },
+            "title": "Fontes",
+            "type": "array"
+          },
+          "ligacoes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LigacaoOut"
+            },
+            "title": "Ligacoes",
+            "type": "array"
+          },
+          "limites": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Limites",
+            "type": "array"
+          },
+          "modo": {
+            "enum": [
+              "integrado",
+              "fixtures"
+            ],
+            "title": "Modo",
+            "type": "string"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "perguntas_complemento": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Perguntas Complemento",
+            "type": "array"
+          },
+          "redacao": {
+            "anyOf": [
+              {
+                "enum": [
+                  "communication",
+                  "literal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redacao"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "correlation_id",
+          "estado",
+          "texto",
+          "modo"
+        ],
+        "title": "RespostaChatOut",
         "type": "object"
       },
       "ResultadoContasOut": {
@@ -2387,6 +2624,84 @@
         "summary": "Editar Categoria",
         "tags": [
           "categorias"
+        ]
+      }
+    },
+    "/api/chat/perguntas": {
+      "post": {
+        "description": "Responde a pergunta com o fluxo de quatro agentes, para a usuária da sessão.",
+        "operationId": "chat_api_perguntar",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaChatOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroValidacaoOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroIAOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Perguntar",
+        "tags": [
+          "chat"
         ]
       }
     },

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "autenticacao",
     "financas",
     "comprovantes",
+    "chat",
 ]
 
 MIDDLEWARE = [
@@ -102,3 +103,25 @@ COMPROVANTES_ENVIOS_POR_HORA = int(os.environ.get("COMPROVANTES_ENVIOS_POR_HORA"
 COMPROVANTES_OCR_MOTOR = os.environ.get("COMPROVANTES_OCR_MOTOR", "tesseract")
 COMPROVANTES_OCR_IDIOMA = os.environ.get("COMPROVANTES_OCR_IDIOMA", "por")
 COMPROVANTES_OCR_TEMPO_LIMITE_S = float(os.environ.get("COMPROVANTES_OCR_TEMPO_LIMITE_S", "20"))
+
+
+# Chat com os agentes (S6-01 / #99). "fixtures" usa dados fictícios, sem Chroma nem Ollama;
+# "integrado" lê os dados reais da usuária (BE-06) e busca no índice Chroma.
+CHAT_MODO = os.environ.get("CHAT_MODO", "fixtures")
+if CHAT_MODO not in ("fixtures", "integrado"):
+    raise ImproperlyConfigured("CHAT_MODO deve ser 'fixtures' ou 'integrado'.")
+CHAT_CHROMA_DB = os.environ.get("CHAT_CHROMA_DB", "")
+CHAT_CHROMA_COLECAO = os.environ.get("CHAT_CHROMA_COLECAO", "")
+CHAT_CATALOGO = Path(os.environ.get("CHAT_CATALOGO", BASE_DIR.parent.parent / "knowledge" / "catalogo.json"))
+CHAT_OLLAMA_MODELO = os.environ.get("CHAT_OLLAMA_MODELO", "")  # vazio: sem LLM, só regras
+CHAT_PRAZO_TOTAL = float(os.environ["CHAT_PRAZO_TOTAL"]) if os.environ.get("CHAT_PRAZO_TOTAL") else None
+CHAT_PRAZO_AGENTE = float(os.environ["CHAT_PRAZO_AGENTE"]) if os.environ.get("CHAT_PRAZO_AGENTE") else None
+
+# Uma linha JSON por pergunta no logger "chat", sem pergunta nem resposta (ver contracts/chat.md).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"simples": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simples"}},
+    "loggers": {"chat": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+}

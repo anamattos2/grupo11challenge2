@@ -117,8 +117,12 @@ Crie o ambiente virtual e instale as dependências:
 ```bash
 python3 -m venv .venv-api
 .venv-api/bin/python -m pip install -r apps/api/requirements.txt
+.venv-api/bin/python -m pip install --editable './packages/ai[agents]'
 .venv-api/bin/python -m pip check
 ```
+
+O segundo `pip install` instala a camada de IA que o chat usa (`POST /api/chat/perguntas`,
+S6-01 / #99). Sem ele, o backend sobe normalmente e o chat responde `503`.
 
 Confira a configuração e crie as tabelas no banco:
 
@@ -201,6 +205,7 @@ Para as demais etapas:
 | Criar o `.env` | `Copy-Item .env.example .env` |
 | Criar o ambiente virtual | `py -3.12 -m venv .venv-api` |
 | Instalar as dependências | `.venv-api\Scripts\python.exe -m pip install -r apps\api\requirements.txt` |
+| Instalar a camada de IA (chat) | `.venv-api\Scripts\python.exe -m pip install --editable ".\packages\ai[agents]"` |
 | Conferir a configuração | `.venv-api\Scripts\python.exe apps\api\manage.py check` |
 | Criar as tabelas | `.venv-api\Scripts\python.exe apps\api\manage.py migrate` |
 | Iniciar o servidor | `.venv-api\Scripts\python.exe apps\api\manage.py runserver` |

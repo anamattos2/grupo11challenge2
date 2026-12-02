@@ -1,0 +1,79 @@
+# Contrato do chat (S6-01 / #99)
+
+`POST /api/chat/perguntas` recebe a pergunta da usuária e devolve a resposta do
+fluxo multiagente (Research → Analysis → Validation → Communication). É a rota
+que a tela de chat (FE-05 / #93) chama. O formato exato está em
+[`openapi.json`](openapi.json); esta página explica as regras.
+
+## Segurança
+
+- Exige sessão (cookie) e token CSRF no cabeçalho `X-CSRFToken`, como as outras
+  escritas (`GET /api/auth/csrf` entrega o token). Sem sessão: `401`.
+- A usuária vem **sempre** da sessão. O corpo só aceita `pergunta`; qualquer outro
+  campo (`usuaria_id`, `permissoes`, `correlation_id`...) responde `422`.
+- O backend monta o contexto dos agentes (usuária, permissões, data, ID de
+  correlação). Os agentes só leem dados da própria usuária, pelas ferramentas de
+  leitura da BE-06 (`contracts/consultas-financeiras.md`). Nenhuma escrita.
+
+## Requisição
+
+```json
+{ "pergunta": "Quanto gastei com despesas essenciais em outubro?" }
+```
+
+`pergunta`: texto de 1 a 1000 caracteres.
+
+## Resposta `200`
+
+| Campo | Tipo | Significado |
+|---|---|---|
+| `correlation_id` | texto | O mesmo ID do cabeçalho `X-Correlation-ID` e dos logs |
+| `estado` | `respondida`, `abstencao`, `pedido_complemento` ou `falha` | Desfecho do fluxo |
+| `texto` | texto | Resposta ou mensagem segura, já em português |
+| `redacao` | `communication`, `literal` ou `null` | Quem escreveu o texto de uma resposta aprovada |
+| `fontes` | lista de `{evidencia_id, rotulo}` | Fontes citadas (`doc:...` documentos, `fin:...` dados da usuária); só em `respondida` |
+| `ligacoes` | lista de `{afirmacao_id, evidencias_ids}` | Qual fonte sustenta cada afirmação |
+| `limites` | lista de texto | Avisos de limite que a tela deve mostrar |
+| `perguntas_complemento` | lista de texto | Só em `pedido_complemento`: o que a usuária precisa informar |
+| `motivo` | texto ou `null` | Por que não respondeu (`sem_evidencias`, `validacao_reprovada`, `tempo_esgotado`...) |
+| `etapas` | lista | Rastro: papel, status, código, duração e IDs consumidos e produzidos; nunca texto nem valores |
+| `modo` | `integrado` ou `fixtures` | `fixtures` quando algum componente é sintético (dados fictícios) |
+
+A tela deve distinguir os quatro estados (carregando, respondida, abstenção ou
+complemento, falha) e mostrar `limites` e `fontes` quando existirem.
+
+## Erros
+
+| Status | Quando | Corpo |
+|---|---|---|
+| `401` | Sem sessão | `{"detail": "..."}` |
+| `403` | CSRF ausente ou inválido | `{"detail": "..."}` |
+| `422` | Corpo inválido (pergunta vazia, longa demais ou campo extra) | `{"detail": [...]}` |
+| `503` | A camada de IA não está instalada ou configurada | `{"codigo": "ia_indisponivel", "detail": "..."}` |
+
+Falhas **dentro** do fluxo (agente fora do ar, tempo esgotado, validação
+reprovada) não são erros HTTP: voltam como `200` com `estado = falha` ou
+`abstencao` e uma mensagem segura.
+
+## Tempo de resposta
+
+A requisição espera o fluxo terminar, até o prazo total (`PrazosFluxo.total`,
+120 s por padrão; ver `docs/arquitetura/agentes/orquestrador.md`). A tela deve
+mostrar um estado de carregamento e não repetir o envio enquanto espera.
+
+## Modos de execução
+
+Escolhidos no servidor por `CHAT_MODO`:
+
+- `fixtures` (padrão): dados financeiros e documentos fictícios, sem Chroma nem
+  Ollama. Serve para desenvolver a tela e para a CI.
+- `integrado`: dados financeiros reais da usuária (BE-06), busca no Chroma e,
+  se `CHAT_OLLAMA_MODELO` estiver definido, LLM local no planejamento e na redação.
+
+Variáveis em `apps/api/README.md`.
+
+## Logs
+
+Cada requisição gera uma linha JSON no logger `chat` com `correlation_id`, ID da
+usuária, `estado`, `motivo`, `modo` e, por etapa, `papel`, `status`, `codigo` e
+`duracao_ms`. A pergunta e o texto da resposta **não** são registrados.
