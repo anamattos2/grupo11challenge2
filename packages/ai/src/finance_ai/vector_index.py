@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+from functools import lru_cache
 from importlib.metadata import version
 import json
 from pathlib import Path
@@ -25,7 +26,12 @@ CONFIG = {
 }
 
 
+@lru_cache(maxsize=1)
 def _load_encoder():
+    """Carrega o modelo de embeddings uma vez por processo.
+
+    Recarregar os pesos a cada consulta custava de 9 a 25 s no chat (S6-01 / #99).
+    """
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(

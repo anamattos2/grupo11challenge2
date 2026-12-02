@@ -96,6 +96,21 @@ def _retriever_integrado():
     )
 
 
+def aquecer_busca() -> threading.Thread:
+    """Carrega o modelo de embeddings numa thread; falhas aparecem na primeira pergunta."""
+    def carregar():
+        try:
+            from finance_ai.vector_index import _load_encoder
+
+            _load_encoder()
+        except Exception as erro:  # noqa: BLE001 - aquecer é só uma otimização
+            logger.warning("chat: não foi possível aquecer a busca (%s)", type(erro).__name__)
+
+    thread = threading.Thread(target=carregar, name="chat-aquecer-busca", daemon=True)
+    thread.start()
+    return thread
+
+
 def construir_agentes(usuaria):
     """Devolve ``(Agentes, ResearchAgent, ref_da_usuaria)`` para esta requisição."""
     from finance_ai.agents.analysis import AnalysisAgent, RedatorLLM

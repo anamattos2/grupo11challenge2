@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     "autenticacao",
     "financas",
     "comprovantes",
-    "chat",
+    "chat.apps.ChatConfig",
 ]
 
 MIDDLEWARE = [
