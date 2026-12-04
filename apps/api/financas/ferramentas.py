@@ -4,12 +4,13 @@ Agentes só escolhem uma ferramenta desta lista e informam parâmetros tipados. 
 usuária é entregue pelo backend, a partir da sessão, e nunca faz parte dos parâmetros.
 Não existe operação de escrita nem entrada de SQL.
 """
-import hashlib
 import json
 from dataclasses import dataclass
 from datetime import date
 from typing import Annotated, Any, Callable, Literal, Mapping, Optional
 
+from django.contrib.auth import get_user_model
+from django.utils.crypto import salted_hmac
 from ninja import Field, Schema
 from ninja.responses import NinjaJSONEncoder
 from pydantic import BeforeValidator, ConfigDict, ValidationError, model_validator
@@ -18,6 +19,7 @@ from financas.api import EntradaEstrita, SaldoSaida
 from financas.api_reserva import FiltrosReservaIn, ResumoReservaOut
 from financas.api_transacoes import DataIso, PeriodoOut, TotalSaida
 from financas.consultas import (
+    MAXIMO_CONTAS,
     listar_saldos_contas,
     periodo_da_reserva,
     resumir_periodo,
@@ -123,9 +125,11 @@ class SaldoContaOut(Schema):
 
 
 class SaldosContasOut(Schema):
+    # total_declarado e quantidade consideram todas as contas; a lista traz no
+    # máximo MAXIMO_CONTAS itens, porque segue para o provedor externo de IA.
     total_declarado: TotalSaida
     quantidade: int
-    contas: list[SaldoContaOut]
+    contas: list[SaldoContaOut] = Field(max_length=MAXIMO_CONTAS)
 
 
 class ResultadoBase(Schema):
@@ -233,7 +237,7 @@ FERRAMENTAS = {
         ),
         Ferramenta(
             "saldos_contas",
-            "Lista os saldos declarados das contas manuais, sem consultar bancos.",
+            f"Lista os saldos declarados das contas manuais (até {MAXIMO_CONTAS}), sem consultar bancos.",
             "/api/consultas/saldos-contas",
             ParametrosContas,
             ResultadoContasOut,
@@ -256,18 +260,36 @@ def catalogo_ferramentas() -> list[dict[str, Any]]:
     ]
 
 
+SAL_EVIDENCIA = "financas.ferramentas.evidencia_id"
+
+
 def _gerar_evidencia_id(nome: str, parametros: dict, dados: dict) -> str:
-    """Gera um ID estável: a mesma consulta com os mesmos dados repete o ID."""
+    """Gera um ID estável: a mesma consulta com os mesmos dados repete o ID.
+
+    É um HMAC-SHA256 com a ``SECRET_KEY`` do servidor. Sem a chave, quem conhece
+    um ID não consegue testar palpites sobre os valores que o geraram.
+    """
     conteudo = json.dumps(
         {"ferramenta": nome, "parametros": parametros, "dados": dados},
         cls=NinjaJSONEncoder,
         sort_keys=True,
     )
-    return "fin-" + hashlib.sha256(conteudo.encode("utf-8")).hexdigest()[:16]
+    assinatura = salted_hmac(SAL_EVIDENCIA, conteudo, algorithm="sha256")
+    return "fin-" + assinatura.hexdigest()[:16]
 
 
 def _exigir_usuaria(usuaria) -> None:
-    if not getattr(usuaria, "is_authenticated", False):
+    """Aceita somente uma instância salva e ativa do modelo de usuária do Django.
+
+    Objetos que apenas imitam ``is_authenticated`` (dicionários, mocks, ids,
+    ``AnonymousUser``) são recusados.
+    """
+    if (
+        not isinstance(usuaria, get_user_model())
+        or usuaria.pk is None
+        or not usuaria.is_active
+        or not usuaria.is_authenticated
+    ):
         raise AcessoNegado("A ferramenta exige uma usuária autenticada.")
 
 
@@ -294,7 +316,13 @@ def executar_ferramenta(
     nome: str,
     parametros: Optional[Mapping[str, Any]] = None,
 ) -> dict[str, Any]:
-    """Ponto de entrada dos agentes: valida a escolha e os parâmetros antes de consultar."""
+    """Ponto de entrada dos agentes: valida a escolha e os parâmetros antes de consultar.
+
+    ``usuaria`` deve ser sempre a usuária autenticada da sessão (``request.auth``
+    ou a usuária resolvida pelo orquestrador a partir dela). Nunca repasse uma
+    usuária escolhida pelo modelo ou vinda dos parâmetros: a função confere o
+    tipo do objeto, mas não sabe qual sessão originou a chamada.
+    """
     _exigir_usuaria(usuaria)
     ferramenta = FERRAMENTAS.get(nome) if isinstance(nome, str) else None
     if ferramenta is None:
