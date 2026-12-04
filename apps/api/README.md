@@ -113,6 +113,9 @@ Exige `pip install --editable './packages/ai[agents]'` (ver o guia de instalaç�
 | `CHAT_CATALOGO` | `knowledge/catalogo.json` | Catálogo com os títulos dos documentos citados |
 | `CHAT_OLLAMA_MODELO` | vazio | Modelo do Ollama para planejar e redigir (por exemplo `qwen2.5:7b`). Vazio: só regras. Só vale com `CHAT_MODO=integrado`; em `fixtures` é ignorado. `OLLAMA_BASE_URL` indica o servidor |
 | `CHAT_PRAZO_TOTAL`, `CHAT_PRAZO_AGENTE` | prazos padrão | Segundos de cada agente e do fluxo todo (ver [orquestrador](../../docs/arquitetura/agentes/orquestrador.md)) |
+| `CHAT_MEMORIA_ITENS` | `5` | Turnos lembrados por conversa (teto 5; `0` desliga a memória) |
+| `CHAT_MEMORIA_CARACTERES` | `500` | Tamanho máximo de cada turno lembrado (teto 500) |
+| `CHAT_MEMORIA_INATIVIDADE` | `30` | Minutos sem perguntas até a conversa recomeçar vazia |
 
 Cada pergunta gera uma linha JSON no logger `chat` (ID de correlação, usuária,
 estado, motivo e duração por etapa; nunca a pergunta nem a resposta).

@@ -38,6 +38,7 @@ que a tela de chat (FE-05 / #93) chama. O formato exato está em
 | `motivo` | texto ou `null` | Por que não respondeu (`sem_evidencias`, `validacao_reprovada`, `tempo_esgotado`...) |
 | `etapas` | lista | Rastro: papel, status, código, duração e IDs consumidos e produzidos; nunca texto nem valores |
 | `modo` | `integrado` ou `fixtures` | `fixtures` quando algum componente é sintético (dados fictícios) |
+| `conversa_id` | texto | Conversa da sessão (`conv-` + 20 hex). Muda após "nova conversa", logout ou inatividade |
 
 A tela deve distinguir os quatro estados (carregando, respondida, abstenção ou
 complemento, falha) e mostrar `limites` e `fontes` quando existirem.
@@ -72,6 +73,28 @@ Escolhidos no servidor por `CHAT_MODO`:
   se `CHAT_OLLAMA_MODELO` estiver definido, LLM local no planejamento e na redação.
 
 Variáveis em `apps/api/README.md`.
+
+## Memória da conversa (S6-02 / #100)
+
+O backend guarda um resumo curto da conversa na **sessão** da usuária e o envia aos
+agentes em `ContextoAutorizado.memoria`. O corpo da requisição não aceita memória nem
+`conversa_id` (`422`).
+
+| Regra | Valor padrão | Variável |
+|---|---|---|
+| Turnos lembrados | Últimos 5 (teto 5) | `CHAT_MEMORIA_ITENS` (`0` desliga) |
+| Tamanho de cada turno | 500 caracteres (teto 500) | `CHAT_MEMORIA_CARACTERES` |
+| Expiração por inatividade | 30 minutos sem perguntas | `CHAT_MEMORIA_INATIVIDADE` (minutos) |
+
+- Cada item é `Pergunta: ... | Resposta: ...`, com espaços normalizados e corte em `…`.
+- Entram turnos `respondida`, `abstencao` e `pedido_complemento`; turnos com `falha` não.
+- **Isolamento:** a memória pertence à sessão e guarda o ID da dona; se outra usuária
+  entrar no mesmo navegador, ou o ID não bater, a memória é descartada.
+- **Limpeza:** `POST /api/chat/conversas` (sessão + CSRF) apaga a memória e responde
+  `201` com o novo `conversa_id`, para o botão "Nova conversa" da tela. O logout e o fim
+  da sessão (8 horas) também apagam a memória.
+- A memória nunca vai para os logs. A tela deve esperar uma resposta antes de enviar
+  outra pergunta; envios simultâneos na mesma sessão podem perder um turno.
 
 ## Logs
 

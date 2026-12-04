@@ -286,6 +286,19 @@
         "title": "ContaOut",
         "type": "object"
       },
+      "ConversaOut": {
+        "properties": {
+          "conversa_id": {
+            "title": "Conversa Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversa_id"
+        ],
+        "title": "ConversaOut",
+        "type": "object"
+      },
       "CredenciaisIn": {
         "properties": {
           "password": {
@@ -1231,6 +1244,11 @@
       },
       "RespostaChatOut": {
         "properties": {
+          "conversa_id": {
+            "description": "Conversa da sessão; muda após 'nova conversa', logout ou inatividade.",
+            "title": "Conversa Id",
+            "type": "string"
+          },
           "correlation_id": {
             "title": "Correlation Id",
             "type": "string"
@@ -1328,7 +1346,8 @@
           "correlation_id",
           "estado",
           "texto",
-          "modo"
+          "modo",
+          "conversa_id"
         ],
         "title": "RespostaChatOut",
         "type": "object"
@@ -2625,6 +2644,64 @@
         "summary": "Editar Categoria",
         "tags": [
           "categorias"
+        ]
+      }
+    },
+    "/api/chat/conversas": {
+      "post": {
+        "description": "Apaga a memória do chat desta sessão e começa uma conversa nova.",
+        "operationId": "chat_api_nova_conversa",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroValidacaoOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Nova Conversa",
+        "tags": [
+          "chat"
         ]
       }
     },
