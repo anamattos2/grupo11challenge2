@@ -45,6 +45,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Primeiro: o ID de correlação vale para toda a requisição, inclusive erros (S6-03 / #101).
+    "config.observabilidade.CorrelacaoMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -117,11 +119,30 @@ CHAT_OLLAMA_MODELO = os.environ.get("CHAT_OLLAMA_MODELO", "")  # vazio: sem LLM,
 CHAT_PRAZO_TOTAL = float(os.environ["CHAT_PRAZO_TOTAL"]) if os.environ.get("CHAT_PRAZO_TOTAL") else None
 CHAT_PRAZO_AGENTE = float(os.environ["CHAT_PRAZO_AGENTE"]) if os.environ.get("CHAT_PRAZO_AGENTE") else None
 
-# Uma linha JSON por pergunta no logger "chat", sem pergunta nem resposta (ver contracts/chat.md).
+# Logs (S6-03 / #101): toda linha leva o ID de correlação da requisição e passa pelo
+# filtro de sanitização (senhas, tokens, CPF, cartões, imagens e bytes viram marcadores).
+# O logger "chat" grava uma linha JSON por pergunta, sem pergunta nem resposta.
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
+_LOGGER_DO_PROJETO = {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False}
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"simples": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simples"}},
-    "loggers": {"chat": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+    "filters": {
+        "correlacao": {"()": "config.observabilidade.FiltroCorrelacao"},
+        "sanitizar": {"()": "config.observabilidade.FiltroSanitizador"},
+    },
+    "formatters": {
+        "simples": {"format": "%(asctime)s %(levelname)s %(name)s [%(correlation_id)s] %(message)s"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "simples",
+            "filters": ["correlacao", "sanitizar"],
+        },
+    },
+    "loggers": {
+        nome: dict(_LOGGER_DO_PROJETO)
+        for nome in ("api", "chat", "comprovantes", "financas", "autenticacao")
+    },
 }
