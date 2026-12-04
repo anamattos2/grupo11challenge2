@@ -1,10 +1,16 @@
 """Rotas de sessão da API. A autenticação é interna e não envolve bancos."""
-from django.contrib.auth import authenticate, login, logout
+from typing import Any
+
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.middleware.csrf import get_token
 from ninja import Field, Router, Schema
 from ninja.errors import HttpError
 from ninja.security import SessionAuth
 from ninja.utils import check_csrf
+from pydantic import ConfigDict
 
 # Exige sessão válida e, em métodos de escrita, token CSRF.
 sessao = SessionAuth()
@@ -14,6 +20,14 @@ router = Router(tags=["autenticação"])
 
 class CredenciaisIn(Schema):
     username: str = Field(min_length=1, max_length=150)
+    password: str = Field(min_length=1, max_length=4096)
+
+
+class CadastroIn(Schema):
+    # Recusa campos como is_staff em vez de ignorá-los em silêncio.
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(min_length=1, max_length=150, examples=["clara@exemplo.com"])
     password: str = Field(min_length=1, max_length=4096)
 
 
@@ -28,6 +42,18 @@ class CsrfOut(Schema):
 
 class ErroOut(Schema):
     detail: str
+
+
+class ErroValidacaoOut(Schema):
+    detail: list[dict[str, Any]]
+
+
+USERNAME_EM_USO = {"detail": "Este nome de usuário já está em uso."}
+
+
+def _erro_campo(campo: str, tipo: str, mensagens: list[str]) -> dict[str, Any]:
+    """Mesmo formato dos erros 422 do Django Ninja, sem repetir o valor enviado."""
+    return {"type": tipo, "loc": ["body", "dados", campo], "msg": " ".join(mensagens)}
 
 
 @router.get("/csrf", response=CsrfOut, auth=None)
@@ -53,6 +79,48 @@ def entrar(request, credenciais: CredenciaisIn):
 
     login(request, usuaria)
     return 200, usuaria
+
+
+@router.post(
+    "/cadastro",
+    response={201: UsuariaOut, 409: ErroOut, 422: ErroValidacaoOut},
+    auth=None,
+)
+def cadastrar(request, dados: CadastroIn):
+    """Cria uma usuária comum e já abre a sessão dela.
+
+    A senha passa pelos validadores do Django (``AUTH_PASSWORD_VALIDATORS``).
+    O nome de usuário é único sem diferenciar maiúsculas e minúsculas.
+    """
+    # Rota pública: sem autenticador, o CSRF precisa ser conferido aqui.
+    if check_csrf(request):
+        raise HttpError(403, "CSRF check Failed")
+
+    Usuaria = get_user_model()
+    usuaria = Usuaria(username=Usuaria.normalize_username(dados.username.strip()))
+    erros = []
+    try:
+        usuaria.full_clean(exclude=["password"], validate_unique=False)
+    except ValidationError as erro:
+        for campo, mensagens in erro.message_dict.items():
+            erros.append(_erro_campo(campo, f"{campo}_invalido", mensagens))
+    if not erros and Usuaria.objects.filter(username__iexact=usuaria.username).exists():
+        return 409, USERNAME_EM_USO
+    try:
+        validate_password(dados.password, usuaria)
+    except ValidationError as erro:
+        erros.append(_erro_campo("password", "senha_invalida", erro.messages))
+    if erros:
+        return 422, {"detail": erros}
+
+    usuaria.set_password(dados.password)
+    try:
+        with transaction.atomic():
+            usuaria.save()
+    except IntegrityError:
+        return 409, USERNAME_EM_USO
+    login(request, usuaria)
+    return 201, usuaria
 
 
 @router.post("/logout", response={204: None})

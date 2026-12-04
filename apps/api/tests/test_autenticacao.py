@@ -14,6 +14,7 @@ ROTAS_PUBLICAS = {
     ("GET", "/api/health"),
     ("GET", "/api/auth/csrf"),
     ("POST", "/api/auth/login"),
+    ("POST", "/api/auth/cadastro"),
 }
 
 
@@ -136,6 +137,82 @@ class CsrfTests(BaseAutenticacao):
 
         self.assertEqual(resposta.status_code, 403)
         self.assertEqual(self.cliente.get("/api/auth/me").status_code, 200)
+
+
+class CadastroTests(BaseAutenticacao):
+    def cadastrar(self, cliente=None, username="clara@exemplo.com", password=SENHA, **extra):
+        return (cliente or self.client).post(
+            "/api/auth/cadastro",
+            {"username": username, "password": password, **extra},
+            content_type=JSON,
+        )
+
+    def test_cria_usuaria_comum_e_abre_a_sessao(self):
+        resposta = self.cadastrar()
+
+        self.assertEqual(resposta.status_code, 201)
+        usuaria = get_user_model().objects.get(username="clara@exemplo.com")
+        self.assertEqual(resposta.json(), {"id": usuaria.id, "username": "clara@exemplo.com"})
+        self.assertTrue(usuaria.check_password(SENHA))
+        self.assertFalse(usuaria.is_staff or usuaria.is_superuser)
+        self.assertEqual(self.client.get("/api/auth/me").json()["id"], usuaria.id)
+
+    def test_depois_do_cadastro_o_login_funciona(self):
+        self.cadastrar(cliente=Client())
+
+        self.assertEqual(self.entrar(username="clara@exemplo.com").status_code, 200)
+
+    def test_nome_em_uso_sem_diferenciar_maiusculas_responde_409(self):
+        for username in ("ana.ficticia", "ANA.Ficticia", "  ana.ficticia  "):
+            with self.subTest(username=username):
+                resposta = self.cadastrar(cliente=Client(), username=username)
+                self.assertEqual(resposta.status_code, 409)
+                self.assertEqual(resposta.json(), {"detail": "Este nome de usuário já está em uso."})
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    def test_senha_fraca_responde_422_sem_devolver_a_senha(self):
+        for senha in ("123", "12345678901", "password", "clara@exemplo.com1"):
+            with self.subTest(senha=senha):
+                resposta = self.cadastrar(cliente=Client(), password=senha)
+                self.assertEqual(resposta.status_code, 422)
+                erro = resposta.json()["detail"][0]
+                self.assertEqual((erro["type"], erro["loc"]), ("senha_invalida", ["body", "dados", "password"]))
+                self.assertNotIn(senha, erro["msg"])
+                self.assertEqual(set(erro), {"type", "loc", "msg"})
+        self.assertFalse(get_user_model().objects.filter(username="clara@exemplo.com").exists())
+
+    def test_nome_de_usuario_invalido_responde_422(self):
+        for username in ("nome com espaço", "a" * 151, " "):
+            with self.subTest(username=username):
+                resposta = self.cadastrar(cliente=Client(), username=username)
+                self.assertEqual(resposta.status_code, 422)
+                self.assertIn("username", resposta.json()["detail"][0]["loc"])
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    def test_campos_extras_sao_recusados(self):
+        for extra in ({"is_staff": True}, {"is_superuser": True}, {"id": 99}):
+            with self.subTest(extra=extra):
+                self.assertEqual(self.cadastrar(cliente=Client(), **extra).status_code, 422)
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    def test_cadastro_sem_token_csrf_e_recusado(self):
+        cliente = Client(enforce_csrf_checks=True)
+
+        self.assertEqual(self.cadastrar(cliente=cliente).status_code, 403)
+        self.assertFalse(get_user_model().objects.filter(username="clara@exemplo.com").exists())
+
+    def test_cadastro_com_token_csrf_funciona(self):
+        cliente = Client(enforce_csrf_checks=True)
+        token = cliente.get("/api/auth/csrf").json()["csrf_token"]
+
+        resposta = cliente.post(
+            "/api/auth/cadastro",
+            {"username": "clara@exemplo.com", "password": SENHA},
+            content_type=JSON,
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        self.assertEqual(resposta.status_code, 201)
 
 
 class ProtecaoDasRotasTests(TestCase):

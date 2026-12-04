@@ -8,7 +8,7 @@ from django.db import IntegrityError, transaction
 from ninja import Field, Router, Schema
 from pydantic import BeforeValidator, ConfigDict, StringConstraints, WithJsonSchema
 
-from autenticacao.api import ErroOut
+from autenticacao.api import ErroOut, ErroValidacaoOut
 from autenticacao.isolamento import obter_da_usuaria_ou_404
 from financas.models import ContaManual, PerfilFinanceiro
 
@@ -85,10 +85,6 @@ class ContaOut(Schema):
     moeda: str
     criado_em: datetime
     atualizado_em: datetime
-
-
-class ErroValidacaoOut(Schema):
-    detail: list[dict[str, Any]]
 
 
 ERROS_LEITURA = {401: ErroOut}
