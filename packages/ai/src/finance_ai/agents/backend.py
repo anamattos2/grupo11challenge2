@@ -18,7 +18,7 @@ O pacote de IA não importa Django: o backend entrega duas funções.
 - ``resolver_usuaria``: recebe a ``usuaria_ref`` opaca do ``ContextoAutorizado``
   e devolve o usuário da sessão, ou ``None`` se a referência não corresponder.
 
-Uso na view de chat (S4-06)::
+Uso na view de chat (S6-01 / #99)::
 
     fonte = FonteFinanceiraBackend(
         executar_ferramenta,
