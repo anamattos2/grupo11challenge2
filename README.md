@@ -35,6 +35,7 @@ python3 scripts/verificar_legado.py
 ```
 
 Esta verificação instala a estrutura inicial do pacote de IA, sem modelos ou
-serviços externos. Frontend, backend e funcionalidades financeiras ainda serão
-implementados. Instruções para Windows, configuração e limites estão no
+serviços externos. A interface, com design system e mocks, está em
+[apps/web](apps/web/README.md). As funcionalidades financeiras do backend ainda
+serão implementadas. Instruções para Windows, configuração e limites estão no
 [guia do ambiente](docs/desenvolvimento/ambiente.md).
