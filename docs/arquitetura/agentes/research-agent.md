@@ -141,7 +141,7 @@ com evidência sintética.
 | `listar_contas` | Fixture | `FonteFinanceiraBackend` → `saldos_contas` | BE-06 / #88: testado |
 | `situacao_reserva` | Fixture com a **mesma regra da BE-05** (média de 3 meses) | `FonteFinanceiraBackend` → `consultar_reserva` | BE-06 / #88: testado |
 | Planejador | `PlanejadorLLM` com Ollama + regras de reserva; testado com modelo falso e avaliado com 16 casos | Rodar a avaliação com o modelo escolhido e comparar com a baseline | P03 + seção 6 |
-| Chamada no fluxo | Grafo da S4-01 com demais agentes falsos | Orquestrador com timeouts e rastros | S4-06 / #80 |
+| Chamada no fluxo | Grafo da S4-01 com demais agentes falsos | Orquestrador com timeouts e rastros, feito na S4-06 / #80 ([orquestrador](orquestrador.md)) | Ligar à view de chat: S6-01 / #99 |
 
 ### Integração com a BE-06 (#88)
 
@@ -175,7 +175,7 @@ Como foi verificado:
    parâmetros e ferramentas fora da lista.
 
 Quando a BE-06 mudar, rode o script com `--gravar` e revise o diff da gravação.
-Ligar o adaptador na view de chat fica para a S4-06 (#80).
+Ligar o adaptador na view de chat fica para a S6-01 (#99); a S4-06 (#80) entregou o orquestrador.
 
 Observabilidade: como tudo é `Runnable`, definir `LANGSMITH_TRACING=true` e
 `LANGSMITH_API_KEY` já registra cada nó, chamada de modelo e ferramenta no

@@ -76,8 +76,13 @@ CorrelationId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{8,64}$
 
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
-ValorDecimal = Annotated[str, StringConstraints(pattern=r"^-?\d{1,12}\.\d{2}$")]
-"""Valor monetário como texto, com ponto e duas casas: ``"-20.00"``, ``"6000.00"``."""
+ValorDecimal = Annotated[str, StringConstraints(pattern=r"^-?\d{1,18}\.\d{2}$")]
+"""Valor monetário como texto, com ponto e duas casas: ``"-20.00"``, ``"6000.00"``.
+
+Aceita até 18 dígitos inteiros, o mesmo limite dos totais da BE-06
+(``PADRAO_TOTAL`` em ``apps/api/financas/api_transacoes.py``): somas de valores
+individuais (até 12 dígitos) passam de 12 dígitos e precisam chegar à Analysis.
+"""
 
 IdEvidenciaDocumental = Annotated[str, StringConstraints(pattern=r"^doc:[0-9a-f]{16,64}$")]
 IdEvidenciaFinanceira = Annotated[
@@ -657,11 +662,34 @@ class MotivoEncerramento(StrEnum):
     ERRO_INTERNO = "erro_interno"
 
 
+RefRastro = Annotated[
+    str,
+    StringConstraints(pattern=r"^(doc:[0-9a-f]{16,64}|fin:[a-z_]{3,40}:[0-9a-f]{12}|a[0-9]{1,3}|c[0-9]{1,2})$"),
+]
+"""Identificador que o rastro pode citar: evidência, afirmação ou pedido de cálculo.
+
+Só IDs entram no rastro. Nenhum texto, valor financeiro ou hash de conteúdo:
+o rastro vai para logs e para a resposta, e não pode revelar dados pessoais.
+"""
+
+
 class EtapaRastro(Contrato):
+    """Uma etapa do fluxo: quem rodou, como terminou e o que entrou e saiu.
+
+    ``consumidos`` e ``produzidos`` ligam as etapas pelos IDs que cada uma
+    recebeu e devolveu (S4-06 / #80): Research produz evidências, Analysis
+    consome evidências e produz afirmações e pedidos de cálculo, Validation
+    consome afirmações e produz as aprovadas, e Communication consome as
+    aprovadas e produz as que o texto cobre. ``decisao`` só existe na Validation.
+    """
+
     papel: Papel
     status: Annotated[str, StringConstraints(pattern=r"^[a-z_]{2,40}$")]
     duracao_ms: Annotated[int, Field(ge=0)]
     codigo: Annotated[str, StringConstraints(pattern=r"^[a-z_]{3,40}$")] | None = None
+    consumidos: Lista[RefRastro] = Field(default=())
+    produzidos: Lista[RefRastro] = Field(default=())
+    decisao: Literal["aprovada", "aprovada_com_alertas", "reprovada"] | None = None
 
 
 class RespostaFinal(Contrato):

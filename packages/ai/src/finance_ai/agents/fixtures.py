@@ -35,7 +35,7 @@ from .contratos import (
     OrigemFinanceira,
     ParametrosFinanceiros,
 )
-from .backend import ROTAS, resumo_reserva, traduzir
+from .backend import ROTAS, resumo_contas, resumo_reserva, traduzir
 from .contratos import _congelar
 from .ferramentas import ErroFerramenta, documento_de_trecho_v1, id_financeiro
 
@@ -202,8 +202,7 @@ class ConsultaFinanceiraFixture:
         valores = {f"conta_{c['id']}": _dinheiro(Decimal(c["saldo_declarado"])) for c in contas}
         total = sum((Decimal(c["saldo_declarado"]) for c in contas), Decimal(0))
         valores["saldo_total_declarado"] = _dinheiro(total)
-        nomes = ", ".join(f"{c['nome']} ({_dinheiro(Decimal(c['saldo_declarado']))})" for c in contas)
-        resumo = f"{len(contas)} conta(s) declarada(s): {nomes}; total {_dinheiro(total)} BRL."
+        resumo = resumo_contas(contas, len(contas), _dinheiro(total))
         local = LocalizacaoFinanceira(registros=[str(c["id"]) for c in contas])
         return valores, local, resumo
 

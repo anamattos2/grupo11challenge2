@@ -18,7 +18,7 @@ O pacote de IA não importa Django: o backend entrega duas funções.
 - ``resolver_usuaria``: recebe a ``usuaria_ref`` opaca do ``ContextoAutorizado``
   e devolve o usuário da sessão, ou ``None`` se a referência não corresponder.
 
-Uso na view de chat (S4-06)::
+Uso na view de chat (S6-01 / #99)::
 
     fonte = FonteFinanceiraBackend(
         executar_ferramenta,
@@ -71,6 +71,22 @@ def resumo_reserva(valores: dict, estado: str | None, faltando: list[str]) -> st
     if estado == "meta_zero":
         return f"Meta zero; saldo declarado {valores['saldo_declarado']} BRL, sem percentual."
     return f"Reserva com estado '{estado}'; falta informar: {', '.join(faltando) or 'dados'}."
+
+
+def resumo_contas(contas: list[dict], quantidade: int, total: str) -> str:
+    """Mesmo texto para a ferramenta real e para a fixture.
+
+    ``quantidade`` é o total de contas da usuária; ``contas`` pode ser só parte
+    delas (a BE-06 envia no máximo 20). Na lista parcial, quantidade, total e o
+    aviso de corte vêm antes dos nomes, para não se perderem no corte de 500
+    caracteres do resumo.
+    """
+    nomes = ", ".join(f"{c['nome']} ({_dinheiro(c['saldo_declarado'])})" for c in contas)
+    if quantidade <= len(contas):
+        return f"{len(contas)} conta(s) declarada(s): {nomes}; total {total} BRL."
+    return (f"{quantidade} conta(s) declarada(s); total de todas: {total} BRL. "
+            f"Lista parcial: {len(contas)} de {quantidade} contas, as outras "
+            f"{quantidade - len(contas)} não vieram na consulta: {nomes}.")
 
 
 def traduzir(operacao: OperacaoFinanceira, parametros: ParametrosFinanceiros,
@@ -128,6 +144,8 @@ class FonteFinanceiraBackend:
         valores, registros, resumo = _converter(nome, parametros, resultado["dados"])
         periodo = resultado.get("periodo") or {}
         filtros = {"ferramenta": nome, "evidencia_backend": resultado["evidencia_id"]}
+        if nome == "saldos_contas":
+            filtros.update(_filtros_contas(resultado["dados"]))
         filtros.update({k: str(v) for k, v in enviados.items() if k == "tipo"})
         if parametros.somente_essenciais:
             filtros["somente_essenciais"] = "true"
@@ -142,6 +160,24 @@ class FonteFinanceiraBackend:
             valores=valores,
             resumo=resumo[:500],
         )
+
+
+def _quantidade_contas(dados: dict) -> int:
+    """Total de contas da usuária segundo a BE-06 (pode passar do tamanho da lista)."""
+    contas = dados["contas"]
+    quantidade = dados.get("quantidade", len(contas))
+    if isinstance(quantidade, bool) or not isinstance(quantidade, int) or quantidade < len(contas):
+        raise ErroFerramenta("resposta_invalida")
+    return quantidade
+
+
+def _filtros_contas(dados: dict) -> dict[str, str]:
+    """Deixa explícito na localização da evidência quando a lista de contas é parcial."""
+    quantidade, listadas = _quantidade_contas(dados), len(dados["contas"])
+    filtros = {"contas_total": str(quantidade), "contas_listadas": str(listadas)}
+    if quantidade > listadas:
+        filtros["lista_parcial"] = "true"
+    return filtros
 
 
 def _converter(nome: str, parametros: ParametrosFinanceiros, dados: dict):
@@ -162,8 +198,7 @@ def _converter(nome: str, parametros: ParametrosFinanceiros, dados: dict):
         contas = dados["contas"]
         valores = {f"conta_{c['id']}": _dinheiro(c["saldo_declarado"]) for c in contas}
         valores["saldo_total_declarado"] = _dinheiro(dados["total_declarado"])
-        nomes = ", ".join(f"{c['nome']} ({_dinheiro(c['saldo_declarado'])})" for c in contas)
-        resumo = f"{len(contas)} conta(s) declarada(s): {nomes}; total {valores['saldo_total_declarado']} BRL."
+        resumo = resumo_contas(contas, _quantidade_contas(dados), valores["saldo_total_declarado"])
         return valores, tuple(str(c["id"]) for c in contas), resumo
     if nome == "consultar_reserva":
         meta, saldo = _dinheiro(dados.get("meta")), _dinheiro(dados.get("saldo_declarado"))

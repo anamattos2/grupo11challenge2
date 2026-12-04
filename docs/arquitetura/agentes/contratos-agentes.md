@@ -130,7 +130,7 @@ As duas formas compartilham `tipo`, `id`, `origem` e `localizacao`.
 | `id` | `doc:` + início do `chunk_id` | `fin:<operacao>:<hash dos parâmetros>` |
 | `origem` | `document_id` do catálogo, `source_sha256`, título, `sintetica` | Operação, rota de referência do backend, `sintetica` |
 | `localizacao` | Página, offsets `inicio`/`fim` no texto limpo, `chunk_id` | Período, filtros e IDs dos registros considerados |
-| Conteúdo | `trecho`, `score`, `consulta` | `moeda`, `valores` decimais, `resumo` gerado pela ferramenta |
+| Conteúdo | `trecho`, `score`, `consulta` | `moeda`, `valores` decimais (até 18 dígitos inteiros, como os totais da BE-06), `resumo` gerado pela ferramenta |
 
 ### Status da pesquisa
 
@@ -166,6 +166,13 @@ Especificação executável em duas camadas:
   saída contra o contrato e grava a transição decidida por `fluxo.py`; as arestas
   condicionais só leem essa transição. O estado (`EstadoFluxo`) acumula as
   etapas com um redutor, o que dá o rastro da resposta final.
+
+Cada `EtapaRastro` da resposta traz `papel`, `status`, `codigo` e `duracao_ms` e,
+desde a S4-06 (#80), os campos opcionais `consumidos` e `produzidos` (listas de
+IDs de evidência, afirmação ou pedido de cálculo, nunca texto ou valores) e
+`decisao` (só na Validation). Os campos novos têm valor padrão, então a mudança é
+aditiva e a versão do contrato continua `1.0`. Quem lê `RespostaFinal.etapas`
+(PWA, logs) deve aceitar esses campos. Detalhes em [orquestrador](orquestrador.md).
 
 O diagrama abaixo é a versão comentada. A versão gerada pelo próprio grafo
 (`get_graph().draw_mermaid()`) fica em
@@ -251,7 +258,9 @@ Regras de segurança do fluxo:
 `validacao_reprovada`, `falha_pesquisa`, `falha_analise`, `falha_validacao`,
 `falha_comunicacao`, `contrato_invalido`, `tempo_esgotado`, `erro_interno`. Quando a redação da
 Communication é substituída pela literal, a resposta continua `respondida` e
-o rastro ganha uma etapa do orquestrador com código `redacao_substituida`.
+a etapa da Communication que estava `ok` passa a `substituida` e o rastro ganha
+uma etapa do orquestrador com código `redacao_substituida` e os IDs das
+afirmações usadas no texto entregue.
 O frontend pode escolher ícones e textos pelo código; o `texto` já é seguro
 para exibição.
 
@@ -279,7 +288,8 @@ diagrama estiverem desatualizados em relação ao código.
 
 | Pendência | Onde resolver |
 |---|---|
-| Valores de timeout por etapa, tempo total, checkpointer e rastros (LangSmith ou equivalente) | S4-06 / #80 (P09 da arquitetura) |
+| Timeouts por etapa, tempo total e rastros com IDs | Feito na S4-06 / #80: [orquestrador](orquestrador.md) |
+| Checkpointer e rastros em LangSmith ou equivalente | Fora da S4-06: o rastro vai na `RespostaFinal` e em `registrar`; persistência fica para a #99 (decisão do grupo) |
 | Prompt e LLM de Analysis e Communication (LangChain + Ollama, como na S4-02) | Issues dos agentes + P03 |
 | Implementação da Validation (regras acima) | Issue da Validation |
 | Lacunas de uma análise parcial já entram em `RespostaFinal.limites`; a redação delas | S4-05 (Communication) |

@@ -19,26 +19,44 @@ def env(nome: str) -> str:
     return valor
 
 
+def env_lista(nome: str) -> list[str]:
+    """Lê uma variável opcional com valores separados por vírgula."""
+    return [item.strip() for item in os.environ.get(nome, "").split(",") if item.strip()]
+
+
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
-    if host.strip()
-]
+ALLOWED_HOSTS = env_lista("DJANGO_ALLOWED_HOSTS")
+CSRF_TRUSTED_ORIGINS = env_lista("DJANGO_CSRF_TRUSTED_ORIGINS")
+
+# Fora do modo de depuração, os cookies só trafegam por HTTPS.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_AGE = 8 * 60 * 60
 
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
+    "autenticacao",
+    "financas",
     "comprovantes",
+    "chat.apps.ChatConfig",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+]
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -80,3 +98,30 @@ COMPROVANTES_TAMANHO_MAXIMO_BYTES = int(os.environ.get("COMPROVANTES_TAMANHO_MAX
 COMPROVANTES_MAXIMO_PIXELS = 40_000_000  # ~40 megapixels: acima disso é provável "bomba de descompressão"
 COMPROVANTES_RETENCAO_HORAS = int(os.environ.get("COMPROVANTES_RETENCAO_HORAS", "72"))
 COMPROVANTES_ENVIOS_POR_HORA = int(os.environ.get("COMPROVANTES_ENVIOS_POR_HORA", "30"))
+
+# Extração de campos dos comprovantes (S5-02 / #96). "tesseract" roda local; "desligado" responde 503.
+COMPROVANTES_OCR_MOTOR = os.environ.get("COMPROVANTES_OCR_MOTOR", "tesseract")
+COMPROVANTES_OCR_IDIOMA = os.environ.get("COMPROVANTES_OCR_IDIOMA", "por")
+COMPROVANTES_OCR_TEMPO_LIMITE_S = float(os.environ.get("COMPROVANTES_OCR_TEMPO_LIMITE_S", "20"))
+
+
+# Chat com os agentes (S6-01 / #99). "fixtures" usa dados fictícios, sem Chroma nem Ollama;
+# "integrado" lê os dados reais da usuária (BE-06) e busca no índice Chroma.
+CHAT_MODO = os.environ.get("CHAT_MODO", "fixtures")
+if CHAT_MODO not in ("fixtures", "integrado"):
+    raise ImproperlyConfigured("CHAT_MODO deve ser 'fixtures' ou 'integrado'.")
+CHAT_CHROMA_DB = os.environ.get("CHAT_CHROMA_DB", "")
+CHAT_CHROMA_COLECAO = os.environ.get("CHAT_CHROMA_COLECAO", "")
+CHAT_CATALOGO = Path(os.environ.get("CHAT_CATALOGO", BASE_DIR.parent.parent / "knowledge" / "catalogo.json"))
+CHAT_OLLAMA_MODELO = os.environ.get("CHAT_OLLAMA_MODELO", "")  # vazio: sem LLM, só regras
+CHAT_PRAZO_TOTAL = float(os.environ["CHAT_PRAZO_TOTAL"]) if os.environ.get("CHAT_PRAZO_TOTAL") else None
+CHAT_PRAZO_AGENTE = float(os.environ["CHAT_PRAZO_AGENTE"]) if os.environ.get("CHAT_PRAZO_AGENTE") else None
+
+# Uma linha JSON por pergunta no logger "chat", sem pergunta nem resposta (ver contracts/chat.md).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"simples": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simples"}},
+    "loggers": {"chat": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+}
