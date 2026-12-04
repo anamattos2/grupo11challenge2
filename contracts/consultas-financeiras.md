@@ -169,6 +169,14 @@ duas pontas sem alterar esta API:
 - **Usuária:** o adaptador recebe a `usuaria_ref` opaca do `ContextoAutorizado` e só a
   troca pela usuária da sessão por meio de `resolver_usuaria`; sem correspondência, falha
   com `contexto_ausente`. Os agentes nunca enviam a identidade nos parâmetros.
+- **Lista parcial de contas:** o resumo da evidência de `listar_contas` usa `quantidade`
+  (todas as contas), não o tamanho da lista. Quando a BE-06 corta a lista em 20, o resumo
+  começa com a quantidade e o total de todas as contas e diz "Lista parcial: 20 de N";
+  `localizacao.filtros` traz `contas_total`, `contas_listadas` e `lista_parcial = "true"`.
+- **Identidade pela entrada:** nem a rota, nem `executar_ferramenta`, nem a ferramenta do
+  agente aceitam `usuaria_id`, `usuaria` ou `usuaria_ref` nos parâmetros. A tentativa é
+  recusada antes de qualquer consulta, e nenhuma leitura é feita em nome de outra usuária
+  (testado em `apps/api/tests/test_ferramentas.py` e `tests/test_research_backend.py`).
 - **Erros:** o código `acesso_negado` vira `permissao_ausente` (negação da fonte). As
   demais exceções mantêm o `codigo` desta API, ou viram `ferramenta_indisponivel`, e uma
   resposta de outra ferramenta ou sem `tipo_evidencia` financeira vira `resposta_invalida`.

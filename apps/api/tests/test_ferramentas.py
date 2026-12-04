@@ -658,6 +658,43 @@ class RotasDeConsultaTests(BaseFerramentas):
                     resposta = self.client.get(f"{rota}{separador}{campo}={self.bia.id}")
                     self.assertEqual(resposta.status_code, 422)
 
+    def test_usuaria_logada_nao_consulta_outra_pela_entrada(self):
+        """Ana informa a identidade da Bia na rota: 422 e nenhuma leitura em nome da Bia (#149)."""
+        ContaManual.objects.create(
+            usuaria=self.bia, nome="Conta da Bia", tipo="corrente", saldo_declarado=Decimal("777.77")
+        )
+        da_bia = re.compile(rf'"usuaria_id" = {self.bia.id}\b')
+        tentativas = {
+            "usuaria_id": self.bia.id,
+            "usuaria": self.bia.id,
+            "usuaria_ref": f"usuaria-{self.bia.id}",
+            "user_id": self.bia.id,
+            "username": self.bia.username,
+        }
+
+        for rota in ROTAS:
+            separador = "&" if "?" in rota else "?"
+            for campo, valor in tentativas.items():
+                with self.subTest(rota=rota, campo=campo):
+                    with CaptureQueriesContext(connection) as consultas:
+                        resposta = self.client.get(f"{rota}{separador}{campo}={valor}")
+
+                    self.assertEqual(resposta.status_code, 422)
+                    self.assertNotIn("777.77", resposta.content.decode())
+                    sql = [c["sql"] for c in consultas.captured_queries]
+                    self.assertFalse([q for q in sql if da_bia.search(q)], sql)
+                    self.assertFalse([q for q in sql if '"financas_' in q], sql)
+
+    def test_ponto_de_entrada_recusa_identidade_sem_consultar_o_banco(self):
+        """Mesmo cenário na função que os agentes chamam (executar_ferramenta)."""
+        for nome, parametros in PARAMETROS_VALIDOS.items():
+            for campo in ("usuaria_id", "usuaria", "usuaria_ref"):
+                with self.subTest(ferramenta=nome, campo=campo):
+                    with CaptureQueriesContext(connection) as consultas:
+                        with self.assertRaises(ParametrosInvalidos):
+                            executar_ferramenta(self.ana, nome, {**parametros, campo: self.bia.id})
+                    self.assertEqual(consultas.captured_queries, [])
+
     def test_recusa_parametros_invalidos(self):
         consultas = [
             "/api/consultas/totais-por-categoria",
