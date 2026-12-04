@@ -49,6 +49,19 @@ class ErroValidacaoOut(Schema):
 
 
 USERNAME_EM_USO = {"detail": "Este nome de usuário já está em uso."}
+# Índice da migração 0001 (sem diferenciar caixa) e a restrição do texto exato do Django.
+RESTRICOES_USERNAME = ("auth_user_username_lower_unico", "auth_user_username_key")
+
+
+def viola_username_unico(erro: IntegrityError) -> bool:
+    """Se o erro veio de uma das restrições de nome de usuária único."""
+    diagnostico = getattr(erro.__cause__, "diag", None)
+    restricao = getattr(diagnostico, "constraint_name", None)
+    if restricao is not None:
+        return restricao in RESTRICOES_USERNAME
+    # Sem diagnóstico (SQLite), a mensagem cita o índice ou a coluna.
+    texto = str(erro)
+    return any(nome in texto for nome in RESTRICOES_USERNAME) or "auth_user.username" in texto
 
 
 def _erro_campo(campo: str, tipo: str, mensagens: list[str]) -> dict[str, Any]:
@@ -104,6 +117,7 @@ def cadastrar(request, dados: CadastroIn):
     except ValidationError as erro:
         for campo, mensagens in erro.message_dict.items():
             erros.append(_erro_campo(campo, f"{campo}_invalido", mensagens))
+    # Atalho para a resposta comum; quem garante a unicidade é o índice do banco.
     if not erros and Usuaria.objects.filter(username__iexact=usuaria.username).exists():
         return 409, USERNAME_EM_USO
     try:
@@ -117,8 +131,11 @@ def cadastrar(request, dados: CadastroIn):
     try:
         with transaction.atomic():
             usuaria.save()
-    except IntegrityError:
-        return 409, USERNAME_EM_USO
+    except IntegrityError as erro:
+        # Cadastro simultâneo com o mesmo nome (em qualquer caixa): o banco recusa.
+        if viola_username_unico(erro):
+            return 409, USERNAME_EM_USO
+        raise
     login(request, usuaria)
     return 201, usuaria
 

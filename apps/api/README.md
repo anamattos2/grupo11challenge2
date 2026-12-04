@@ -65,7 +65,8 @@ as rotas protegidas respondem 401; sem token CSRF, as escritas respondem 403. A
 sessão expira em 8 horas.
 
 No cadastro, `username` aceita letras, números e `@ . + - _` (um e-mail serve) e é
-único sem diferenciar maiúsculas e minúsculas. A senha passa pelos validadores do
+único sem diferenciar maiúsculas e minúsculas, garantido no banco por um índice em
+`LOWER(username)` (migração `autenticacao/0001`), inclusive em cadastros simultâneos. A senha passa pelos validadores do
 Django: mínimo de 8 caracteres, não pode ser comum, só numérica nem parecida com o
 nome de usuário. O 422 usa o formato `{"detail": [{"type", "loc", "msg"}]}`, com
 `type` igual a `username_invalido` ou `senha_invalida`, e nunca repete a senha.
