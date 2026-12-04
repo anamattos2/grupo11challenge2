@@ -1,0 +1,187 @@
+[
+  {
+    "cenario": "pergunta-mista",
+    "pergunta": "Quanto gastei com despesas essenciais em outubro e por que devo ter uma reserva de emergência?",
+    "estado_esperado": "respondida",
+    "resposta": {
+      "versao": "1.0",
+      "correlation_id": "demo-s4-08-pergunta-mista",
+      "estado": "respondida",
+      "texto": "Em outubro de 2026 você registrou R$ 1.850,40 em despesas essenciais. [1]\n\nA reserva de emergência é um valor guardado para cobrir despesas essenciais, como moradia, alimentação e transporte, quando a renda é interrompida ou surge um imprevisto. Uma referência comum é guardar o equivalente a três a seis meses de despesas essenciais. [2][3]",
+      "redacao": "communication",
+      "fontes": [
+        {
+          "evidencia_id": "fin:resumo_transacoes:cad0c2b2ac81",
+          "rotulo": "[1] Despesas em categorias essenciais de 01/10/2026 a 31/10/2026: 3 registro(s); receitas 0.00, despesas 1850.40 BRL."
+        },
+        {
+          "evidencia_id": "doc:5e1cd1783169add9",
+          "rotulo": "[2] Guia fictício de reserva de emergência, p. 1"
+        },
+        {
+          "evidencia_id": "doc:303a0c70458ae3ee",
+          "rotulo": "[3] Guia fictício de reserva de emergência, p. 2"
+        }
+      ],
+      "ligacoes": [
+        {
+          "afirmacao_id": "a1",
+          "evidencias_ids": [
+            "fin:resumo_transacoes:cad0c2b2ac81"
+          ]
+        },
+        {
+          "afirmacao_id": "a2",
+          "evidencias_ids": [
+            "doc:5e1cd1783169add9"
+          ]
+        },
+        {
+          "afirmacao_id": "a3",
+          "evidencias_ids": [
+            "doc:303a0c70458ae3ee"
+          ]
+        }
+      ],
+      "limites": [
+        "Os números entre colchetes indicam a fonte de cada trecho: seus registros no aplicativo ou um documento educativo.",
+        "Valores financeiros são os declarados por você no aplicativo, sem conexão com bancos.",
+        "Conteúdo educativo, sem recomendação de investimento.",
+        "Parte das informações vem de dados de demonstração (fictícios).",
+        "Algumas orientações têm suporte parcial no documento citado; vale conferir a fonte."
+      ],
+      "perguntas_complemento": [],
+      "motivo": null,
+      "etapas": [
+        {
+          "papel": "research",
+          "status": "concluida",
+          "duracao_ms": 3,
+          "codigo": null,
+          "consumidos": [],
+          "produzidos": [
+            "fin:resumo_transacoes:cad0c2b2ac81",
+            "doc:5e1cd1783169add9",
+            "doc:303a0c70458ae3ee",
+            "doc:982ada940b66a56b",
+            "doc:74184af498cf8137"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "analysis",
+          "status": "analisada",
+          "duracao_ms": 1,
+          "codigo": null,
+          "consumidos": [
+            "fin:resumo_transacoes:cad0c2b2ac81",
+            "doc:5e1cd1783169add9",
+            "doc:303a0c70458ae3ee",
+            "doc:982ada940b66a56b",
+            "doc:74184af498cf8137"
+          ],
+          "produzidos": [
+            "a1",
+            "a2",
+            "a3"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "validation",
+          "status": "aprovada_com_alertas",
+          "duracao_ms": 1,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2",
+            "a3"
+          ],
+          "produzidos": [
+            "a1",
+            "a2",
+            "a3"
+          ],
+          "decisao": "aprovada_com_alertas"
+        },
+        {
+          "papel": "communication",
+          "status": "ok",
+          "duracao_ms": 0,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2",
+            "a3"
+          ],
+          "produzidos": [
+            "a1",
+            "a2",
+            "a3"
+          ],
+          "decisao": null
+        }
+      ]
+    }
+  },
+  {
+    "cenario": "sem-evidencias",
+    "pergunta": "Qual a capital da Mongólia?",
+    "estado_esperado": "abstencao",
+    "resposta": {
+      "versao": "1.0",
+      "correlation_id": "demo-s4-08-sem-evidencias",
+      "estado": "abstencao",
+      "texto": "Não encontrei informações suficientes nos documentos e nos dados cadastrados para responder com segurança. Você pode reformular a pergunta?",
+      "redacao": null,
+      "fontes": [],
+      "ligacoes": [],
+      "limites": [
+        "Valores financeiros são os declarados por você no aplicativo, sem conexão com bancos."
+      ],
+      "perguntas_complemento": [],
+      "motivo": "sem_evidencias",
+      "etapas": [
+        {
+          "papel": "research",
+          "status": "sem_evidencias",
+          "duracao_ms": 1,
+          "codigo": null,
+          "consumidos": [],
+          "produzidos": [],
+          "decisao": null
+        }
+      ]
+    }
+  },
+  {
+    "cenario": "fonte-indisponivel",
+    "pergunta": "Quanto gastei com despesas essenciais em outubro?",
+    "estado_esperado": "falha",
+    "resposta": {
+      "versao": "1.0",
+      "correlation_id": "demo-s4-08-fonte-indisponivel",
+      "estado": "falha",
+      "texto": "Não foi possível concluir sua pergunta agora. Nenhum dado seu foi alterado. Tente novamente em instantes.",
+      "redacao": null,
+      "fontes": [],
+      "ligacoes": [],
+      "limites": [
+        "Valores financeiros são os declarados por você no aplicativo, sem conexão com bancos."
+      ],
+      "perguntas_complemento": [],
+      "motivo": "falha_pesquisa",
+      "etapas": [
+        {
+          "papel": "research",
+          "status": "falha",
+          "duracao_ms": 1,
+          "codigo": null,
+          "consumidos": [],
+          "produzidos": [],
+          "decisao": null
+        }
+      ]
+    }
+  }
+]
