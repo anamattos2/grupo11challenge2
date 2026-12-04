@@ -83,4 +83,5 @@ Documentação completa:
 [Research Agent](../../../../../docs/arquitetura/agentes/research-agent.md) ·
 [Analysis Agent](../../../../../docs/arquitetura/agentes/analysis-agent.md) ·
 [orquestrador](../../../../../docs/arquitetura/agentes/orquestrador.md) ·
+[demonstração multiagente](../../../../../docs/arquitetura/agentes/demo-multiagente.md) ·
 [avaliação](../../../../../evaluations/research-agent/README.md).
