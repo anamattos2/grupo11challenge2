@@ -2,7 +2,9 @@ import { Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ErroChat, entrarNoChat, LIMITE_PERGUNTA, perguntarAoChat, sairDoChat, sessaoDoChat, type RespostaChatApi } from "../../api/chat";
 import { Alerta, Botao, CampoSenha, CampoTexto } from "../../design-system";
+import { modoServidor } from "../../api/servidor";
 import { CabecalhoPagina } from "../CabecalhoPagina";
+import { useSessao } from "../lib/sessao";
 
 const ESTADOS = {
     respondida: "Resposta",
@@ -71,6 +73,8 @@ function RespostaServidor({ resposta }: { resposta: RespostaChatApi }) {
 }
 
 export function ChatServidor() {
+    // Com VITE_API_MODO=api, o login é o do aplicativo: o chat não tem login próprio.
+    const { expirar } = useSessao();
     const operacao = useRef<AbortController | null>(null);
     const [autenticada, setAutenticada] = useState<boolean | null>(null);
     const [ocupada, setOcupada] = useState(false);
@@ -84,7 +88,9 @@ export function ChatServidor() {
     useEffect(() => {
         const consulta = new AbortController();
         void sessaoDoChat(consulta.signal).then((ativa) => {
-            if (!consulta.signal.aborted) setAutenticada(ativa);
+            if (consulta.signal.aborted) return;
+            if (!ativa && modoServidor) expirar();
+            else setAutenticada(ativa);
         }).catch(() => {
             if (consulta.signal.aborted) return;
             setAutenticada(false);
@@ -106,6 +112,10 @@ export function ChatServidor() {
             await acao(controle.signal);
         } catch (falha) {
             if (controle.signal.aborted) return;
+            if (falha instanceof ErroChat && falha.status === 401 && modoServidor) {
+                expirar();
+                return;
+            }
             if (falha instanceof ErroChat && falha.status === 401) {
                 setAutenticada(false);
                 setHistorico([]);
@@ -159,7 +169,7 @@ export function ChatServidor() {
             <CabecalhoPagina titulo="Assistente" descricao="Consulte seus registros e fontes de educação financeira." />
             {erro && <Alerta tom="erro" titulo="Não foi possível concluir">{erro}</Alerta>}
             {autenticada === null && <p role="status">Verificando a sessão do chat…</p>}
-            {autenticada === false && (
+            {autenticada === false && !modoServidor && (
                 <form className="pilha-compacta" onSubmit={login}>
                     <CampoTexto rotulo="Usuário do servidor" autoComplete="username" required value={usuario} onChange={(e) => setUsuario(e.target.value)} />
                     <CampoSenha rotulo="Senha" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} />
@@ -168,7 +178,7 @@ export function ChatServidor() {
             )}
             {autenticada === true && (
                 <>
-                    <div><Botao variante="secundario" onClick={sair} disabled={ocupada}>Encerrar sessão do chat</Botao></div>
+                    {!modoServidor && <div><Botao variante="secundario" onClick={sair} disabled={ocupada}>Encerrar sessão do chat</Botao></div>}
                     <div className="chat__mensagens" aria-live="polite">
                         {historico.map((item) => (
                             <div key={item.resposta.correlation_id}>

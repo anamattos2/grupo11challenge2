@@ -11,7 +11,8 @@ export interface RespostaChatApi {
     modo: "integrado" | "fixtures";
 }
 
-export const chatIntegrado = import.meta.env.VITE_CHAT_MODO === "api";
+// Com VITE_API_MODO=api (FE-02 / #90), o app todo usa a sessão do servidor, inclusive o chat.
+export const chatIntegrado = import.meta.env.VITE_CHAT_MODO === "api" || import.meta.env.VITE_API_MODO === "api";
 export const LIMITE_PERGUNTA = 1000;
 
 const erros: Record<number, string> = {

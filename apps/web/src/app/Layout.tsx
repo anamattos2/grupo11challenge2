@@ -1,9 +1,11 @@
-import { ArrowLeftRight, BriefcaseBusiness, FlaskConical, LayoutDashboard, LogOut, MessageCircleQuestion, Moon, Sun, Target, WifiOff } from "lucide-react";
+import { ArrowLeftRight, BriefcaseBusiness, FlaskConical, LayoutDashboard, LogOut, MessageCircleQuestion, Moon, Sun, Target, UserRound, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { chatIntegrado, sairDoChat } from "../api/chat";
 import { api, verificarSaudeApi, type Cenario, type SaudeApi } from "../api/client";
-import { Alerta, BotaoIcone, Logo, useTema } from "../design-system";
+import { contaApi } from "../api/conta";
+import { modoServidor } from "../api/servidor";
+import { Alerta, BotaoIcone, classesBotao, Logo, useTema } from "../design-system";
 import { useSessao } from "./lib/sessao";
 import { useConsulta } from "./lib/useConsulta";
 
@@ -46,7 +48,7 @@ function BarraDemonstracao() {
         <div className="barra-demo">
             <span className="barra-demo__texto">
                 <FlaskConical size={15} aria-hidden />
-                <span><strong>Demonstração com dados fictícios.</strong> {chatIntegrado ? "O chat usa a API do servidor." : saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
+                <span><strong>Demonstração com dados fictícios.</strong> {modoServidor ? "Sua conta, perfil, contas e assistente usam o servidor; as demais telas ainda usam dados fictícios." : chatIntegrado ? "O chat usa a API do servidor." : saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
             </span>
             <label className="barra-demo__cenario">
                 Estado da tela
@@ -59,7 +61,7 @@ function BarraDemonstracao() {
 }
 
 export function Layout() {
-    const { sair, cenario } = useSessao();
+    const { sair, cenario, perfil } = useSessao();
     const { tema, alternar } = useTema();
     const online = useConexao();
     const [saindo, setSaindo] = useState(false);
@@ -79,7 +81,11 @@ export function Layout() {
         principal.current?.focus();
     }, [pathname]);
 
-    if (contexto.dados && !contexto.dados.perfil.cadastroConcluido) {
+    // No modo servidor, o primeiro acesso começa pelo perfil financeiro.
+    if (modoServidor && perfil === null && pathname !== "/perfil") {
+        return <Navigate to="/perfil" replace />;
+    }
+    if (!modoServidor && contexto.dados && !contexto.dados.perfil.cadastroConcluido) {
         return <Navigate to="/comecar" replace />;
     }
 
@@ -87,9 +93,12 @@ export function Layout() {
         setSaindo(true);
         setErroSaida(false);
         try {
-            if (chatIntegrado) await sairDoChat(AbortSignal.timeout(10000));
+            // A sessão do servidor é encerrada antes da local: se falhar, a pessoa
+            // vê o erro em vez de sair da tela com a sessão ainda aberta.
+            if (modoServidor) await contaApi.sair(AbortSignal.timeout(10000));
+            else if (chatIntegrado) await sairDoChat(AbortSignal.timeout(10000));
             sair();
-            navegar("/bem-vinda");
+            navegar(modoServidor ? "/entrar" : "/bem-vinda");
         } catch {
             setErroSaida(true);
         } finally {
@@ -115,6 +124,7 @@ export function Layout() {
                     </ul>
                 </nav>
                 <div className="lateral__acoes">
+                    <NavLink to="/perfil" className={classesBotao("fantasma", "ds-botao--icone")} aria-label="Perfil e contas" title="Perfil e contas"><UserRound size={18} aria-hidden /></NavLink>
                     <BotaoIcone icone={tema === "claro" ? Moon : Sun} rotulo={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"} onClick={alternar} />
                     <BotaoIcone icone={LogOut} rotulo="Sair da conta" onClick={encerrar} disabled={saindo} />
                 </div>
@@ -123,12 +133,13 @@ export function Layout() {
                 <header className="topo-movel">
                     <Logo />
                     <div className="topo-movel__acoes">
+                        <NavLink to="/perfil" className={classesBotao("fantasma", "ds-botao--icone")} aria-label="Perfil e contas" title="Perfil e contas"><UserRound size={18} aria-hidden /></NavLink>
                         <BotaoIcone icone={tema === "claro" ? Moon : Sun} rotulo={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"} onClick={alternar} />
                         <BotaoIcone icone={LogOut} rotulo="Sair da conta" onClick={encerrar} disabled={saindo} />
                     </div>
                 </header>
                 <BarraDemonstracao />
-                {erroSaida && <Alerta tom="erro" titulo="Não foi possível encerrar a sessão do chat">Tente sair novamente.</Alerta>}
+                {erroSaida && <Alerta tom="erro" titulo="Não foi possível encerrar a sessão">Confira a conexão e tente sair novamente.</Alerta>}
                 {!online && (
                     <div className="faixa-offline" role="status">
                         <WifiOff size={16} aria-hidden />
