@@ -1,3 +1,4 @@
+import hashlib
 import re
 from datetime import date, timedelta
 from decimal import Decimal
@@ -10,10 +11,11 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.db import connection, connections, transaction
-from django.test import Client, SimpleTestCase, TestCase, TransactionTestCase
+from django.test import Client, SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from financas.consultas import MAXIMO_CONTAS
 from financas.ferramentas import (
     FERRAMENTAS,
     AcessoNegado,
@@ -230,6 +232,37 @@ class ResumoEContasTests(BaseFerramentas):
             {"id": conta.id, "nome": "Principal", "tipo": "corrente", "saldo_declarado": "150.10"},
         )
 
+    def test_lista_de_contas_tem_limite_e_total_considera_todas(self):
+        excedentes = 5
+        ContaManual.objects.bulk_create(
+            ContaManual(
+                usuaria=self.ana, nome=f"Conta {i:02d}", tipo="corrente",
+                saldo_declarado=Decimal("10.00"),
+            )
+            for i in range(MAXIMO_CONTAS + excedentes)
+        )
+
+        dados = executar_ferramenta(self.ana, "saldos_contas")["dados"]
+
+        self.assertEqual(len(dados["contas"]), MAXIMO_CONTAS)
+        self.assertEqual(dados["quantidade"], MAXIMO_CONTAS + excedentes)
+        self.assertEqual(dados["total_declarado"], f"{10 * (MAXIMO_CONTAS + excedentes)}.00")
+        self.assertEqual(dados["contas"][0]["nome"], "Conta 00")
+
+    def test_contas_trazem_somente_os_campos_necessarios(self):
+        ContaManual.objects.create(
+            usuaria=self.ana, nome="Principal", tipo="corrente", saldo_declarado=Decimal("1.00")
+        )
+
+        conta = executar_ferramenta(self.ana, "saldos_contas")["dados"]["contas"][0]
+
+        self.assertEqual(set(conta), {"id", "nome", "tipo", "saldo_declarado"})
+
+    def test_contrato_publica_o_limite_de_contas(self):
+        esquema = self.client.get("/api/openapi.json").json()["components"]["schemas"]
+
+        self.assertEqual(esquema["SaldosContasOut"]["properties"]["contas"]["maxItems"], MAXIMO_CONTAS)
+
     def test_sem_contas_retorna_total_zerado(self):
         dados = executar_ferramenta(self.bia, "saldos_contas")["dados"]
 
@@ -338,6 +371,37 @@ class EvidenciaTests(BaseFerramentas):
         self.assertNotEqual(primeira, segunda)
 
 
+    def test_id_depende_da_chave_do_servidor(self):
+        dados = {"total": "1.00"}
+        com_chave = _gerar_evidencia_id("resumo_periodo", PERIODO, dados)
+        with override_settings(SECRET_KEY="outra-chave-ficticia"):
+            outra_chave = _gerar_evidencia_id("resumo_periodo", PERIODO, dados)
+
+        self.assertRegex(com_chave, r"^fin-[0-9a-f]{16}$")
+        self.assertRegex(outra_chave, r"^fin-[0-9a-f]{16}$")
+        self.assertNotEqual(com_chave, outra_chave)
+
+    def test_id_nao_e_recalculavel_sem_a_chave(self):
+        """O hash simples do conteúdo (formato anterior) não reproduz o ID."""
+        resultado = executar_ferramenta(self.ana, "resumo_periodo", PERIODO)
+        conteudo = json.dumps(
+            {"ferramenta": "resumo_periodo", "parametros": resultado["parametros"],
+             "dados": resultado["dados"]},
+            sort_keys=True,
+        )
+        sem_chave = "fin-" + hashlib.sha256(conteudo.encode("utf-8")).hexdigest()[:16]
+
+        self.assertNotEqual(resultado["evidencia_id"], sem_chave)
+
+    def test_contrato_mantem_o_formato_do_id(self):
+        esquema = self.client.get("/api/openapi.json").json()["components"]["schemas"]
+
+        self.assertEqual(
+            esquema["ResultadoResumoOut"]["properties"]["evidencia_id"]["pattern"],
+            "^fin-[0-9a-f]{16}$",
+        )
+
+
 class SegurancaDasFerramentasTests(BaseFerramentas):
     def test_recusa_ferramenta_fora_da_lista(self):
         nomes = [
@@ -423,6 +487,31 @@ class SegurancaDasFerramentasTests(BaseFerramentas):
                     with self.assertRaises(AcessoNegado):
                         executar_ferramenta(usuaria, nome, parametros)
 
+    def test_recusa_objetos_que_nao_sao_a_usuaria_da_sessao(self):
+        class Impostora:
+            is_authenticated = True
+            is_active = True
+            pk = id = 1
+
+        Usuaria = get_user_model()
+        inativa = Usuaria.objects.create_user("inativa.ficticia", is_active=False)
+        candidatas = {
+            "objeto que imita a usuária": Impostora(),
+            "mock autenticado": mock.Mock(is_authenticated=True, pk=self.ana.pk, id=self.ana.id),
+            "dicionário": {"is_authenticated": True, "id": self.ana.id},
+            "usuária não salva": Usuaria(username="nao.salva"),
+            "usuária inativa": inativa,
+            "categoria da usuária": self.moradia,
+        }
+
+        for descricao, usuaria in candidatas.items():
+            for nome, parametros in PARAMETROS_VALIDOS.items():
+                with self.subTest(usuaria=descricao, ferramenta=nome):
+                    with CaptureQueriesContext(connection) as consultas:
+                        with self.assertRaises(AcessoNegado):
+                            executar_ferramenta(usuaria, nome, parametros)
+                    self.assertEqual(consultas.captured_queries, [])
+
     def test_toda_consulta_e_leitura_filtrada_pela_usuaria(self):
         filtro = re.compile(rf'"usuaria_id" = {self.ana.id}\b')
         # A leitura no mesmo snapshot abre uma transação: esses comandos não leem
@@ -474,6 +563,62 @@ class SegurancaDasFerramentasTests(BaseFerramentas):
                 self.assertIs(item["parametros"]["additionalProperties"], False)
 
 
+class QuantidadeDeConsultasTests(BaseFerramentas):
+    """Número fixo de consultas ao banco, com volume realista, contra N+1."""
+
+    TRANSACOES = 50
+    CONTAS = 10
+    # Inclui SAVEPOINT/RELEASE de mesmo_estado_do_banco dentro do TestCase.
+    ESPERADO = {
+        "totais_por_categoria": 1,
+        "resumo_periodo": 1,
+        "consultar_reserva": 5,
+        "saldos_contas": 4,
+    }
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        categorias = [cls.moradia, cls.lazer, cls.salario]
+        Transacao.objects.bulk_create(
+            Transacao(
+                usuaria=cls.ana,
+                categoria=categorias[i % 3],
+                tipo=categorias[i % 3].tipo,
+                valor=Decimal("10.00") + i,
+                data=date(2026, 8 + i % 3, 1 + i % 28),
+            )
+            for i in range(cls.TRANSACOES)
+        )
+        ContaManual.objects.bulk_create(
+            ContaManual(
+                usuaria=cls.ana, nome=f"Conta {i}", tipo="corrente",
+                saldo_declarado=Decimal("100.00"),
+            )
+            for i in range(cls.CONTAS)
+        )
+        ReservaEmergencia.objects.create(
+            usuaria=cls.ana, saldo_inicial=Decimal("500.00"), meses_cobertura=6
+        )
+        MovimentacaoReserva.objects.bulk_create(
+            MovimentacaoReserva(
+                usuaria=cls.ana, tipo="aporte", valor=Decimal("50.00"), data=date(2026, 10, 1 + i)
+            )
+            for i in range(10)
+        )
+
+    def test_cada_ferramenta_faz_um_numero_fixo_de_consultas(self):
+        parametros = {**PARAMETROS_VALIDOS, "totais_por_categoria": {
+            "data_inicio": "2026-08-01", "data_fim": "2026-10-31"}}
+        self.assertEqual(set(self.ESPERADO), set(FERRAMENTAS))
+
+        for nome, esperado in self.ESPERADO.items():
+            with self.subTest(ferramenta=nome):
+                with self.assertNumQueries(esperado):
+                    resultado = executar_ferramenta(self.ana, nome, parametros[nome])
+                self.assertTrue(resultado["dados"])
+
+
 class RotasDeConsultaTests(BaseFerramentas):
     def test_rotas_exigem_sessao(self):
         anonimo = Client()
@@ -512,6 +657,43 @@ class RotasDeConsultaTests(BaseFerramentas):
                 with self.subTest(rota=rota, campo=campo):
                     resposta = self.client.get(f"{rota}{separador}{campo}={self.bia.id}")
                     self.assertEqual(resposta.status_code, 422)
+
+    def test_usuaria_logada_nao_consulta_outra_pela_entrada(self):
+        """Ana informa a identidade da Bia na rota: 422 e nenhuma leitura em nome da Bia (#149)."""
+        ContaManual.objects.create(
+            usuaria=self.bia, nome="Conta da Bia", tipo="corrente", saldo_declarado=Decimal("777.77")
+        )
+        da_bia = re.compile(rf'"usuaria_id" = {self.bia.id}\b')
+        tentativas = {
+            "usuaria_id": self.bia.id,
+            "usuaria": self.bia.id,
+            "usuaria_ref": f"usuaria-{self.bia.id}",
+            "user_id": self.bia.id,
+            "username": self.bia.username,
+        }
+
+        for rota in ROTAS:
+            separador = "&" if "?" in rota else "?"
+            for campo, valor in tentativas.items():
+                with self.subTest(rota=rota, campo=campo):
+                    with CaptureQueriesContext(connection) as consultas:
+                        resposta = self.client.get(f"{rota}{separador}{campo}={valor}")
+
+                    self.assertEqual(resposta.status_code, 422)
+                    self.assertNotIn("777.77", resposta.content.decode())
+                    sql = [c["sql"] for c in consultas.captured_queries]
+                    self.assertFalse([q for q in sql if da_bia.search(q)], sql)
+                    self.assertFalse([q for q in sql if '"financas_' in q], sql)
+
+    def test_ponto_de_entrada_recusa_identidade_sem_consultar_o_banco(self):
+        """Mesmo cenário na função que os agentes chamam (executar_ferramenta)."""
+        for nome, parametros in PARAMETROS_VALIDOS.items():
+            for campo in ("usuaria_id", "usuaria", "usuaria_ref"):
+                with self.subTest(ferramenta=nome, campo=campo):
+                    with CaptureQueriesContext(connection) as consultas:
+                        with self.assertRaises(ParametrosInvalidos):
+                            executar_ferramenta(self.ana, nome, {**parametros, campo: self.bia.id})
+                    self.assertEqual(consultas.captured_queries, [])
 
     def test_recusa_parametros_invalidos(self):
         consultas = [

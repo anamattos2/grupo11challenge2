@@ -258,7 +258,9 @@ Regras de segurança do fluxo:
 `validacao_reprovada`, `falha_pesquisa`, `falha_analise`, `falha_validacao`,
 `falha_comunicacao`, `contrato_invalido`, `tempo_esgotado`, `erro_interno`. Quando a redação da
 Communication é substituída pela literal, a resposta continua `respondida` e
-o rastro ganha uma etapa do orquestrador com código `redacao_substituida`.
+a etapa da Communication que estava `ok` passa a `substituida` e o rastro ganha
+uma etapa do orquestrador com código `redacao_substituida` e os IDs das
+afirmações usadas no texto entregue.
 O frontend pode escolher ícones e textos pelo código; o `texto` já é seguro
 para exibição.
 
