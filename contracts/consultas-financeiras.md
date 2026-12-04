@@ -14,6 +14,22 @@ bancos externos e os valores não representam saldo bancário verificado.
 - Agentes só podem usar as ferramentas listadas neste contrato, com parâmetros tipados.
 - Não existe ferramenta de escrita nem entrada de SQL.
 - Mensagens de erro das ferramentas não devolvem o valor recebido.
+- `executar_ferramenta` só aceita uma instância salva e ativa do modelo de usuária do
+  Django, e o orquestrador deve repassar apenas a usuária da sessão. Objetos que imitam
+  `is_authenticated`, ids e `AnonymousUser` geram `AcessoNegado` sem consultar o banco.
+
+## Dados enviados ao provedor externo de IA
+
+O resultado das ferramentas vira evidência dos agentes e segue, no prompt, para o
+provedor externo de IA configurado no orquestrador. Por isso:
+
+- `saldos_contas` envia no máximo **20 contas** (`MAXIMO_CONTAS`), na ordem de criação,
+  somente com `id`, `nome`, `tipo` e `saldo_declarado`. `total_declarado` e `quantidade`
+  consideram todas as contas; quando `quantidade` é maior que o tamanho de `contas`, a
+  lista foi cortada e o agente deve dizer isso, sem estimar as contas ausentes.
+- Nomes de conta são texto livre da usuária. A tela de cadastro deve orientar a não
+  colocar número de conta, agência ou outros dados bancários no nome.
+- Nenhuma ferramenta envia CPF, e-mail, senha, número de conta ou imagem de comprovante.
 
 ## Ferramentas
 
@@ -22,7 +38,7 @@ bancos externos e os valores não representam saldo bancário verificado.
 | `totais_por_categoria` | `GET /api/consultas/totais-por-categoria` | `data_inicio`, `data_fim`, `tipo`, `categoria_id` | Receitas, despesas, resultado e total de cada categoria |
 | `resumo_periodo` | `GET /api/consultas/resumo-periodo` | `data_inicio`, `data_fim` | Receitas, despesas, despesas essenciais e resultado |
 | `consultar_reserva` | `GET /api/consultas/reserva` | `mes_inicio`, `mes_fim` | Meta, saldo declarado, cobertura e progresso |
-| `saldos_contas` | `GET /api/consultas/saldos-contas` | Nenhum | Saldo declarado de cada conta e total |
+| `saldos_contas` | `GET /api/consultas/saldos-contas` | Nenhum | Saldo declarado de até 20 contas, total e quantidade de todas |
 
 `GET /api/consultas/ferramentas` devolve essa lista com o JSON Schema dos parâmetros.
 
@@ -39,7 +55,7 @@ Toda ferramenta devolve os mesmos campos de identificação:
 
 | Campo | Conteúdo |
 |---|---|
-| `evidencia_id` | ID `fin-` seguido de 16 caracteres; repete quando consulta e dados são iguais |
+| `evidencia_id` | ID `fin-` seguido de 16 caracteres hexadecimais; repete quando consulta e dados são iguais. É um HMAC-SHA256 com a `SECRET_KEY` do servidor, então não pode ser recalculado (nem usado para testar palpites sobre os valores) sem a chave. Trocar a `SECRET_KEY` muda todos os IDs |
 | `tipo_evidencia` | Sempre `financeira`, para separar dos trechos educativos do RAG |
 | `ferramenta` | Nome da ferramenta executada |
 | `origem` | Sempre `registros_declarados` |
@@ -153,6 +169,14 @@ duas pontas sem alterar esta API:
 - **Usuária:** o adaptador recebe a `usuaria_ref` opaca do `ContextoAutorizado` e só a
   troca pela usuária da sessão por meio de `resolver_usuaria`; sem correspondência, falha
   com `contexto_ausente`. Os agentes nunca enviam a identidade nos parâmetros.
+- **Lista parcial de contas:** o resumo da evidência de `listar_contas` usa `quantidade`
+  (todas as contas), não o tamanho da lista. Quando a BE-06 corta a lista em 20, o resumo
+  começa com a quantidade e o total de todas as contas e diz "Lista parcial: 20 de N";
+  `localizacao.filtros` traz `contas_total`, `contas_listadas` e `lista_parcial = "true"`.
+- **Identidade pela entrada:** nem a rota, nem `executar_ferramenta`, nem a ferramenta do
+  agente aceitam `usuaria_id`, `usuaria` ou `usuaria_ref` nos parâmetros. A tentativa é
+  recusada antes de qualquer consulta, e nenhuma leitura é feita em nome de outra usuária
+  (testado em `apps/api/tests/test_ferramentas.py` e `tests/test_research_backend.py`).
 - **Erros:** o código `acesso_negado` vira `permissao_ausente` (negação da fonte). As
   demais exceções mantêm o `codigo` desta API, ou viram `ferramenta_indisponivel`, e uma
   resposta de outra ferramenta ou sem `tipo_evidencia` financeira vira `resposta_invalida`.

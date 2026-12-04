@@ -247,6 +247,19 @@ class DadosInsuficientesTest(unittest.TestCase):
         self.assertEqual(saida.afirmacoes[0].texto, "Não há despesas essenciais registradas em setembro de 2026.")
         self.assertIn("sem_categoria_essencial", [l.codigo for l in saida.lacunas])
 
+    def test_totais_sem_ids_de_registros_nao_viram_periodo_vazio(self):
+        """As ferramentas reais (BE-06) só devolvem totais; ``registros`` vazio não é "sem dados"."""
+        pergunta = "Quanto gastei com despesas essenciais em outubro?"
+        ctx, pesquisa = pesquisar(pergunta)
+        como_a_be06 = pesquisa.model_copy(update={"evidencias": tuple(
+            e.model_copy(update={"localizacao": e.localizacao.model_copy(update={"registros": ()})})
+            if e.tipo == "financeira" else e for e in pesquisa.evidencias)})
+        saida = AnalysisAgent()(EntradaAnalise(contexto=ctx, pergunta=pergunta, pesquisa=como_a_be06))
+        self.assertEqual(saida.status, "analisada")
+        self.assertNotIn("Não há", saida.afirmacoes[0].texto)
+        self.assertIn("você registrou", saida.afirmacoes[0].texto)
+        self.assertNotIn("sem_categoria_essencial", [l.codigo for l in saida.lacunas])
+
     def test_parte_conceitual_sem_trecho_relevante_vira_lacuna(self):
         saida, _, _ = analisar("Quanto gastei em outubro e como investir em criptomoedas?")
         self.assertEqual(saida.status, "analisada")

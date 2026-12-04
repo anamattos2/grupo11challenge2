@@ -28,6 +28,10 @@ from financas.reserva import (
 )
 
 MESES_PADRAO = 3
+# Limite de contas devolvidas por listar_saldos_contas. O resultado segue para o
+# provedor externo de IA, então a lista é curta e só com os campos necessários.
+MAXIMO_CONTAS = 20
+CAMPOS_CONTA = ("id", "nome", "tipo", "saldo_declarado")
 
 
 def formatar_mes(mes: date) -> str:
@@ -70,7 +74,7 @@ def resumir_reserva(
     (``REPEATABLE READ``): um saldo inicial alterado e uma movimentação nova
     não se misturam com o estado anterior no saldo, na cobertura ou no
     progresso. Vale para ``GET /api/reserva`` e para a ferramenta
-    ``resumo_reserva``, que usam esta função.
+    ``consultar_reserva``, que usam esta função.
     """
     inicio, fim = periodo_da_reserva(mes_inicio, mes_fim)
     despesas = Transacao.objects.da_usuaria(usuaria).filter(
@@ -183,12 +187,18 @@ def resumir_periodo(usuaria, inicio: date, fim: date) -> dict[str, Any]:
 
 
 def listar_saldos_contas(usuaria) -> dict[str, Any]:
-    """Lista os saldos declarados das contas manuais da usuária."""
-    contas = list(
-        ContaManual.objects.da_usuaria(usuaria).values("id", "nome", "tipo", "saldo_declarado")
-    )
-    return {
-        "total_declarado": sum((c["saldo_declarado"] for c in contas), Decimal("0.00")),
-        "quantidade": len(contas),
-        "contas": contas,
-    }
+    """Lista os saldos declarados das contas manuais da usuária.
+
+    ``total_declarado`` e ``quantidade`` somam todas as contas no banco; ``contas``
+    traz no máximo ``MAXIMO_CONTAS`` itens, na ordem de criação, apenas com
+    ``CAMPOS_CONTA``. Quando ``quantidade`` passa de ``len(contas)``, a lista foi
+    cortada. Total e lista são lidos no mesmo snapshot do banco.
+    """
+    consulta = ContaManual.objects.da_usuaria(usuaria)
+    with mesmo_estado_do_banco():
+        resumo = consulta.aggregate(
+            total_declarado=Sum("saldo_declarado", default=Decimal("0.00")),
+            quantidade=Count("id"),
+        )
+        contas = list(consulta.order_by("id").values(*CAMPOS_CONTA)[:MAXIMO_CONTAS])
+    return {**resumo, "contas": contas}

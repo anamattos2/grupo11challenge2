@@ -150,6 +150,7 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install -r requirements.txt
+          python -m pip install --editable '../../packages/ai[agents]'
           python -m pip check
 
       - name: Check Django configuration and pending model changes

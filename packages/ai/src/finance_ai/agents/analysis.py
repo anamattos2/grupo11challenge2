@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from decimal import Decimal
 import json
 import re
 from typing import Protocol, TypedDict
@@ -304,7 +305,7 @@ def diagnosticar(entrada: EntradaAnalise) -> Diagnostico:
                     codigo="sem_dados_financeiros",
                     descricao=f"Não dá para comparar os períodos: o backend não devolveu as {chave} dos dois meses."))
         if nec.essenciais and diag.transacoes and all(
-                not e.evidencia.localizacao.registros for e in diag.transacoes):
+                sem_movimento(e.evidencia) for e in diag.transacoes):
             diag.lacunas.append(Lacuna(
                 codigo="sem_categoria_essencial",
                 descricao="Não há despesas em categorias essenciais registradas no período.",
@@ -360,6 +361,18 @@ class Redator(Protocol):
     def redigir(self, entrada: EntradaAnalise, diagnostico: Diagnostico) -> list[Rascunho]: ...
 
 
+def sem_movimento(evidencia: EvidenciaFinanceira) -> bool:
+    """O período não tem movimento: sem registros listados *e* sem valor algum.
+
+    As ferramentas reais (BE-06) devolvem só totais, sem os IDs de cada
+    transação, então ``registros`` vazio não quer dizer "sem dados". Só vale
+    como vazio quando todos os valores também são zero.
+    """
+    if evidencia.localizacao.registros:
+        return False
+    return all(Decimal(v) == 0 for v in evidencia.valores.values() if v is not None)
+
+
 def _m(evidencia: EvidenciaFinanceira, chave: str) -> str:
     return "{{" + evidencia.id + "|" + chave + "}}"
 
@@ -371,7 +384,7 @@ class RedatorPorRegras:
         nec, rascunhos = diag.necessidades, []
         for item in diag.transacoes:
             ev = item.evidencia
-            if not ev.localizacao.registros:
+            if sem_movimento(ev):
                 o_que = ("despesas essenciais" if nec.essenciais else "receitas" if nec.tipo == "receita"
                          else "despesas" if nec.tipo == "despesa" else "transações")
                 rascunhos.append(Rascunho("dado_pessoal", f"Não há {o_que} registradas em {_m(ev, 'periodo')}.", (ev.id,)))

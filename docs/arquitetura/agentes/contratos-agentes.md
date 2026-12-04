@@ -130,7 +130,7 @@ As duas formas compartilham `tipo`, `id`, `origem` e `localizacao`.
 | `id` | `doc:` + início do `chunk_id` | `fin:<operacao>:<hash dos parâmetros>` |
 | `origem` | `document_id` do catálogo, `source_sha256`, título, `sintetica` | Operação, rota de referência do backend, `sintetica` |
 | `localizacao` | Página, offsets `inicio`/`fim` no texto limpo, `chunk_id` | Período, filtros e IDs dos registros considerados |
-| Conteúdo | `trecho`, `score`, `consulta` | `moeda`, `valores` decimais, `resumo` gerado pela ferramenta |
+| Conteúdo | `trecho`, `score`, `consulta` | `moeda`, `valores` decimais (até 18 dígitos inteiros, como os totais da BE-06), `resumo` gerado pela ferramenta |
 
 ### Status da pesquisa
 
@@ -258,7 +258,9 @@ Regras de segurança do fluxo:
 `validacao_reprovada`, `falha_pesquisa`, `falha_analise`, `falha_validacao`,
 `falha_comunicacao`, `contrato_invalido`, `tempo_esgotado`, `erro_interno`. Quando a redação da
 Communication é substituída pela literal, a resposta continua `respondida` e
-o rastro ganha uma etapa do orquestrador com código `redacao_substituida`.
+a etapa da Communication que estava `ok` passa a `substituida` e o rastro ganha
+uma etapa do orquestrador com código `redacao_substituida` e os IDs das
+afirmações usadas no texto entregue.
 O frontend pode escolher ícones e textos pelo código; o `texto` já é seguro
 para exibição.
 

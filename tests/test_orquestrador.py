@@ -5,6 +5,7 @@ de ``sleep``: o teste não depende de tempo real e libera a thread no fim.
 """
 import json
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -14,7 +15,13 @@ from finance_ai.agents.backend import FonteFinanceiraBackend
 from finance_ai.agents.contratos import EntradaPesquisa
 from finance_ai.agents.fixtures import RetrieverFixture
 from finance_ai.agents.grafo import Agentes, construir_grafo, executar_fluxo
-from finance_ai.agents.prazos import PRAZOS_PADRAO, PrazosFluxo, executar_com_prazo
+from finance_ai.agents.prazos import (
+    PRAZOS_PADRAO,
+    LimiteAtingido,
+    LimiteChamadas,
+    PrazosFluxo,
+    executar_com_prazo,
+)
 from finance_ai.agents.research import ResearchAgent
 from test_grafo_agentes import Roteiro, exemplo
 
@@ -64,6 +71,61 @@ class PrazoTest(unittest.TestCase):
         self.assertIsNone(PrazosFluxo(total=None).total)
 
 
+def esperar_vagas_livres(limite: LimiteChamadas, teto_s: float = 2.0) -> None:
+    """Espera a thread liberada devolver a vaga (ela termina logo após o ``set``)."""
+    fim = time.monotonic() + teto_s
+    while limite.em_andamento and time.monotonic() < fim:
+        threading.Event().wait(0.01)
+
+
+class LimiteChamadasTest(unittest.TestCase):
+    def test_limite_invalido_e_recusado(self):
+        with self.assertRaises(ValueError):
+            LimiteChamadas(0)
+
+    def test_chamada_expirada_continua_ocupando_a_vaga_ate_terminar(self):
+        limite = LimiteChamadas(1)
+        trava = Trava()
+        self.addCleanup(trava.liberar.set)
+        with self.assertRaises(TimeoutError):
+            executar_com_prazo(lambda: trava(None), CURTO, limite)
+        self.assertEqual(limite.em_andamento, 1)
+
+        outra = mock.Mock(return_value=1)
+        with self.assertRaises(LimiteAtingido):
+            executar_com_prazo(outra, 1, limite)
+        outra.assert_not_called()
+
+        trava.liberar.set()
+        esperar_vagas_livres(limite)
+        self.assertEqual(limite.em_andamento, 0)
+        self.assertEqual(executar_com_prazo(outra, 1, limite), 1)
+
+    def test_sem_vaga_nao_cria_thread(self):
+        limite = LimiteChamadas(1)
+        limite.ocupar()
+        with mock.patch("finance_ai.agents.prazos.threading.Thread") as thread:
+            with self.assertRaises(LimiteAtingido):
+                executar_com_prazo(lambda: 1, 1, limite)
+        thread.assert_not_called()
+
+    def test_vaga_volta_apos_sucesso_erro_e_falha_ao_criar_thread(self):
+        limite = LimiteChamadas(1)
+        executar_com_prazo(lambda: 1, 1, limite)
+        with self.assertRaises(ZeroDivisionError):
+            executar_com_prazo(lambda: 1 / 0, 1, limite)
+        with mock.patch("finance_ai.agents.prazos.threading.Thread", side_effect=RuntimeError("sem thread")):
+            with self.assertRaises(RuntimeError):
+                executar_com_prazo(lambda: 1, 1, limite)
+        esperar_vagas_livres(limite)
+        self.assertEqual(limite.em_andamento, 0)
+
+    def test_sem_prazo_nao_ocupa_vaga(self):
+        limite = LimiteChamadas(1)
+        limite.ocupar()
+        self.assertEqual(executar_com_prazo(lambda: 3, None, limite), 3)
+
+
 class FluxoComPrazosTest(unittest.TestCase):
     def setUp(self):
         self.contexto = exemplo("ContextoAutorizado.requisicao_chat")
@@ -79,7 +141,7 @@ class FluxoComPrazosTest(unittest.TestCase):
         self.travas.append(trava)
         return trava
 
-    def rodar(self, prazos=PRAZOS_PADRAO, **agentes):
+    def rodar(self, prazos=PRAZOS_PADRAO, limite=None, **agentes):
         padrao = dict(
             research=Roteiro(exemplo("SaidaPesquisa.concluida")),
             analysis=Roteiro(exemplo("SaidaAnalise.analisada")),
@@ -87,7 +149,51 @@ class FluxoComPrazosTest(unittest.TestCase):
             communication=Roteiro(exemplo("SaidaComunicacao.paragrafos")),
         )
         self.agentes = Agentes(**{**padrao, **agentes})
-        return executar_fluxo(construir_grafo(self.agentes, prazos=prazos), self.contexto, self.pergunta)
+        extra = {} if limite is None else {"limite": limite}
+        return executar_fluxo(construir_grafo(self.agentes, prazos=prazos, **extra), self.contexto, self.pergunta)
+
+    # Limite de chamadas em andamento ------------------------------------------
+
+    def test_provedor_travado_esgota_as_vagas_e_a_proxima_requisicao_falha_sem_chamar_o_agente(self):
+        limite = LimiteChamadas(2)
+        travas = [self.trava(), self.trava()]
+        for trava in travas:
+            resposta = self.rodar(PrazosFluxo(research=CURTO), limite, research=trava)
+            self.assertEqual(resposta.etapas[-1].codigo, "tempo_esgotado")
+        self.assertEqual(limite.em_andamento, 2)
+
+        research = Roteiro(exemplo("SaidaPesquisa.concluida"))
+        resposta = self.rodar(PrazosFluxo(research=CURTO), limite, research=research)
+        self.assertEqual((resposta.estado, resposta.motivo), ("falha", c.MotivoEncerramento.FALHA_PESQUISA))
+        ultima = resposta.etapas[-1]
+        self.assertEqual((ultima.papel, ultima.status, ultima.codigo),
+                         (c.Papel.RESEARCH, "erro", "limite_chamadas"))
+        self.assertEqual(research.entradas, [])
+        self.assertIn("Nenhum dado seu foi alterado.", resposta.texto)
+
+        for trava in travas:
+            trava.liberar.set()
+        esperar_vagas_livres(limite)
+        resposta = self.rodar(PrazosFluxo(research=CURTO), limite)
+        self.assertEqual(resposta.estado, "respondida")
+
+    def test_communication_sem_vaga_cai_no_texto_literal(self):
+        class Limite(LimiteChamadas):
+            """Libera vagas para as três primeiras etapas e nenhuma para a Communication."""
+            def __init__(self):
+                super().__init__(1)
+                self.pedidos = 0
+
+            def ocupar(self):
+                self.pedidos += 1
+                if self.pedidos > 3:
+                    raise LimiteAtingido("cheio")
+                super().ocupar()
+
+        resposta = self.rodar(PRAZOS_PADRAO, Limite())
+        self.assertEqual((resposta.estado, resposta.redacao), ("respondida", "literal"))
+        etapa = next(e for e in resposta.etapas if e.papel is c.Papel.COMMUNICATION)
+        self.assertEqual((etapa.status, etapa.codigo), ("erro", "limite_chamadas"))
 
     # Prazo por agente -------------------------------------------------------
 
@@ -268,6 +374,37 @@ class RastroTest(unittest.TestCase):
         self.assertEqual(primeira_analise.produzidos, ("c1",))
         self.assertEqual(segunda_pesquisa.consumidos, ("c1",))
         self.assertEqual(segunda_pesquisa.produzidos, ("fin:resumo_transacoes:aaaaaaaaaaaa",))
+
+    def test_redacao_descartada_fica_substituida_e_o_rastro_tem_os_ids_entregues(self):
+        so_a2 = exemplo("SaidaValidacao.aprovada").model_copy(update={"afirmacoes_aprovadas": ("a2",)})
+        resposta = self.rodar(validation=Roteiro(so_a2))
+        self.assertEqual(resposta.redacao, "literal")
+        communication = next(e for e in resposta.etapas if e.papel is c.Papel.COMMUNICATION)
+        self.assertEqual((communication.status, communication.codigo), ("substituida", "redacao_substituida"))
+        self.assertNotEqual(communication.status, "ok")
+
+        final = resposta.etapas[-1]
+        self.assertEqual((final.papel, final.status, final.codigo),
+                         (c.Papel.ORQUESTRADOR, "redacao_literal", "redacao_substituida"))
+        entregues = tuple(l.afirmacao_id for l in resposta.ligacoes)
+        self.assertEqual(entregues, ("a2",))
+        self.assertEqual((final.consumidos, final.produzidos), (entregues, entregues))
+
+    def test_communication_que_falha_mantem_o_erro_e_registra_os_ids_entregues(self):
+        resposta = self.rodar(communication=Roteiro(RuntimeError("x")))
+        communication = next(e for e in resposta.etapas if e.papel is c.Papel.COMMUNICATION)
+        self.assertEqual((communication.status, communication.codigo, communication.produzidos),
+                         ("erro", "excecao", ()))
+        final = resposta.etapas[-1]
+        self.assertEqual(final.codigo, "redacao_substituida")
+        self.assertEqual(final.produzidos, exemplo("SaidaValidacao.aprovada").afirmacoes_aprovadas)
+
+    def test_redacao_aceita_nao_ganha_etapa_de_substituicao(self):
+        resposta = self.rodar()
+        self.assertEqual(resposta.redacao, "communication")
+        communication = resposta.etapas[-1]
+        self.assertEqual((communication.papel, communication.status), (c.Papel.COMMUNICATION, "ok"))
+        self.assertEqual(set(communication.produzidos), {l.afirmacao_id for l in resposta.ligacoes})
 
     def test_falha_nao_inventa_ids_de_saida(self):
         resposta = self.rodar(analysis=Roteiro(RuntimeError("x")))
