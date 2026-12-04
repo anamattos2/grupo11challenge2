@@ -215,6 +215,7 @@ let banco = bancoDemonstracao();
 let atrasoMs = 160;
 let cenario: Cenario = "normal";
 let bancoGuardado: Banco | null = null;
+let versaoSessao = 0;
 
 export function configurarAtraso(ms: number): void {
     atrasoMs = ms;
@@ -226,6 +227,8 @@ function proximoId(prefixo: string): string {
 }
 
 async function responder<T>(gerar: () => T, atraso = atrasoMs): Promise<T> {
+    exigirConexao();
+    const versao = versaoSessao;
     if (cenario === "carregando") {
         await new Promise(() => undefined);
     }
@@ -235,12 +238,14 @@ async function responder<T>(gerar: () => T, atraso = atrasoMs): Promise<T> {
     if (atraso > 0) {
         await new Promise((resolver) => setTimeout(resolver, atraso));
     }
+    exigirConexao();
+    if (versao !== versaoSessao) throw new ApiError("A operação foi interrompida. Envie novamente se ainda precisar.");
     return gerar();
 }
 
 function exigirConexao(): void {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        throw new ApiError("Você está sem conexão. Nada foi salvo.");
+        throw new ApiError("Você está sem conexão. Reconecte para continuar.");
     }
 }
 
@@ -522,10 +527,15 @@ function montarResposta(pergunta: string): RespostaChat {
 }
 
 export const mockApi = {
-    iniciarSessao(modo: ModoSessao): void {
+    iniciarSessao(modo: ModoSessao | null): void {
+        versaoSessao += 1;
         cenario = "normal";
         bancoGuardado = null;
         banco = modo === "demonstracao" ? bancoDemonstracao() : bancoNovo();
+    },
+
+    cancelarOperacoesPendentes(): void {
+        versaoSessao += 1;
     },
 
     definirCenario(novo: Cenario): void {
@@ -545,7 +555,6 @@ export const mockApi = {
 
     salvarPerfil: (perfil: Omit<Perfil, "cadastroConcluido">): Promise<Perfil> =>
         responder(() => {
-            exigirConexao();
             if (!perfil.nome.trim()) {
                 throw new ApiError("Informe como podemos chamar você.", "nome");
             }
@@ -571,7 +580,6 @@ export const mockApi = {
 
     criarFonteRenda: (dados: NovaFonteRenda): Promise<FonteRenda> =>
         responder(() => {
-            exigirConexao();
             if (!dados.nome.trim()) {
                 throw new ApiError("Dê um nome para esta renda.", "nome");
             }
@@ -585,7 +593,6 @@ export const mockApi = {
 
     removerFonteRenda: (id: string): Promise<void> =>
         responder(() => {
-            exigirConexao();
             banco.fontes = banco.fontes.filter((item) => item.id !== id);
         }),
 
@@ -611,7 +618,6 @@ export const mockApi = {
 
     criarTransacao: (dados: DadosTransacao): Promise<Transacao> =>
         responder(() => {
-            exigirConexao();
             validarTransacao(dados);
             const nova: Transacao = { ...dados, descricao: dados.descricao.trim(), id: proximoId("t"), moeda: "BRL" };
             banco.transacoes.push(nova);
@@ -620,7 +626,6 @@ export const mockApi = {
 
     editarTransacao: (id: string, dados: DadosTransacao): Promise<Transacao> =>
         responder(() => {
-            exigirConexao();
             validarTransacao(dados);
             const indice = banco.transacoes.findIndex((item) => item.id === id);
             if (indice < 0) {
@@ -632,7 +637,6 @@ export const mockApi = {
 
     excluirTransacao: (id: string): Promise<void> =>
         responder(() => {
-            exigirConexao();
             banco.transacoes = banco.transacoes.filter((item) => item.id !== id);
         }),
 
@@ -642,7 +646,6 @@ export const mockApi = {
 
     definirPlanoReserva: (plano: { despesasEssenciaisMensais: Decimal; mesesCobertura: number }): Promise<Reserva> =>
         responder(() => {
-            exigirConexao();
             if (!Number.isInteger(plano.mesesCobertura) || plano.mesesCobertura < 1 || plano.mesesCobertura > 24) {
                 throw new ApiError("Informe de 1 a 24 meses de cobertura.", "meses");
             }
@@ -653,7 +656,6 @@ export const mockApi = {
 
     registrarMovimento: (dados: Omit<MovimentoReserva, "id">): Promise<Reserva> =>
         responder(() => {
-            exigirConexao();
             const centavos = paraCentavos(dados.valor);
             if (centavos <= 0) {
                 throw new ApiError("O valor precisa ser maior que zero.", "valor");
@@ -687,13 +689,11 @@ export const mockApi = {
 
     perguntar: (pergunta: string): Promise<RespostaChat> =>
         responder(() => {
-            exigirConexao();
             return montarResposta(pergunta);
         }, atrasoMs * 6),
 
     extrairComprovante: (arquivo: { type: string; size: number }): Promise<PreviaComprovante> =>
         responder(() => {
-            exigirConexao();
             if (!["image/jpeg", "image/png", "image/webp", "image/svg+xml"].includes(arquivo.type)) {
                 throw new ApiError("Envie uma imagem em JPG, PNG ou WebP.");
             }
@@ -722,7 +722,6 @@ export const mockApi = {
 
     confirmarPrevia: (previaId: string, chave: string, dados: ConfirmacaoPrevia): Promise<Transacao> =>
         responder(() => {
-            exigirConexao();
             const existente = banco.confirmacoes.get(chave);
             if (existente) {
                 return existente;

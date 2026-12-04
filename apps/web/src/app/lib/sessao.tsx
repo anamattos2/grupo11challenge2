@@ -53,7 +53,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     }, []);
 
     const sair = useCallback(() => {
-        api.iniciarSessao("demonstracao");
+        api.iniciarSessao(null);
         gravarModo(null);
         setModo(null);
         setCenario("normal");

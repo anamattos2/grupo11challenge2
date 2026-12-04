@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BriefcaseBusiness, FlaskConical, LayoutDashboard, LogOut, MessageCircleQuestion, Moon, Sun, Target, WifiOff } from "lucide-react";
+import { ArrowLeftRight, BriefcaseBusiness, FlaskConical, LayoutDashboard, LogOut, MessageCircleQuestion, Moon, Sun, Target } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api, verificarSaudeApi, type Cenario, type SaudeApi } from "../api/client";
@@ -20,20 +20,6 @@ const CENARIOS: { valor: Cenario; rotulo: string }[] = [
     { valor: "vazio", rotulo: "Vazio" },
     { valor: "erro", rotulo: "Erro" },
 ];
-
-function useConexao(): boolean {
-    const [online, setOnline] = useState(navigator.onLine);
-    useEffect(() => {
-        const atualizar = () => setOnline(navigator.onLine);
-        window.addEventListener("online", atualizar);
-        window.addEventListener("offline", atualizar);
-        return () => {
-            window.removeEventListener("online", atualizar);
-            window.removeEventListener("offline", atualizar);
-        };
-    }, []);
-    return online;
-}
 
 function BarraDemonstracao() {
     const { cenario, mudarCenario } = useSessao();
@@ -60,7 +46,6 @@ function BarraDemonstracao() {
 export function Layout() {
     const { sair, cenario } = useSessao();
     const { tema, alternar } = useTema();
-    const online = useConexao();
     const navegar = useNavigate();
     const { pathname } = useLocation();
     const principal = useRef<HTMLElement>(null);
@@ -116,12 +101,6 @@ export function Layout() {
                     </div>
                 </header>
                 <BarraDemonstracao />
-                {!online && (
-                    <div className="faixa-offline" role="status">
-                        <WifiOff size={16} aria-hidden />
-                        Você está sem conexão. Nada será salvo até a conexão voltar.
-                    </div>
-                )}
                 <main id="conteudo" ref={principal} tabIndex={-1} className="conteudo">
                     <Outlet key={cenario} />
                 </main>

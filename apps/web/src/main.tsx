@@ -21,5 +21,9 @@ createRoot(document.getElementById("root") as HTMLElement).render(
 );
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
-    window.addEventListener("load", () => void navigator.serviceWorker.register("/sw.js"));
+    window.addEventListener("load", () => {
+        void navigator.serviceWorker.register("/sw.js").catch((erro: unknown) => {
+            console.warn("Não foi possível ativar o modo offline do ContaComEla.", erro);
+        });
+    });
 }
