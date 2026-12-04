@@ -76,8 +76,8 @@ memória de `src/api/conta.ts`). O Vite encaminha `/api` ao Django em
 
 E-mails vão em minúsculas no cadastro e no login, porque o servidor recusa
 nomes que só diferem na caixa. Não há exclusão de contas: a API não oferece
-essa rota. Nesse modo, o painel, a reserva, a renda e os comprovantes ainda
-usam dados fictícios (FE-04 / #92), e a faixa de demonstração avisa isso.
+essa rota. Nesse modo, a renda e os comprovantes ainda usam dados fictícios,
+e a faixa de demonstração avisa isso.
 
 ### Receitas e despesas no servidor (FE-03 / #91)
 
@@ -102,6 +102,28 @@ Com `VITE_API_MODO=api`, **Movimentações** usa as rotas de
 
 A leitura de comprovantes continua na demonstração e não aparece em
 Movimentações nesse modo.
+
+### Painel e reserva no servidor (FE-04 / #92)
+
+Com `VITE_API_MODO=api`, **Reserva** usa `contracts/reserva.md` e o **Painel**
+usa as consultas de `contracts/consultas-financeiras.md`. A tela mostra o que o
+backend calcula, sem recalcular regras:
+
+- **Reserva:** meta, saldo declarado, progresso e meses cobertos, com a régua
+  de marcos por mês e a conta detalhada (período usado, média de despesas
+  essenciais, saldo inicial, aportes e retiradas). O plano (saldo inicial e
+  meses de cobertura, de 1 a 60) é salvo por `PUT /api/reserva`. Aportes e
+  retiradas são registrados e excluídos, mas não editados, como no contrato.
+- **Estados:** `dados_insuficientes` lista o que falta, sem presumir valores,
+  e lembra que o mês atual não entra na média; `meta_zero` explica que não há
+  progresso e sugere conferir as categorias essenciais.
+- **Conflitos (409):** registrar antes de salvar o plano, retirar mais que o
+  saldo, excluir um aporte ou reduzir o saldo inicial deixando o saldo negativo
+  aparecem com a mensagem do servidor, e nada muda na tela.
+- **Painel:** reserva, receitas, despesas e despesas essenciais do mês, total
+  declarado nas contas e as últimas movimentações.
+- Painel e reserva repetem o aviso de que os valores são declarados pela
+  usuária e não vêm de contas bancárias.
 
 **Sair do aplicativo** encerra primeiro a sessão no servidor. Se o servidor não
 responder, a pessoa continua na tela e vê um aviso para tentar de novo: assim,
