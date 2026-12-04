@@ -4,9 +4,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, api } from "../../api/client";
 import type { Categoria, DadosTransacao, TipoTransacao, Transacao } from "../../api/types";
 import { Alerta, Botao, BotaoIcone, CampoMoeda, CampoSelecao, CampoTexto, Cartao, classesBotao, Dialogo, EstadoCarregando, EstadoErro, EstadoVazio, formatarData, formatarMoeda, Indicador, Marcador, paraCampoMoeda, paraDecimal, Segmentos, Selo, useAviso } from "../../design-system";
+import { modoServidor } from "../../api/servidor";
 import { CabecalhoPagina } from "../CabecalhoPagina";
 import { HOJE_DEMONSTRACAO } from "../lib/rotulos";
 import { useConsulta } from "../lib/useConsulta";
+import { MovimentacoesServidor } from "./MovimentacoesServidor";
 
 type FiltroTipo = "todos" | TipoTransacao;
 
@@ -80,6 +82,10 @@ function FormularioTransacao({ categorias, inicial, aoSalvar, aoCancelar }: { ca
 }
 
 export function Movimentacoes() {
+    return modoServidor ? <MovimentacoesServidor /> : <MovimentacoesDemonstracao />;
+}
+
+function MovimentacoesDemonstracao() {
     const avisar = useAviso();
     const [parametros, setParametros] = useSearchParams();
     const [periodoId, setPeriodoId] = useState("2026-11");
