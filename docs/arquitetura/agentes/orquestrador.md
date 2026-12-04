@@ -34,6 +34,29 @@ preferência depois de medir o Ollama local. `None` desliga um limite.
   e chamadas à ORM do Django numa thread abandonada podem continuar depois da
   resposta. Fechar conexões ao fim da requisição fica com a #99.
 
+### Limite de chamadas em andamento
+
+Uma thread abandonada continua viva até o agente terminar. Se o provedor
+travar, cada nova requisição deixaria mais uma thread presa. Para impedir esse
+acúmulo, `LimiteChamadas` (em `prazos.py`) limita quantas chamadas com prazo
+rodam ao mesmo tempo no processo:
+
+- O limite padrão (`LIMITE_PADRAO`) é **8 chamadas**, compartilhado por todas
+  as requisições do processo. É uma proposta, como os prazos; outro limite entra
+  em `construir_grafo(agentes, limite=LimiteChamadas(n))`.
+- A chamada ocupa uma vaga antes de criar a thread e só a devolve quando a
+  thread termina. **Uma chamada expirada continua contando** até o agente
+  realmente responder ou falhar.
+- **Limite atingido:** a chamada não começa, nenhuma thread é criada e não há
+  espera por vaga. A etapa do rastro fica com `status = erro` e
+  `codigo = limite_chamadas`, e o fluxo segue o caminho de exceção daquela etapa:
+  `falha` com o motivo da etapa (`falha_pesquisa`, `falha_analise`,
+  `falha_validacao`), ou texto literal aprovado na Communication.
+- Etapas sem prazo (`None`) rodam na thread do chamador e não ocupam vaga.
+- Se o provedor nunca responder, as vagas não voltam e as requisições seguintes
+  falham na hora, em vez de acumular threads. O cliente HTTP do provedor (#99)
+  precisa de timeout próprio para que as threads presas terminem.
+
 ## Rastro
 
 Cada `EtapaRastro` da resposta (`RespostaFinal.etapas`) diz quem rodou, como
@@ -44,7 +67,21 @@ terminou e quais IDs entraram e saíram:
 | Research | IDs dos pedidos de cálculo atendidos (`c1`...), se houver | IDs das evidências (`doc:...`, `fin:...`) | |
 | Analysis | IDs das evidências da pesquisa | IDs das afirmações (`a1`...) e dos pedidos de cálculo | |
 | Validation | IDs das afirmações | IDs das afirmações aprovadas | `aprovada`, `aprovada_com_alertas` ou `reprovada` |
-| Communication | IDs das afirmações aprovadas | IDs das afirmações que o texto cobre | |
+| Communication | IDs das afirmações aprovadas | IDs das afirmações que a redação cobre | |
+| Orquestrador (`redacao_substituida`) | IDs das afirmações usadas na resposta entregue | os mesmos IDs | |
+
+A etapa da Communication é registrada antes de o orquestrador conferir a
+redação. Quando a redação é descartada e a resposta sai com o texto literal
+(`RespostaFinal.redacao = literal`):
+
+- a etapa da Communication que estava `ok` passa a `status = substituida`,
+  `codigo = redacao_substituida`, mantendo em `produzidos` os IDs que a redação
+  cobria; se a Communication já tinha falhado (`erro`), o código da falha fica;
+- uma etapa do orquestrador (`status = redacao_literal`,
+  `codigo = redacao_substituida`) registra os IDs das afirmações que a resposta
+  entregue usa de fato, os mesmos de `RespostaFinal.ligacoes`.
+
+Assim, o rastro sempre diz qual texto chegou à usuária e com quais afirmações.
 
 O rastro só guarda IDs. Nenhum texto, valor financeiro ou hash de conteúdo
 entra nele, porque ele vai para a resposta e para os logs (ver a revisão do #129
@@ -65,6 +102,9 @@ da issue exigir uma tabela, ela entra junto com a view de chat (#99).
 | Analysis | `falha` / `tempo_esgotado` | `falha` / `contrato_invalido` | `falha` / `falha_analise` | não se aplica |
 | Validation | `falha` / `tempo_esgotado` | `falha` / `contrato_invalido` | `falha` / `falha_validacao` | volta à Analysis com o feedback; na 2ª reprovação, `abstencao` / `validacao_reprovada` |
 | Communication | texto literal aprovado | texto literal aprovado | texto literal aprovado | não se aplica |
+
+Limite de chamadas atingido (`codigo = limite_chamadas`) segue a coluna
+"Exceção".
 
 Toda `falha` usa a mensagem fixa "Nenhum dado seu foi alterado". A mensagem de
 uma exceção de agente nunca chega à usuária nem ao rastro.

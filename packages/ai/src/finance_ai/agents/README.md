@@ -34,7 +34,7 @@ resposta.
 | `redacao.py` | Números só por referência: marcadores `{{id|chave}}` trocados pelos valores do backend | S4-03 / #77 |
 | `avaliacao_analysis.py` | Mede status, lacunas, valores e números sem origem da Analysis | S4-03 / #77 |
 | `validation.py`, `communication.py` | Validation e Communication Agents | S4-04 / #78 e S4-05 / #79 |
-| `prazos.py` | Prazo por agente e total do fluxo (`PrazosFluxo`, `executar_com_prazo`); o rastro com IDs e o `registrar` ficam em `grafo.py` | S4-06 / #80 |
+| `prazos.py` | Prazo por agente e total do fluxo (`PrazosFluxo`, `executar_com_prazo`) e limite de chamadas em andamento (`LimiteChamadas`); o rastro com IDs e o `registrar` ficam em `grafo.py` | S4-06 / #80 |
 
 Os quatro agentes estão implementados. O orquestrador (`grafo.py`) aplica
 prazos, registra o rastro e só chama ferramentas de leitura; ver

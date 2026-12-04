@@ -42,7 +42,7 @@ from .contratos import (
     SaidaPesquisa,
     SaidaValidacao,
 )
-from .prazos import PRAZOS_PADRAO, PrazosFluxo, executar_com_prazo
+from .prazos import LIMITE_PADRAO, PRAZOS_PADRAO, LimiteAtingido, LimiteChamadas, PrazosFluxo, executar_com_prazo
 from .fluxo import (
     MAX_RODADAS_CALCULO,
     MAX_REVISOES_PADRAO,
@@ -103,7 +103,7 @@ def _unicos(ids) -> tuple[str, ...]:
 
 def _executar_agente(papel: Papel, chamada: Callable[[], object], modelo, status_de, *,
                      prazo_s: float | None = None, restante_s: float | None = None,
-                     consumidos: tuple[str, ...] = (),
+                     limite: LimiteChamadas = LIMITE_PADRAO, consumidos: tuple[str, ...] = (),
                      produzidos_de: Callable[[object], tuple[str, ...]] = lambda saida: (),
                      decisao_de: Callable[[object], str | None] = lambda saida: None):
     """Chama o agente, valida a saída e devolve (saida, etapa, transicao_de_falha).
@@ -114,6 +114,8 @@ def _executar_agente(papel: Papel, chamada: Callable[[], object], modelo, status
     O agente tem ``prazo_s`` segundos, e nunca mais do que ``restante_s`` do
     prazo total. Sem tempo restante, ele nem é chamado. Estourar o prazo vira
     ``tempo_esgotado``, o mesmo caminho de um ``TimeoutError`` do agente.
+    Sem vaga em ``limite`` (chamadas anteriores ainda presas), o agente não é
+    chamado e a etapa falha com ``limite_chamadas``.
     """
     inicio = time.perf_counter()
     prazos = [p for p in (prazo_s, restante_s) if p is not None]
@@ -125,7 +127,7 @@ def _executar_agente(papel: Papel, chamada: Callable[[], object], modelo, status
         status, codigo = "erro", "tempo_total_esgotado"
     else:
         try:
-            saida = ler_contrato(modelo, executar_com_prazo(chamada, min(prazos) if prazos else None))
+            saida = ler_contrato(modelo, executar_com_prazo(chamada, min(prazos) if prazos else None, limite))
             status, codigo = status_de(saida), None
             produzidos, decisao = _unicos(produzidos_de(saida)), decisao_de(saida)
         except (ContratoInvalido, ValidationError):
@@ -134,6 +136,9 @@ def _executar_agente(papel: Papel, chamada: Callable[[], object], modelo, status
         except TimeoutError:
             saida, falha = None, falha_de_etapa(papel, tempo_esgotado=True)
             status, codigo = "erro", "tempo_esgotado"
+        except LimiteAtingido:
+            saida, falha = None, falha_de_etapa(papel)
+            status, codigo = "erro", "limite_chamadas"
         except Exception:  # noqa: BLE001 - qualquer erro de agente vira falha controlada
             saida, falha = None, falha_de_etapa(papel)
             status, codigo = "erro", "excecao"
@@ -169,13 +174,32 @@ def _protegido(papel: Papel, no: Callable[[EstadoFluxo], dict]) -> Callable[[Est
     return envolvido
 
 
+def _rastro_da_redacao_literal(resposta: RespostaFinal) -> tuple[EtapaRastro, ...]:
+    """Marca a redação da Communication como substituída e registra o que foi usado.
+
+    A etapa da Communication é registrada antes da conferência do texto. Se a
+    redação foi descartada, ela deixa de ser ``ok`` e passa a ``substituida``
+    (mantém os IDs que a redação cobria). Uma etapa do orquestrador registra os
+    IDs das afirmações que a resposta entregue usa de fato.
+    """
+    etapas = list(resposta.etapas)
+    ultima = max((i for i, e in enumerate(etapas) if e.papel is Papel.COMMUNICATION), default=None)
+    if ultima is not None and etapas[ultima].status == "ok":
+        etapas[ultima] = etapas[ultima].model_copy(update={"status": "substituida",
+                                                           "codigo": "redacao_substituida"})
+    usados = _unicos(l.afirmacao_id for l in resposta.ligacoes)
+    etapas.append(EtapaRastro(papel=Papel.ORQUESTRADOR, status="redacao_literal", duracao_ms=0,
+                              codigo="redacao_substituida", consumidos=usados, produzidos=usados))
+    return tuple(etapas)
+
+
 def _ids_evidencias(pesquisa: SaidaPesquisa) -> tuple[str, ...]:
     return tuple(e.id for e in pesquisa.evidencias)
 
 
 def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO,
                     max_rodadas_calculo: int = MAX_RODADAS_CALCULO,
-                    prazos: PrazosFluxo = PRAZOS_PADRAO):
+                    prazos: PrazosFluxo = PRAZOS_PADRAO, limite: LimiteChamadas = LIMITE_PADRAO):
     # Cada agente recebe CÓPIAS (``.copia()``) do que está no estado. Mesmo que
     # um agente tente alterar a entrada, o estado e as outras etapas não mudam.
 
@@ -195,7 +219,8 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
         inicio = {} if prazo_final is None else {"prazo_final": prazo_final}
         saida, etapa, falha = _executar_agente(
             Papel.RESEARCH, lambda: agentes.research(entrada), SaidaPesquisa, lambda s: s.status,
-            prazo_s=prazos.research, restante_s=None if prazo_final is None else prazo_final - time.monotonic(),
+            prazo_s=prazos.research, limite=limite,
+            restante_s=None if prazo_final is None else prazo_final - time.monotonic(),
             consumidos=tuple(p.id for p in calculos), produzidos_de=_ids_evidencias)
         if falha:
             return {**inicio, "etapas": (etapa,), "transicao": falha}
@@ -216,7 +241,7 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
                                  calculos_ja_pedidos=estado.get("calculos_pedidos", ()))
         saida, etapa, falha = _executar_agente(
             Papel.ANALYSIS, lambda: agentes.analysis(entrada), SaidaAnalise, lambda s: s.status,
-            prazo_s=prazos.analysis, restante_s=restante(estado),
+            prazo_s=prazos.analysis, limite=limite, restante_s=restante(estado),
             consumidos=_ids_evidencias(estado["pesquisa"]),
             produzidos_de=lambda s: tuple(a.id for a in s.afirmacoes) + tuple(c.id for c in s.calculos))
         if falha:
@@ -230,7 +255,7 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
                                    pesquisa=estado["pesquisa"].copia(), analise=estado["analise"].copia())
         saida, etapa, falha = _executar_agente(
             Papel.VALIDATION, lambda: agentes.validation(entrada), SaidaValidacao, lambda s: s.decisao,
-            prazo_s=prazos.validation, restante_s=restante(estado),
+            prazo_s=prazos.validation, limite=limite, restante_s=restante(estado),
             consumidos=tuple(a.id for a in estado["analise"].afirmacoes),
             produzidos_de=lambda s: s.afirmacoes_aprovadas, decisao_de=lambda s: s.decisao)
         if falha:
@@ -250,7 +275,7 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
                                      validacao=estado["validacao"].copia())
         saida, etapa, _falha = _executar_agente(
             Papel.COMMUNICATION, lambda: agentes.communication(entrada), SaidaComunicacao, lambda s: "ok",
-            prazo_s=prazos.communication, restante_s=restante(estado),
+            prazo_s=prazos.communication, limite=limite, restante_s=restante(estado),
             consumidos=estado["validacao"].afirmacoes_aprovadas,
             produzidos_de=lambda s: tuple(i for p in s.paragrafos for i in p.afirmacoes_ids))
         # O conteúdo já foi aprovado: se a redação falhar, a resposta sai com o
@@ -267,10 +292,8 @@ def construir_grafo(agentes: Agentes, *, max_revisoes: int = MAX_REVISOES_PADRAO
             return {"resposta": resposta_segura(estado["contexto"], Etapa.FALHA,
                                                 MotivoEncerramento.CONTRATO_INVALIDO,
                                                 tuple(estado["etapas"]) + (etapa,))}
-        if problemas:
-            etapa = EtapaRastro(papel=Papel.ORQUESTRADOR, status="redacao_literal", duracao_ms=0,
-                                codigo="redacao_substituida")
-            resposta = resposta.model_copy(update={"etapas": resposta.etapas + (etapa,)})
+        if resposta.redacao == "literal":
+            resposta = resposta.model_copy(update={"etapas": _rastro_da_redacao_literal(resposta)})
         return {"resposta": resposta}
 
     def encerrar(final: Etapa):
