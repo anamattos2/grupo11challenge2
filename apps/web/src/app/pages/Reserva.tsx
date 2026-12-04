@@ -6,6 +6,8 @@ import { Alerta, Botao, CampoMoeda, CampoTexto, Cartao, Cota, Dialogo, EstadoCar
 import { CabecalhoPagina } from "../CabecalhoPagina";
 import { HOJE_DEMONSTRACAO } from "../lib/rotulos";
 import { useConsulta } from "../lib/useConsulta";
+import { modoServidor } from "../../api/servidor";
+import { ReservaServidor } from "./ReservaServidor";
 
 const NOME_FALTANTE = { despesas_essenciais: "suas despesas essenciais por mês", meses_cobertura: "quantos meses você quer cobrir" };
 
@@ -147,6 +149,10 @@ function FormularioMovimento({ aoSalvar, aoCancelar }: { aoSalvar: () => void; a
 }
 
 export function ReservaPagina() {
+    return modoServidor ? <ReservaServidor /> : <ReservaDemonstracao />;
+}
+
+function ReservaDemonstracao() {
     const avisar = useAviso();
     const [editandoPlano, setEditandoPlano] = useState(false);
     const [registrando, setRegistrando] = useState(false);

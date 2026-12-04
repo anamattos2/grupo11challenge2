@@ -48,7 +48,7 @@ function BarraDemonstracao() {
         <div className="barra-demo">
             <span className="barra-demo__texto">
                 <FlaskConical size={15} aria-hidden />
-                <span><strong>Demonstração com dados fictícios.</strong> {modoServidor ? "Sua conta, perfil, contas, movimentações e assistente usam o servidor; painel, reserva, renda e comprovantes ainda usam dados fictícios." : chatIntegrado ? "O chat usa a API do servidor." : saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
+                <span><strong>Demonstração com dados fictícios.</strong> {modoServidor ? "Painel, movimentações, reserva, perfil, contas e assistente usam o servidor; renda e comprovantes ainda usam dados fictícios." : chatIntegrado ? "O chat usa a API do servidor." : saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
             </span>
             <label className="barra-demo__cenario">
                 Estado da tela
