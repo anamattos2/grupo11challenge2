@@ -10,6 +10,7 @@ from ninja import Field, Router, Schema
 
 from financas.api import ERROS_ESCRITA, EntradaEstrita
 
+from . import memoria
 from .servico import IAIndisponivel, responder
 
 router = Router(tags=["chat"])
@@ -53,6 +54,11 @@ class RespostaChatOut(Schema):
     motivo: str | None = None
     etapas: list[EtapaOut] = []
     modo: Literal["integrado", "fixtures"]
+    conversa_id: str = Field(description="Conversa da sessão; muda após 'nova conversa', logout ou inatividade.")
+
+
+class ConversaOut(Schema):
+    conversa_id: str
 
 
 class ErroIAOut(Schema):
@@ -67,8 +73,14 @@ class ErroIAOut(Schema):
 def perguntar(request, response: HttpResponse, dados: PerguntaIn):
     """Responde a pergunta com o fluxo de quatro agentes, para a usuária da sessão."""
     try:
-        resposta = responder(request.auth, dados.pergunta.strip())
+        resposta = responder(request.auth, dados.pergunta.strip(), request.session)
     except IAIndisponivel as erro:
         return 503, {"codigo": erro.codigo, "detail": str(erro)}
     response["X-Correlation-ID"] = resposta.correlation_id
     return 200, resposta.dados
+
+
+@router.post("/conversas", response={201: ConversaOut, **ERROS_ESCRITA})
+def nova_conversa(request):
+    """Apaga a memória do chat desta sessão e começa uma conversa nova."""
+    return 201, {"conversa_id": memoria.nova_conversa(request.session, request.auth)}
