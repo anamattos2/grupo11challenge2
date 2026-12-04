@@ -90,9 +90,30 @@ agentes em `ContextoAutorizado.memoria`. O corpo da requisição não aceita mem
 - Entram turnos `respondida`, `abstencao` e `pedido_complemento`; turnos com `falha` não.
 - **Isolamento:** a memória pertence à sessão e guarda o ID da dona; se outra usuária
   entrar no mesmo navegador, ou o ID não bater, a memória é descartada.
-- **Limpeza:** `POST /api/chat/conversas` (sessão + CSRF) apaga a memória e responde
-  `201` com o novo `conversa_id`, para o botão "Nova conversa" da tela. O logout e o fim
-  da sessão (8 horas) também apagam a memória.
+- **Nova conversa:** `POST /api/chat/conversas` (sessão + CSRF) apaga a memória e
+  responde `201` com o novo `conversa_id`, para o botão "Nova conversa" da tela.
+
+### Expiração e remoção do banco
+
+A memória fica em `django_session` e guarda o texto das respostas, que pode ter
+valores financeiros. Por isso, além de deixar de ser usada, ela precisa sair do banco:
+
+| Situação | O que acontece |
+|---|---|
+| 30 minutos sem perguntas | A memória deixa de ser enviada aos agentes. Ela é **descartada no próximo acesso ao chat** (a conversa recomeça vazia, com outro `conversa_id`) ou pelo `limpar_sessoes`, o que vier primeiro |
+| Logout | A sessão inteira é apagada na hora |
+| Sessão vencida (8 horas, `SESSION_COOKIE_AGE`) | A sessão deixa de valer, mas o registro só sai do banco quando o `limpar_sessoes` roda |
+| `python manage.py limpar_sessoes` | Apaga as sessões vencidas (como o `clearsessions` do Django) e remove a memória expirada das sessões ainda válidas, sem mudar o prazo delas; `--simular` só conta |
+
+Na implantação, o `limpar_sessoes` deve rodar por agendador, a cada 15 minutos, para
+que nenhuma memória expirada fique mais de 15 minutos no banco:
+
+```cron
+*/15 * * * * cd /srv/grupo11/apps/api && /srv/grupo11/.venv-api/bin/python manage.py limpar_sessoes
+```
+
+O agendamento entra na implantação reproduzível (S6-04 / #102), junto do
+`limpar_comprovantes`.
 - A memória nunca vai para os logs. A tela deve esperar uma resposta antes de enviar
   outra pergunta; envios simultâneos na mesma sessão podem perder um turno.
 

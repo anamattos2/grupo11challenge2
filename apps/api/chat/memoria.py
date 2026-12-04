@@ -9,9 +9,11 @@ uma usuária autenticada:
   um com até ``CHAT_MEMORIA_CARACTERES`` caracteres (padrão e teto: 500), os
   mesmos limites do campo ``ContextoAutorizado.memoria`` dos agentes.
 - **Expiração:** sem perguntas por ``CHAT_MEMORIA_INATIVIDADE`` minutos (padrão
-  30), a conversa recomeça vazia, com outro ``conversa_id``. A memória também
-  some no logout (``logout`` limpa a sessão) e quando a sessão expira
-  (``SESSION_COOKIE_AGE``, 8 horas).
+  30), a memória deixa de ser usada. Ela é descartada da sessão no próximo
+  acesso ao chat, ou pelo comando ``limpar_sessoes``, o que vier primeiro. O
+  logout apaga a sessão na hora. Sessões vencidas (``SESSION_COOKIE_AGE``, 8
+  horas) continuam em ``django_session`` até o ``limpar_sessoes`` rodar, por
+  isso ele deve ser agendado (ver ``contracts/chat.md``).
 - **O que entra:** pergunta e texto da resposta de turnos ``respondida``,
   ``abstencao`` e ``pedido_complemento``. Turnos com ``falha`` não entram.
   Nada da memória vai para os logs.
@@ -64,17 +66,22 @@ def _vazia(usuaria, agora: datetime) -> dict[str, Any]:
     }
 
 
-def _valida(dados: Any, usuaria, agora: datetime) -> bool:
-    """Só aceita memória bem formada, da mesma usuária e dentro do prazo."""
-    if not isinstance(dados, dict) or dados.get("usuaria_id") != usuaria.pk:
-        return False
+def vencida(dados: Any, agora: datetime) -> bool:
+    """Memória malformada ou sem pergunta há mais que ``CHAT_MEMORIA_INATIVIDADE``."""
+    if not isinstance(dados, dict):
+        return True
     if not isinstance(dados.get("conversa_id"), str) or not isinstance(dados.get("itens"), list):
-        return False
+        return True
     try:
         atualizada_em = datetime.fromisoformat(dados["atualizada_em"])
     except (KeyError, TypeError, ValueError):
-        return False
-    return agora - atualizada_em <= inatividade()
+        return True
+    return agora - atualizada_em > inatividade()
+
+
+def _valida(dados: Any, usuaria, agora: datetime) -> bool:
+    """Só aceita memória bem formada, da mesma usuária e dentro do prazo."""
+    return isinstance(dados, dict) and dados.get("usuaria_id") == usuaria.pk and not vencida(dados, agora)
 
 
 def _estado(session, usuaria, agora: datetime) -> dict[str, Any]:

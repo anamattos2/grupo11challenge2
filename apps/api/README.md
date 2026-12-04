@@ -117,6 +117,14 @@ Exige `pip install --editable './packages/ai[agents]'` (ver o guia de instalaç�
 | `CHAT_MEMORIA_CARACTERES` | `500` | Tamanho máximo de cada turno lembrado (teto 500) |
 | `CHAT_MEMORIA_INATIVIDADE` | `30` | Minutos sem perguntas até a conversa recomeçar vazia |
 
+A memória do chat fica na sessão. Sessões vencidas e memória expirada saem do
+banco com o comando abaixo, que deve rodar a cada 15 minutos na implantação
+(ver [contrato do chat](../../contracts/chat.md)):
+
+```bash
+.venv-api/bin/python apps/api/manage.py limpar_sessoes
+```
+
 Cada pergunta gera uma linha JSON no logger `chat` (ID de correlação, usuária,
 estado, motivo e duração por etapa; nunca a pergunta nem a resposta).
 

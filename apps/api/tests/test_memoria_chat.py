@@ -1,11 +1,14 @@
 """Memória conversacional limitada e isolada (S6-02 / #100). Dados fictícios."""
 from datetime import datetime, timedelta, timezone as tz
+from io import StringIO
 import json
 import logging
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.backends.db import SessionStore
+from django.contrib.sessions.models import Session
+from django.core.management import call_command
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 
 from chat import memoria, servico
@@ -266,3 +269,67 @@ class ResumoDoTurnoTests(SimpleTestCase):
 
         self.assertTrue(item.startswith("Pergunta: Quanto gastei? | Resposta: Você gastou muito"))
         self.assertEqual(len(item), 500)
+
+
+class LimparSessoesTests(MemoriaBase):
+    """Comando ``limpar_sessoes``: nada expirado fica guardado em ``django_session``."""
+
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch("chat.management.commands.limpar_sessoes.timezone.now",
+                             side_effect=lambda: self.relogio.agora)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def limpar(self, *argumentos):
+        saida = StringIO()
+        call_command("limpar_sessoes", *argumentos, stdout=saida)
+        return saida.getvalue()
+
+    def sessao_da_ana(self):
+        return Session.objects.get(session_key=self.cliente_ana.session.session_key)
+
+    def test_apaga_memoria_expirada_sem_mudar_o_prazo_da_sessao(self):
+        perguntar(self.cliente_ana, "Pergunta com valor R$ 1.234,56?")
+        prazo = self.sessao_da_ana().expire_date
+        self.relogio.avancar(minutes=31)
+
+        saida = self.limpar()
+
+        sessao = self.sessao_da_ana()
+        dados = sessao.get_decoded()
+        self.assertNotIn(memoria.CHAVE_SESSAO, dados)
+        self.assertIn("_auth_user_id", dados)  # a usuária continua logada
+        self.assertEqual(sessao.expire_date, prazo)
+        self.assertIn("1 memória(s) do chat expirada(s)", saida)
+
+    def test_mantem_memoria_dentro_do_prazo(self):
+        perguntar(self.cliente_ana)
+        self.relogio.avancar(minutes=29)
+
+        self.limpar()
+
+        self.assertIn(memoria.CHAVE_SESSAO, self.sessao_da_ana().get_decoded())
+
+    def test_apaga_sessoes_vencidas(self):
+        perguntar(self.cliente_ana)
+        vencida = SessionStore()
+        vencida[memoria.CHAVE_SESSAO] = {"itens": ["Pergunta: x | Resposta: R$ 9,99"]}
+        vencida.create()
+        Session.objects.filter(session_key=vencida.session_key).update(
+            expire_date=self.relogio.agora - timedelta(hours=1))
+
+        saida = self.limpar()
+
+        self.assertFalse(Session.objects.filter(session_key=vencida.session_key).exists())
+        self.assertTrue(Session.objects.filter(session_key=self.cliente_ana.session.session_key).exists())
+        self.assertIn("1 sessão(ões) vencida(s)", saida)
+
+    def test_simular_nao_apaga_nada(self):
+        perguntar(self.cliente_ana)
+        self.relogio.avancar(minutes=31)
+
+        saida = self.limpar("--simular")
+
+        self.assertIn(memoria.CHAVE_SESSAO, self.sessao_da_ana().get_decoded())
+        self.assertIn("Seriam apagadas", saida)
