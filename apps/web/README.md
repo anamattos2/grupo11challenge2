@@ -75,6 +75,19 @@ foram conferidos login, CSRF, resposta com fontes documentais e financeiras,
 localização, suporte, abstenção e logout. Carregamento, reprovação e falha
 foram conferidos no navegador com respostas simuladas.
 
+### Revisão e confirmação de comprovantes (S5-03 / #97)
+
+Use `VITE_COMPROVANTES_MODO=api` para enviar imagens ao Django, revisar
+os campos e confirmar a despesa. É necessária uma sessão válida no servidor.
+No fluxo atual, ela pode ser aberta pelo Assistente com `VITE_CHAT_MODO=api`
+ou pelo endpoint de login da API. Cadastre uma categoria de despesa para a
+usuária antes do teste. Com OCR indisponível, preencha a prévia manualmente.
+
+A confirmação usa o ID do comprovante para identificar reenvios. Se uma
+imagem já usada for enviada novamente, a tela pede confirmação explícita de
+que se trata de outra despesa. A tela de movimentações ainda usa o mock
+enquanto a integração da #91 estiver pendente.
+
 ## Decisões a confirmar
 
 - O limite de 5 MB e os formatos de imagem são provisórios (pendência P09).

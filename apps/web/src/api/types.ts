@@ -197,6 +197,8 @@ export interface PreviaComprovante {
     data: CampoExtraido;
     estabelecimento: CampoExtraido;
     categoriaSugeridaId: string;
+    duplicacaoProvavel?: boolean;
+    aviso?: string;
 }
 
 export interface ConfirmacaoPrevia {
