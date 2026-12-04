@@ -82,6 +82,26 @@ class FixturesTests(ChatBase):
         self.assertIn(resposta.json()["estado"], ("abstencao", "falha", "pedido_complemento"))
         self.assertEqual(resposta.json()["fontes"], [])
 
+    @override_settings(CHAT_MODO="fixtures", CHAT_OLLAMA_MODELO="modelo-ficticio")
+    def test_fixtures_ignora_o_modelo_do_ollama(self):
+        with mock.patch.object(servico, "_modelo_llm") as modelo, \
+                mock.patch("finance_ai.agents.planejador.modelo_ollama") as ollama:
+            resposta = perguntar(self.cliente)
+        self.assertEqual(resposta.status_code, 200, resposta.content)
+        self.assertEqual((resposta.json()["estado"], resposta.json()["modo"]), ("respondida", "fixtures"))
+        modelo.assert_not_called()
+        ollama.assert_not_called()
+
+    @override_settings(CHAT_MODO="fixtures", CHAT_OLLAMA_MODELO="modelo-ficticio")
+    def test_fixtures_monta_os_agentes_sem_llm(self):
+        with mock.patch("finance_ai.agents.planejador.modelo_ollama") as ollama:
+            _agentes, research, ref = servico.construir_agentes(self.ana)
+        ollama.assert_not_called()
+        self.assertEqual(ref, servico.USUARIA_DA_FIXTURE)
+        from finance_ai.agents.planejador import PlanejadorPorRegras
+
+        self.assertIsInstance(research.planejador, PlanejadorPorRegras)
+
     def test_gera_uma_linha_de_log_sem_pergunta_nem_texto(self):
         with self.assertLogs("chat", level="INFO") as capturado:
             corpo = perguntar(self.cliente).json()
@@ -181,6 +201,18 @@ class IntegradoComBancoTests(TransactionTestCase):
         self.assertIn("7.777,77", da_bia["texto"])
         self.assertNotIn("1.234,56", da_bia["texto"])
         self.assertEqual(da_ana["modo"], "fixtures")
+
+    def test_total_acima_de_12_digitos_chega_a_resposta(self):
+        """Valores individuais têm até 12 dígitos, mas a soma da BE-06 vai até 18."""
+        categoria = Categoria.objects.get(usuaria=self.ana)
+        for _ in range(2):
+            Transacao.objects.create(usuaria=self.ana, categoria=categoria, tipo=TipoLancamento.DESPESA,
+                                     valor=Decimal("999999999999.99"), data=date(2026, 10, 11))
+        corpo = perguntar(self.cliente(self.ana)).json()
+        self.assertEqual(corpo["estado"], "respondida", corpo)
+        # 1.234,56 + 2 × 999.999.999.999,99 = 2.000.000.001.234,54 (13 dígitos inteiros)
+        self.assertIn("2.000.000.001.234,54", corpo["texto"], corpo)
+        self.assertTrue(any(f["evidencia_id"].startswith("fin:") for f in corpo["fontes"]))
 
     def test_as_conexoes_das_threads_dos_agentes_sao_fechadas(self):
         cliente = self.cliente(self.ana)

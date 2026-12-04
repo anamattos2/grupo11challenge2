@@ -76,8 +76,13 @@ CorrelationId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{8,64}$
 
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
-ValorDecimal = Annotated[str, StringConstraints(pattern=r"^-?\d{1,12}\.\d{2}$")]
-"""Valor monetário como texto, com ponto e duas casas: ``"-20.00"``, ``"6000.00"``."""
+ValorDecimal = Annotated[str, StringConstraints(pattern=r"^-?\d{1,18}\.\d{2}$")]
+"""Valor monetário como texto, com ponto e duas casas: ``"-20.00"``, ``"6000.00"``.
+
+Aceita até 18 dígitos inteiros, o mesmo limite dos totais da BE-06
+(``PADRAO_TOTAL`` em ``apps/api/financas/api_transacoes.py``): somas de valores
+individuais (até 12 dígitos) passam de 12 dígitos e precisam chegar à Analysis.
+"""
 
 IdEvidenciaDocumental = Annotated[str, StringConstraints(pattern=r"^doc:[0-9a-f]{16,64}$")]
 IdEvidenciaFinanceira = Annotated[

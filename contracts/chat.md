@@ -66,7 +66,8 @@ mostrar um estado de carregamento e não repetir o envio enquanto espera.
 Escolhidos no servidor por `CHAT_MODO`:
 
 - `fixtures` (padrão): dados financeiros e documentos fictícios, sem Chroma nem
-  Ollama. Serve para desenvolver a tela e para a CI.
+  Ollama. Serve para desenvolver a tela e para a CI. `CHAT_OLLAMA_MODELO` é
+  ignorado neste modo: o fluxo usa só regras, mesmo com a variável preenchida.
 - `integrado`: dados financeiros reais da usuária (BE-06), busca no Chroma e,
   se `CHAT_OLLAMA_MODELO` estiver definido, LLM local no planejamento e na redação.
 

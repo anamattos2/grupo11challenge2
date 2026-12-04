@@ -76,7 +76,7 @@ def _prazos():
 
 
 def _modelo_llm():
-    """``ChatOllama`` local, ou ``None`` sem ``CHAT_OLLAMA_MODELO``."""
+    """``ChatOllama`` local, ou ``None`` sem ``CHAT_OLLAMA_MODELO``. Só no modo integrado."""
     if not settings.CHAT_OLLAMA_MODELO:
         return None
     from finance_ai.agents.planejador import modelo_ollama
@@ -125,8 +125,11 @@ def construir_agentes(usuaria):
 
     from financas.ferramentas import executar_ferramenta
 
-    modelo = _modelo_llm()
+    # O Ollama só entra no modo integrado: em fixtures o fluxo usa só regras,
+    # mesmo com CHAT_OLLAMA_MODELO preenchido, e não depende de modelo local.
+    modelo = None
     if settings.CHAT_MODO == "integrado":
+        modelo = _modelo_llm()
         ref = referencia_da_usuaria(usuaria)
         retriever = _retriever_integrado()
         fonte = FonteFinanceiraBackend(

@@ -49,6 +49,23 @@ Communication 1–2 ms por pergunta.
    guarda o modelo por processo: a 1ª consulta leva ~23 s e as seguintes ~0,1 s.
    O chat aquece o modelo em segundo plano ao iniciar no modo `integrado`.
 
+## Ajustes da revisão do PR #151 (commit bf960ad)
+
+1. **Totais acima de 12 dígitos.** A API financeira (BE-06) devolve totais com
+   até 18 dígitos inteiros, mas `EvidenciaFinanceira.valores` aceitava só 12, e
+   a evidência seria descartada antes da Analysis. `ValorDecimal` em
+   `contratos.py` agora aceita até 18 dígitos inteiros; schemas regenerados.
+   Teste: `test_total_acima_de_12_digitos_chega_a_resposta` (chat integrado com
+   banco, total de 2.000.000.001.234,54).
+2. **Fixtures sem Ollama.** `construir_agentes` só chama `_modelo_llm` no modo
+   `integrado`; em `fixtures`, `CHAT_OLLAMA_MODELO` é ignorado. Testes:
+   `test_fixtures_ignora_o_modelo_do_ollama` e `test_fixtures_monta_os_agentes_sem_llm`
+   (`CHAT_MODO=fixtures` com o modelo preenchido).
+
+Os três testes novos falham sem as correções. Em macOS com PostgreSQL local:
+suíte do backend com 302 testes, 4 pulados, sem falhas; `python -m unittest
+discover -s tests` com 6 pulados, sem falhas; `exportar_schemas_agentes.py --check` OK.
+
 ## Limitações (ditas sem rodeios)
 
 - **Ollama não está instalado nesta máquina.** O LLM (planejamento e redação) está
@@ -64,10 +81,11 @@ Communication 1–2 ms por pergunta.
 
 ## Testes
 
-`apps/api/tests/test_chat.py`: 15 testes, com PostgreSQL local. Cobrem 401 sem sessão sem montar agentes,
+`apps/api/tests/test_chat.py`: 18 testes, com PostgreSQL local. Cobrem 401 sem sessão sem montar agentes,
 CSRF, corpo com `usuaria_id`/`permissoes`/`correlation_id` (422), pergunta vazia ou longa,
 resposta e cabeçalho, log sem pergunta nem texto, 503 sem camada de IA ou sem Chroma
-no modo integrado, fechamento de conexões e isolamento entre usuárias com banco real.
+no modo integrado, fechamento de conexões, isolamento entre usuárias com banco real,
+total acima de 12 dígitos e modo fixtures sem Ollama.
 Suíte do backend: 299 testes, 1 falha (`test_arquivo_gravado_com_permissao_restrita`, permissão
 de arquivo no Windows, sem relação com esta issue) e 4 pulados (sem Tesseract).
 
