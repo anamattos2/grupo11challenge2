@@ -336,3 +336,68 @@ def executar_ferramenta(
             erros = erro.errors(include_url=False, include_context=False, include_input=False)
         raise ParametrosInvalidos(erros) from None
     return executar_validado(nome, usuaria, validados)
+
+
+# --------------------------------------------------------------------------
+# Registro das execuções (S6-03 / #101)
+# --------------------------------------------------------------------------
+# Uma linha por execução, com o ID de correlação da requisição (ver
+# config/observabilidade.py). Nunca registra parâmetros nem resultados: só o nome
+# da ferramenta (se for permitida), a usuária, o desfecho, o código e a duração.
+
+import functools  # noqa: E402
+import logging  # noqa: E402
+import time  # noqa: E402
+
+from django.contrib.auth import get_user_model  # noqa: E402
+
+logger = logging.getLogger("financas.ferramentas")
+
+
+def _id_da_usuaria(usuaria) -> Any:
+    return usuaria.pk if isinstance(usuaria, get_user_model()) else "-"
+
+
+def _registrar(nome: Any, usuaria, status: str, codigo: str, inicio: float) -> None:
+    logger.log(
+        logging.WARNING if status == "erro" else logging.INFO,
+        "ferramenta nome=%s usuaria=%s status=%s codigo=%s duracao_ms=%d",
+        nome if isinstance(nome, str) and nome in FERRAMENTAS else "-",
+        _id_da_usuaria(usuaria), status, codigo, (time.monotonic() - inicio) * 1000,
+    )
+
+
+def _registrar_execucao(funcao):
+    @functools.wraps(funcao)
+    def envolvida(nome, usuaria, *args, **kwargs):
+        inicio = time.monotonic()
+        try:
+            resultado = funcao(nome, usuaria, *args, **kwargs)
+        except ErroFerramenta as erro:
+            _registrar(nome, usuaria, "recusada", erro.codigo, inicio)
+            erro.registrado = True
+            raise
+        except Exception as erro:
+            _registrar(nome, usuaria, "erro", type(erro).__name__, inicio)
+            erro.registrado = True
+            raise
+        _registrar(nome, usuaria, "ok", "-", inicio)
+        return resultado
+    return envolvida
+
+
+def _registrar_recusas(funcao):
+    @functools.wraps(funcao)
+    def envolvida(usuaria, nome, *args, **kwargs):
+        inicio = time.monotonic()
+        try:
+            return funcao(usuaria, nome, *args, **kwargs)
+        except ErroFerramenta as erro:
+            if not getattr(erro, "registrado", False):
+                _registrar(nome, usuaria, "recusada", erro.codigo, inicio)
+            raise
+    return envolvida
+
+
+executar_validado = _registrar_execucao(executar_validado)
+executar_ferramenta = _registrar_recusas(executar_ferramenta)
