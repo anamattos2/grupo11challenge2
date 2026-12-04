@@ -21,6 +21,8 @@ from django.conf import settings
 from django.db import connections
 from django.utils import timezone
 
+from . import memoria
+
 logger = logging.getLogger("chat")
 
 #: Usuária fictícia que a fixture financeira conhece (modo ``fixtures``).
@@ -150,16 +152,22 @@ def construir_agentes(usuaria):
     return agentes, research, ref
 
 
-def construir_contexto(ref: str, *, hoje: date | None = None, correlation_id: str | None = None):
-    """Contexto autorizado: só o backend o monta, a partir da sessão."""
+def construir_contexto(ref: str, *, hoje: date | None = None, correlation_id: str | None = None,
+                       conversa_id: str | None = None, memoria: tuple[str, ...] = ()):
+    """Contexto autorizado: só o backend o monta, a partir da sessão.
+
+    ``conversa_id`` e ``memoria`` vêm da sessão (ver ``chat.memoria``), nunca do
+    corpo da requisição.
+    """
     from finance_ai.agents.contratos import ContextoAutorizado, Permissao
 
     return ContextoAutorizado(
         correlation_id=correlation_id or novo_correlation_id(),
         usuaria_ref=ref,
-        conversa_id=f"conv-{uuid4().hex[:20]}",
+        conversa_id=conversa_id or f"conv-{uuid4().hex[:20]}",
         permissoes=[Permissao.DOCUMENTOS_LER, Permissao.FINANCEIRO_LER],
         data_referencia=hoje or timezone.localdate(),
+        memoria=memoria,
     )
 
 
@@ -178,8 +186,11 @@ def linha_de_log(resposta, *, usuaria_id: int, modo: str) -> dict[str, Any]:
     }
 
 
-def responder(usuaria, pergunta: str) -> Resposta:
-    """Executa o fluxo para a usuária da sessão e devolve a resposta pronta para a API."""
+def responder(usuaria, pergunta: str, session=None) -> Resposta:
+    """Executa o fluxo para a usuária da sessão e devolve a resposta pronta para a API.
+
+    Com ``session``, lê e atualiza a memória conversacional da sessão (S6-02 / #100).
+    """
     try:
         from finance_ai.agents.grafo import construir_grafo, executar_fluxo
 
@@ -194,7 +205,12 @@ def responder(usuaria, pergunta: str) -> Resposta:
         raise IAIndisponivel("A camada de IA não está configurada.") from erro
 
     modo = "integrado" if research.modo == "integrado" else "fixtures"
-    contexto = construir_contexto(ref)
+    lembranca = memoria.carregar(session, usuaria) if session is not None else None
+    contexto = construir_contexto(
+        ref,
+        conversa_id=lembranca.conversa_id if lembranca else None,
+        memoria=lembranca.itens if lembranca else (),
+    )
 
     def registrar(resposta) -> None:
         logger.info("%s", json.dumps(linha_de_log(resposta, usuaria_id=usuaria.pk, modo=modo),
@@ -203,4 +219,7 @@ def responder(usuaria, pergunta: str) -> Resposta:
     resposta = executar_fluxo(grafo, contexto, pergunta, registrar=registrar)
     dados = resposta.model_dump(mode="json")
     dados["modo"] = modo
+    dados["conversa_id"] = contexto.conversa_id
+    if session is not None:
+        memoria.registrar_turno(session, usuaria, pergunta, dados)
     return Resposta(dados=dados, correlation_id=resposta.correlation_id)
