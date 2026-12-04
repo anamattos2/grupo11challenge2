@@ -1,0 +1,229 @@
+[
+  {
+    "modalidade": "texto",
+    "cenario": "pergunta sobre os próprios gastos",
+    "esperado": "respondida",
+    "obtido": "respondida",
+    "ok": true,
+    "detalhe": {
+      "pergunta": "Quanto gastei com despesas essenciais em outubro?",
+      "texto": "Em outubro de 2026 você registrou R$ 1.850,40 em despesas essenciais. [1]",
+      "fontes": [
+        "[1] Despesas em categorias essenciais de 01/10/2026 a 31/10/2026: 3 registro(s); receitas 0.00, despesas 1850.40 BRL."
+      ],
+      "etapas": [
+        "research:concluida",
+        "analysis:analisada",
+        "validation:aprovada_com_alertas",
+        "communication:ok"
+      ]
+    }
+  },
+  {
+    "modalidade": "texto",
+    "cenario": "pergunta educativa",
+    "esperado": "respondida",
+    "obtido": "respondida",
+    "ok": true,
+    "detalhe": {
+      "pergunta": "Como montar uma reserva de emergência?",
+      "texto": "A reserva de emergência é um valor guardado para cobrir despesas essenciais, como moradia, alimentação e transporte, quando a renda é interrompida ou surge um imprevisto. Quem tem renda variável costuma precisar de uma reserva maior. [1][2]",
+      "fontes": [
+        "[1] Guia fictício de reserva de emergência, p. 1",
+        "[2] Guia fictício de reserva de emergência, p. 2"
+      ],
+      "etapas": [
+        "research:concluida",
+        "analysis:analisada",
+        "validation:aprovada_com_alertas",
+        "communication:ok"
+      ]
+    }
+  },
+  {
+    "modalidade": "texto",
+    "cenario": "pergunta sem base",
+    "esperado": "abstencao",
+    "obtido": "abstencao",
+    "ok": true,
+    "detalhe": {
+      "pergunta": "Qual a capital da Mongólia?",
+      "texto": "Não encontrei informações suficientes nos documentos e nos dados cadastrados para responder com segurança. Você pode reformular a pergunta?",
+      "fontes": [],
+      "etapas": [
+        "research:sem_evidencias"
+      ]
+    }
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "recibo nítido",
+    "esperado": "completa",
+    "obtido": "completa",
+    "ok": true,
+    "detalhe": {
+      "campos": {
+        "valor_total": {
+          "estado": "presente",
+          "valor": "19.40"
+        },
+        "data": {
+          "estado": "presente",
+          "valor": "2026-10-03"
+        },
+        "estabelecimento": {
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA"
+        }
+      },
+      "avisos": []
+    }
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "recibo desfocado e girado",
+    "esperado": "completa",
+    "obtido": "completa",
+    "ok": true,
+    "detalhe": {
+      "campos": {
+        "valor_total": {
+          "estado": "presente",
+          "valor": "19.40"
+        },
+        "data": {
+          "estado": "presente",
+          "valor": "2026-10-03"
+        },
+        "estabelecimento": {
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA"
+        }
+      },
+      "avisos": []
+    }
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "dois totais diferentes",
+    "esperado": "parcial",
+    "obtido": "parcial",
+    "ok": true,
+    "detalhe": {
+      "campos": {
+        "valor_total": {
+          "estado": "ambiguo",
+          "candidatos": [
+            "19.40",
+            "21.00"
+          ],
+          "motivo": "mais de um valor em linhas de total"
+        },
+        "data": {
+          "estado": "presente",
+          "valor": "2026-10-03"
+        },
+        "estabelecimento": {
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA"
+        }
+      },
+      "avisos": [
+        "Alguns campos não foram lidos com segurança; confira e complete antes de salvar."
+      ]
+    }
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "comprovante sem data",
+    "esperado": "parcial",
+    "obtido": "parcial",
+    "ok": true,
+    "detalhe": {
+      "campos": {
+        "valor_total": {
+          "estado": "presente",
+          "valor": "19.40"
+        },
+        "data": {
+          "estado": "ausente"
+        },
+        "estabelecimento": {
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA"
+        }
+      },
+      "avisos": [
+        "Alguns campos não foram lidos com segurança; confira e complete antes de salvar."
+      ]
+    }
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "imagem ilegível",
+    "esperado": "ilegivel",
+    "obtido": "ilegivel",
+    "ok": true,
+    "detalhe": {
+      "campos": {
+        "valor_total": {
+          "estado": "ausente",
+          "motivo": "imagem ilegível"
+        },
+        "data": {
+          "estado": "ausente",
+          "motivo": "imagem ilegível"
+        },
+        "estabelecimento": {
+          "estado": "ausente",
+          "motivo": "imagem ilegível"
+        }
+      },
+      "avisos": [
+        "Não consegui ler o comprovante. Tente uma foto mais nítida, de frente e com boa luz."
+      ]
+    }
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "mesma imagem enviada de novo",
+    "esperado": "201 (aceita, sem bloqueio)",
+    "obtido": "201",
+    "ok": true,
+    "detalhe": {
+      "observacao": "Duplicação não é bloqueada; o sha256 igual permite avisar na prévia (#97)."
+    }
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "arquivo inválido",
+    "esperado": "415 formato_nao_suportado",
+    "obtido": "415 formato_nao_suportado",
+    "ok": true,
+    "detalhe": {}
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "outra usuária tenta extrair",
+    "esperado": "404",
+    "obtido": "404",
+    "ok": true,
+    "detalhe": {}
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "sem sessão",
+    "esperado": "401 ou 403",
+    "obtido": "401",
+    "ok": true,
+    "detalhe": {}
+  },
+  {
+    "modalidade": "imagem",
+    "cenario": "motor de OCR fora do ar",
+    "esperado": "503 ocr_desligado",
+    "obtido": "503 ocr_desligado",
+    "ok": true,
+    "detalhe": {}
+  }
+]
