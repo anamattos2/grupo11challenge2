@@ -1,4 +1,4 @@
-# Backend financeiro
+Backend financeiro
 
 Servidor Django / Django Ninja com persistência em PostgreSQL, inicializado na
 [BE-01 / #83](https://github.com/anamattos2/grupo11challenge2/issues/83). A

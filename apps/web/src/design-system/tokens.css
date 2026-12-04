@@ -1,0 +1,162 @@
+/*
+ * Tokens do ContaComEla.
+ * Paleta acolhedora derivada da logo (o cofrinho):
+ * - Roxo #3d126c: confiança e cuidado. Ações principais e marca.
+ * - Rosa #f6dbe7 e #c75988: aconchego. Fundo e primeira série dos gráficos.
+ * - Amarelo moeda #efd54a: otimismo e conquista. Destaques pequenos.
+ * - Ameixa #2b1633: texto escuro e quente no lugar do preto.
+ * Componentes usam somente os tokens semânticos (--cor-*), nunca os primitivos.
+ */
+:root {
+    /* Primitivos */
+    --roxo-50: #f1e5f8;
+    --roxo-200: #eadbfb;
+    --roxo-300: #d7b9f5;
+    --roxo-700: #3d126c;
+    --roxo-900: #2a0b4d;
+    --rosa-0: #fffafb;
+    --rosa-50: #fbecf1;
+    --rosa-100: #f6dbe7;
+    --rosa-200: #efd2dd;
+    --rosa-300: #f6c9d6;
+    --rosa-500: #c75988;
+    --moeda-400: #efd54a;
+    --laranja-100: #fde6d2;
+    --laranja-300: #f7b77a;
+    --laranja-800: #8a4300;
+    --menta-100: #dcf2ea;
+    --menta-300: #8fd9bf;
+    --menta-700: #1d6b55;
+    --tijolo-100: #fde2df;
+    --tijolo-300: #f5a39c;
+    --tijolo-700: #a3302a;
+    --anil-100: #e7e8fa;
+    --anil-300: #b4b9f7;
+    --anil-700: #3a3f9e;
+    --ameixa-400: #8d6f7e;
+    --ameixa-500: #66506b;
+    --ameixa-700: #402c47;
+    --ameixa-800: #2f2034;
+    --ameixa-850: #251729;
+    --ameixa-900: #2b1633;
+    --ameixa-950: #1b1020;
+    /* Roxo noturno: família do roxo das páginas públicas (#26044d), clareada para o tema escuro */
+    --noite-600: #6a47a6;
+    --noite-700: #52308f;
+    --noite-800: #45207d;
+    --noite-900: #3a1670;
+
+    /* Tipografia */
+    --fonte-logo: "DM Sans", "Instrument Sans Variable", system-ui, sans-serif;
+    --fonte-titulo: "Bricolage Grotesque Variable", "Trebuchet MS", sans-serif;
+    --fonte-texto: "Instrument Sans Variable", system-ui, sans-serif;
+    --fonte-numero: "Instrument Sans Variable", system-ui, sans-serif;
+    --fonte-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --texto-xs: 0.75rem;
+    --texto-sm: 0.875rem;
+    --texto-md: 1rem;
+    --texto-lg: 1.125rem;
+    --texto-xl: 1.375rem;
+    --texto-2xl: 1.75rem;
+    --texto-3xl: clamp(2rem, 1.6rem + 1.8vw, 2.75rem);
+
+    /* Espaço (base 4px) */
+    --espaco-1: 0.25rem;
+    --espaco-2: 0.5rem;
+    --espaco-3: 0.75rem;
+    --espaco-4: 1rem;
+    --espaco-5: 1.5rem;
+    --espaco-6: 2rem;
+    --espaco-7: 3rem;
+    --espaco-8: 4rem;
+
+    /* Forma e movimento */
+    --raio-sm: 6px;
+    --raio-md: 10px;
+    --raio-lg: 16px;
+    --raio-xl: 20px;
+    --raio-total: 999px;
+    --alvo-toque: 44px;
+    --transicao: 140ms ease;
+
+    /* Semânticos: tema claro (padrão): fundo lavanda, cartões brancos, roxo da marca */
+    color-scheme: light;
+    --cor-fundo: #f7f3fc;
+    --cor-superficie: #ffffff;
+    --cor-superficie-sutil: #f5f1fb;
+    --cor-borda: #e8e0f3;
+    --cor-borda-forte: #8a7ca3;
+    --cor-texto: #1e1430;
+    --cor-texto-suave: #5d5270;
+    --cor-primaria: #3b1d72;
+    --cor-primaria-forte: #2a0b4d;
+    --cor-primaria-sutil: #ede6f9;
+    --cor-sobre-primaria: #ffffff;
+    --cor-link: #3b1d72;
+    --cor-foco: #3b1d72;
+    --cor-destaque: #f0cd55;
+    --cor-destaque-fundo: #fbf0c8;
+    --cor-sobre-destaque: #2a1a4d;
+    --cor-marca: var(--roxo-700);
+    --cor-sobre-marca: #fff5f8;
+    --cor-sobre-marca-suave: var(--rosa-300);
+    --cor-realce-marca: var(--rosa-500);
+    --cor-logo-nome: #b8860b;
+    --cor-sucesso: var(--menta-700);
+    --cor-sucesso-fundo: var(--menta-100);
+    --cor-atencao: #5c4500;
+    --cor-atencao-fundo: #fbf3d5;
+    --cor-erro: var(--tijolo-700);
+    --cor-erro-fundo: var(--tijolo-100);
+    --cor-info: #3b1d72;
+    --cor-info-fundo: #f1ecfa;
+    --cor-grafico-1: #3b1d72;
+    --cor-grafico-2: #9783dc;
+    --cor-grafico-3: #d49b25;
+    --cor-grafico-neutro: #c6bbdc;
+    --cor-trilho: #ece6f6;
+    --cor-marca-regua: #9c8cc0;
+    --cor-cartao-destaque: #2d1a5e;
+    --cor-cartao-destaque-borda: rgb(255 255 255 / 12%);
+    --sombra-elevada: 0 12px 32px rgb(61 18 108 / 14%);
+}
+
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+    --cor-fundo: var(--noite-900);
+    --cor-superficie: var(--noite-800);
+    --cor-superficie-sutil: var(--noite-700);
+    --cor-borda: var(--noite-600);
+    --cor-borda-forte: #b8a3d6;
+    --cor-texto: #fcf0f5;
+    --cor-texto-suave: #e6d8ec;
+    --cor-primaria: var(--roxo-300);
+    --cor-primaria-forte: var(--roxo-200);
+    --cor-primaria-sutil: #5a3596;
+    --cor-sobre-primaria: var(--roxo-900);
+    --cor-link: var(--roxo-300);
+    --cor-foco: var(--moeda-400);
+    --cor-marca: var(--roxo-700);
+    --cor-realce-marca: #e07aa6;
+    --cor-logo-nome: #ffcc00;
+    --cor-sucesso: var(--menta-300);
+    --cor-sucesso-fundo: #15322a;
+    --cor-atencao: var(--laranja-300);
+    --cor-atencao-fundo: #3d2410;
+    --cor-erro: var(--tijolo-300);
+    --cor-erro-fundo: #45181a;
+    --cor-info: var(--anil-300);
+    --cor-info-fundo: #22244d;
+    --cor-grafico-1: #d06a95;
+    --cor-grafico-2: #8b84ee;
+    --cor-grafico-3: #2fa37f;
+    --cor-grafico-neutro: #8a72b8;
+    --sombra-elevada: 0 12px 32px rgb(0 0 0 / 50%);
+    --cor-destaque: #f0cd55;
+    --cor-destaque-fundo: #5a4a1a;
+    --cor-sobre-destaque: #fbf0c8;
+    --cor-trilho: #5a3a96;
+    --cor-marca-regua: #b8a3d6;
+    --cor-cartao-destaque: #26044d;
+    --cor-cartao-destaque-borda: rgb(255 255 255 / 14%);
+}
