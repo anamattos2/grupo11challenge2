@@ -48,19 +48,37 @@ public/           manifesto, service worker e ícones da PWA
 
 ## Integração com a API
 
-As telas importam `api` de `src/api/client.ts`. Para integrar, implemente nesse
-arquivo as mesmas funções usando os endpoints do Django. `GET /api/health` já é
-consultado de verdade, e o Vite encaminha `/api` para `localhost:8000`.
+As telas usam o cliente mock em `src/api/client.ts` por padrão. O Vite
+encaminha `/api` ao Django em `localhost:8000`.
 
-`src/api/types.ts` é uma proposta de contrato e precisa ser revisada com o backend.
-Os cálculos do mock existem só para simular a API: na integração, a interface
-continua exibindo os valores retornados, sem recalcular regras oficiais.
+### Chat conectado ao servidor (FE-05 / #93)
+
+1. Suba o Django com o endpoint do PR #151, uma usuária de teste e
+   `CHAT_MODO=fixtures` para obter respostas com dados fictícios.
+2. Em desenvolvimento, inclua `http://localhost:5173` em
+   `DJANGO_CSRF_TRUSTED_ORIGINS` e use o mesmo host para abrir o Vite.
+3. Inicie o frontend com `VITE_CHAT_MODO=api npm run dev`. Entre na
+   demonstração do aplicativo, abra **Assistente** e autentique-se em
+   **Entrar no chat** com o usuário do Django.
+4. Envie uma pergunta. A tela mostra o estado do fluxo, as fontes com os
+   rótulos de localização fornecidos pelo servidor, o suporte das afirmações
+   e os limites. Em caso de erro HTTP, a tela informa a falha e mantém a
+   pergunta para reenvio.
+
+O chat envia apenas a pergunta e usa o cookie de sessão e o token CSRF do
+Django. A conversa fica na memória da tela. As outras telas continuam
+usando mocks. Sem `VITE_CHAT_MODO=api`, o Assistente abre a demonstração local.
+
+A validação da FE-05 executou o build e os 40 testes do frontend. No Chrome,
+com o Django do #151 em modo `fixtures` e sessões em SQLite temporário,
+foram conferidos login, CSRF, resposta com fontes documentais e financeiras,
+localização, suporte, abstenção e logout. Carregamento, reprovação e falha
+foram conferidos no navegador com respostas simuladas.
 
 ## Decisões a confirmar
 
 - O limite de 5 MB e os formatos de imagem são provisórios (pendência P09).
 - Recusar retirada acima do saldo é provisório (pendência P05).
 - O service worker guarda só a interface. Dados financeiros não ficam offline (P10).
-- As citações do assistente são trechos reais de `knowledge/catalogo.json`, mas as
-  respostas são simuladas até a integração com o RAG e os agentes.
+- No modo demonstração, as respostas do assistente são simuladas com fontes do catálogo.
 - O guia de renda resume a Lei nº 11.788/2008 e a CLT e deve passar por revisão.

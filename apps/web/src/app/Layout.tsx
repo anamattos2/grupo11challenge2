@@ -1,8 +1,9 @@
 import { ArrowLeftRight, BriefcaseBusiness, FlaskConical, LayoutDashboard, LogOut, MessageCircleQuestion, Moon, Sun, Target, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { chatIntegrado, sairDoChat } from "../api/chat";
 import { api, verificarSaudeApi, type Cenario, type SaudeApi } from "../api/client";
-import { BotaoIcone, Logo, useTema } from "../design-system";
+import { Alerta, BotaoIcone, Logo, useTema } from "../design-system";
 import { useSessao } from "./lib/sessao";
 import { useConsulta } from "./lib/useConsulta";
 
@@ -45,7 +46,7 @@ function BarraDemonstracao() {
         <div className="barra-demo">
             <span className="barra-demo__texto">
                 <FlaskConical size={15} aria-hidden />
-                <span><strong>Demonstração com dados fictícios.</strong> {saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
+                <span><strong>Demonstração com dados fictícios.</strong> {chatIntegrado ? "O chat usa a API do servidor." : saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
             </span>
             <label className="barra-demo__cenario">
                 Estado da tela
@@ -61,6 +62,8 @@ export function Layout() {
     const { sair, cenario } = useSessao();
     const { tema, alternar } = useTema();
     const online = useConexao();
+    const [saindo, setSaindo] = useState(false);
+    const [erroSaida, setErroSaida] = useState(false);
     const navegar = useNavigate();
     const { pathname } = useLocation();
     const principal = useRef<HTMLElement>(null);
@@ -80,9 +83,18 @@ export function Layout() {
         return <Navigate to="/comecar" replace />;
     }
 
-    const encerrar = () => {
-        sair();
-        navegar("/bem-vinda");
+    const encerrar = async () => {
+        setSaindo(true);
+        setErroSaida(false);
+        try {
+            if (chatIntegrado) await sairDoChat(AbortSignal.timeout(10000));
+            sair();
+            navegar("/bem-vinda");
+        } catch {
+            setErroSaida(true);
+        } finally {
+            setSaindo(false);
+        }
     };
 
     return (
@@ -104,7 +116,7 @@ export function Layout() {
                 </nav>
                 <div className="lateral__acoes">
                     <BotaoIcone icone={tema === "claro" ? Moon : Sun} rotulo={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"} onClick={alternar} />
-                    <BotaoIcone icone={LogOut} rotulo="Sair da conta" onClick={encerrar} />
+                    <BotaoIcone icone={LogOut} rotulo="Sair da conta" onClick={encerrar} disabled={saindo} />
                 </div>
             </aside>
             <div className="app__coluna">
@@ -112,10 +124,11 @@ export function Layout() {
                     <Logo />
                     <div className="topo-movel__acoes">
                         <BotaoIcone icone={tema === "claro" ? Moon : Sun} rotulo={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"} onClick={alternar} />
-                        <BotaoIcone icone={LogOut} rotulo="Sair da conta" onClick={encerrar} />
+                        <BotaoIcone icone={LogOut} rotulo="Sair da conta" onClick={encerrar} disabled={saindo} />
                     </div>
                 </header>
                 <BarraDemonstracao />
+                {erroSaida && <Alerta tom="erro" titulo="Não foi possível encerrar a sessão do chat">Tente sair novamente.</Alerta>}
                 {!online && (
                     <div className="faixa-offline" role="status">
                         <WifiOff size={16} aria-hidden />

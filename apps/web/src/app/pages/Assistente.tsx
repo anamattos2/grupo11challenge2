@@ -1,10 +1,13 @@
 import { AlertTriangle, CheckCircle2, MessageCircleQuestion, SearchX, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { chatIntegrado } from "../../api/chat";
 import { ApiError, api } from "../../api/client";
 import type { RespostaChat } from "../../api/types";
 import { Alerta, Botao, CartaoFonte, EstadoVazio, SeloOrigem, Selo } from "../../design-system";
 import { CabecalhoPagina } from "../CabecalhoPagina";
 import { useSessao } from "../lib/sessao";
+
+import { ChatServidor } from "./ChatServidor";
 
 const SUGESTOES = ["Como começar minha reserva?", "Quanto gastei com alimentação?", "O que é o método 50-30-20?", "Onde guardar minha reserva?"];
 
@@ -49,6 +52,10 @@ function Resposta({ resposta }: { resposta: RespostaChat }) {
 }
 
 export function Assistente() {
+    return chatIntegrado ? <ChatServidor /> : <ChatDemonstracao />;
+}
+
+function ChatDemonstracao() {
     const { mensagens, setMensagens } = useSessao();
     const [texto, setTexto] = useState("");
     const [enviando, setEnviando] = useState(false);
