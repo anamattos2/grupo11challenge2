@@ -130,7 +130,7 @@ As duas formas compartilham `tipo`, `id`, `origem` e `localizacao`.
 | `id` | `doc:` + início do `chunk_id` | `fin:<operacao>:<hash dos parâmetros>` |
 | `origem` | `document_id` do catálogo, `source_sha256`, título, `sintetica` | Operação, rota de referência do backend, `sintetica` |
 | `localizacao` | Página, offsets `inicio`/`fim` no texto limpo, `chunk_id` | Período, filtros e IDs dos registros considerados |
-| Conteúdo | `trecho`, `score`, `consulta` | `moeda`, `valores` decimais, `resumo` gerado pela ferramenta |
+| Conteúdo | `trecho`, `score`, `consulta` | `moeda`, `valores` decimais (até 18 dígitos inteiros, como os totais da BE-06), `resumo` gerado pela ferramenta |
 
 ### Status da pesquisa
 
