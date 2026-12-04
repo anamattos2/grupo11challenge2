@@ -72,8 +72,37 @@ issue. O comportamento não muda, porque `django_auth` e `sessao` são o mesmo
 | Nome original | **Não é guardado** | Pode conter nome de pessoa, loja ou banco |
 | Metadados EXIF | **Removidos** | A imagem é gravada de novo, sem localização, modelo do aparelho ou data; a orientação é aplicada antes |
 
-O `sha256` é calculado sobre a imagem já limpa. Ele servirá para avisar sobre
-uma duplicação provável na etapa de prévia.
+O `sha256` é calculado sobre a imagem já limpa. Um novo envio sinaliza
+`duplicacao_provavel` se aquela imagem já estiver vinculada a uma despesa
+da própria usuária. Imagens semelhantes com bytes diferentes podem escapar
+desse critério.
+
+### Confirmação da prévia (S5-03 / #97)
+
+`POST /api/comprovantes/{comprovante_id}/confirmacao` exige sessão e CSRF.
+O corpo leva `valor` decimal em texto, `data` ISO, `descricao` com o
+estabelecimento revisado, `categoria_id` de despesa da própria usuária e,
+opcionalmente, `conta_id`. Upload e extração não criam a despesa. A extração
+indisponível permite revisão manual.
+
+- `201` cria a despesa e registra a confirmação em uma única transação.
+- `200` retorna a despesa já associada ao mesmo ID de comprovante. A
+  confirmação permanece registrada depois da remoção da imagem. Caso a
+  despesa tenha sido excluída, o reenvio responde `409 despesa_excluida`.
+- `409 duplicacao_provavel` sinaliza que a mesma imagem já tem outra
+  despesa registrada. Envie `aceitar_duplicacao: true` apenas após revisar
+  o aviso e confirmar que são despesas diferentes.
+- Comprovante vencido, inexistente ou de outra usuária responde `404`
+  quando não há confirmação própria. Campos inválidos respondem `422`.
+
+O ID do comprovante identifica a confirmação. A tabela de confirmação
+retém o identificador, a titular, o hash e a referência à despesa,
+independentemente da retenção da imagem. A exclusão da conta remove esse registro.
+
+A validação da S5-03 exercitou upload, extração e confirmação com imagens
+fictícias e SQLite temporário. No Chrome, com OCR desligado, foram conferidos
+o preenchimento manual, a ausência de despesa antes da confirmação, o
+reenvio sem duplicação e o aviso ao enviar a mesma imagem novamente.
 
 ## 6. Retenção e remoção
 
@@ -117,4 +146,4 @@ pessoal, e confere que nada disso aparece nos logs.
 - HEIC (padrão do iPhone) não é aceito nesta etapa. A PWA pode converter para
   JPEG antes de enviar, ou o formato entra numa issue futura.
 - A extração de campos está em [extração de comprovantes](extracao-comprovantes.md) (S5-02);
-  a prévia editável é a próxima etapa (RF17).
+  a prévia editável antecede a confirmação (RF17).
