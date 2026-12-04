@@ -20,7 +20,6 @@
 .barra-demo__texto svg { flex: none; margin-top: 2px; }
 .barra-demo__cenario { display: inline-flex; align-items: center; gap: var(--espaco-2); font-weight: 600; }
 .barra-demo select { min-height: 32px; padding: 0 var(--espaco-2); border: 1px solid currentColor; border-radius: var(--raio-sm); background: var(--cor-superficie); color: var(--cor-texto); }
-.faixa-offline { display: flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-4); background: var(--cor-erro-fundo); color: var(--cor-erro); font-size: var(--texto-sm); font-weight: 600; }
 
 .cabecalho { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--espaco-4); flex-wrap: wrap; margin-bottom: var(--espaco-5); }
 .cabecalho__descricao { margin-top: var(--espaco-2); }

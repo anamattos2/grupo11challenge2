@@ -56,11 +56,39 @@ consultado de verdade, e o Vite encaminha `/api` para `localhost:8000`.
 Os cálculos do mock existem só para simular a API: na integração, a interface
 continua exibindo os valores retornados, sem recalcular regras oficiais.
 
+## Instalação e uso offline (FE-06 / #94)
+
+Execute `npm run build` e `npm run preview` em `apps/web`. Abra a URL
+do preview em localhost para testar o service worker. Em publicação, use
+HTTPS. Em um navegador com suporte, instale pelo menu de instalação do
+navegador. O manifesto define escopo na raiz, abertura em janela própria e
+ícones de 192 e 512 pixels.
+
+- **Cache.** O service worker guarda apenas `/offline.html`, uma página
+  pública. Navegações usam a rede primeiro e, quando ela falha, mostram essa
+  página. Requisições à API, gravações, respostas do chat e comprovantes não
+  passam pelo cache da PWA. A ativação remove versões antigas do cache com o
+  prefixo `contacomela-interface-`.
+- **Offline.** Quando a conexão cai com o app aberto, as telas e os formulários
+  saem de exibição. O cliente local rejeita operações offline e descarta as
+  operações pendentes interrompidas pela perda de conexão. Não há fila nem
+  reenvio automático ao reconectar. Uma nova tentativa exige ação explícita.
+- **Logout.** Encerrar a sessão remove seu marcador do `sessionStorage` e
+  descarta dados de demonstração, prévias, histórico e operações pendentes da
+  sessão em memória, inclusive se a pessoa sair pela tela offline. A página
+  offline pública pode permanecer no cache. O tema fica salvo como preferência
+  de interface. A revogação da futura sessão autenticada do servidor depende da
+  integração da #90 e exige conexão.
+
+A validação da FE-06 passou com `npm test` (39 testes) e `npm run build`.
+No Chrome, foram conferidos a elegibilidade para instalação, o service
+worker ativo, a página pública em uma navegação sem rede, o bloqueio das
+telas abertas e o encerramento da sessão local offline.
+
 ## Decisões a confirmar
 
 - O limite de 5 MB e os formatos de imagem são provisórios (pendência P09).
 - Recusar retirada acima do saldo é provisório (pendência P05).
-- O service worker guarda só a interface. Dados financeiros não ficam offline (P10).
 - As citações do assistente são trechos reais de `knowledge/catalogo.json`, mas as
   respostas são simuladas até a integração com o RAG e os agentes.
 - O guia de renda resume a Lei nº 11.788/2008 e a CLT e deve passar por revisão.
