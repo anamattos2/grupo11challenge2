@@ -29,7 +29,7 @@ const MENSAGENS_TIPO: Record<string, string> = {
 };
 
 /** Tipos cujo `msg` já vem em português do próprio backend. */
-const MENSAGEM_DO_SERVIDOR = new Set(["value_error", "username_invalido", "senha_invalida"]);
+const MENSAGEM_DO_SERVIDOR = new Set(["value_error", "username_invalido", "senha_invalida", "referencia_invalida", "filtro_desconhecido"]);
 
 export class ErroServidor extends Error {
     constructor(
@@ -101,10 +101,10 @@ export async function obter<T>(rota: string, signal?: AbortSignal): Promise<T> {
 }
 
 /**
- * POST ou PUT com um token CSRF novo a cada escrita: o login troca o token,
+ * POST, PUT ou DELETE com um token CSRF novo a cada escrita: o login troca o token,
  * então um token guardado deixaria de valer.
  */
-export async function escrever<T>(metodo: "POST" | "PUT", rota: string, dados?: object, signal?: AbortSignal): Promise<T | null> {
+export async function escrever<T>(metodo: "POST" | "PUT" | "DELETE", rota: string, dados?: object, signal?: AbortSignal): Promise<T | null> {
     const token = await tokenCsrf(signal);
     const resposta = await buscar(rota, {
         method: metodo,
