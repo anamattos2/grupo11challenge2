@@ -97,6 +97,7 @@ Princípios:
   corrigida na prévia. Valor e data são conferidos pelos testes com imagens
   degradadas: quando aparecem como presentes, estão certos.
 - Fotos reais (papel térmico amassado, sombra, perspectiva) não estão no
-  conjunto de testes, que usa imagens sintéticas. A avaliação com fotos
-  fictícias reais fica para a issue de avaliação de imagens.
+  conjunto de testes, que usa imagens sintéticas. As métricas por campo com
+  imagens sintéticas degradadas estão na
+  [avaliação de comprovantes](avaliacao-comprovantes.md) (S5-04 / #98).
 - Não há detecção de duplicação nesta etapa (o `sha256` da S5-01 servirá para isso).
