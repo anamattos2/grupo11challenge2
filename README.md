@@ -14,6 +14,7 @@ Artificial — Desafio 02, Grupo 11.
 - [Arquitetura inicial e responsabilidades](docs/arquitetura/arquitetura-inicial.md)
 - [Ambiente de desenvolvimento e organização do monorepositório](docs/desenvolvimento/ambiente.md)
 - [Instalação do backend: Docker, PostgreSQL e Django](docs/desenvolvimento/instalacao-backend.md)
+- [Ambiente integrado: web, API, banco, índice e agentes](docs/desenvolvimento/ambiente-integrado.md)
 - [Experimentos RAG preservados](experiments/rag/README.md)
 - [Issue #55 — BASE-01](https://github.com/anamattos2/grupo11challenge2/issues/55)
 
