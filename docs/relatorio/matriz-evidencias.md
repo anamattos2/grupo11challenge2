@@ -29,7 +29,7 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 | RF14 Communication e orquestração | Main | #79 / #140; #80 / #150; #81 / #152; #82 / #155 | `test_orquestrador.py`, `test_cenarios_multiagente.py`; `demo-multiagente.md`; `evidencias-s4-06.md`, `evidencias-s4-07.md` |
 | RF15 Chat com fontes e limites | Main | #99 / #151; #93 / #156 | `apps/api/tests/test_chat.py`; `chat.test.ts`; `evidencias-s6-01.md` |
 | RF16 Extração de comprovante | Main | #95 / #145; #96 / #148 | `test_comprovantes.py`, `test_extracao_comprovantes.py`; `evidencias-s5-01.md`, `evidencias-s5-02.md` |
-| RF17 Revisar e confirmar despesa | PR #162 | #97 | Não está na `main`. Falta revisão |
+| RF17 Revisar e confirmar despesa | PR #162 (rascunho) | #97 | Não está na `main`. Falta revisão e sair de rascunho |
 | RF18 Memória conversacional | Main | #100 / #157 | `test_memoria_chat.py` |
 | RF19 PWA instalável e offline | PR #159 (conflito resolvido em 06/12; CI verde) | #94 | Não está na `main` |
 | RF20 Demonstração e documentação final | Falta | #102, #103, #104, #105, #106 | README de ambiente integrado, relatório, slides e checklist ainda não existem |
@@ -52,14 +52,16 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 
 ## Pendências que bloqueiam a entrega consolidada
 
-1. Mergear os PRs com revisão pendente: #158, #162 e #166. O #158 teve o
+1. Mergear os PRs com revisão pendente: #158 e #166. O #162 está em rascunho e
+   precisa sair dele antes de ser mergeado. O #158 teve o
    conflito com a `main` resolvido em 06/12 (merge em `apps/api/chat/servico.py`)
    e o CI está verde.
 2. Mergear o #159 (conflito resolvido em 06/12; CI verde; já saiu de
    rascunho). Depois mergear #164 e #165 na ordem; esses dois ainda não
    têm checks de CI rodados.
 3. Rodar a regressão final (#103) com tudo na `main`.
-4. Escrever o guia de ambiente integrado (S6-04 / #102).
+4. Guia de ambiente integrado (S6-04 / #102): rascunho no PR #170, ainda sem
+   revisão; falta rodar o roteiro do zero na regressão.
 5. Preencher esta matriz com os PRs finais e fechar o relatório, os slides e o
    checklist (#104 a #106).
 
