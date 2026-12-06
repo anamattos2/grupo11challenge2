@@ -43,7 +43,7 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 | RNF03 Minimização e separação | Main | Fluxo de ingestão e escopo da Research; confirmar item a item na regressão (#103) |
 | RNF04 Credenciais protegidas | Main | `.env.example` com valores fictícios, `.env` ignorado pelo Git. Falta HTTPS na implantação (só vale se houver implantação) |
 | RNF05 Upload e retenção | Main | `test_comprovantes.py`; `evidencias-s5-01.md`; comando `limpar_comprovantes` |
-| RNF06 Observabilidade sem dado sensível | PR #158 | Na `main`, só o log do chat (uma linha JSON, sem pergunta nem resposta). Correlação por requisição e filtro de sanitização estão no PR |
+| RNF06 Observabilidade sem dado sensível | PR #158 (conflito com a `main` em `apps/api/chat/servico.py`) | Na `main`, só o log do chat (uma linha JSON, sem pergunta nem resposta). Correlação por requisição e filtro de sanitização estão no PR |
 | RNF07 Falhas seguras | Parcial | Agentes: `test_cenarios_multiagente.py`, `test_orquestrador.py`. API: PR #158. OCR e confirmação concorrente: PR #162 e #166 |
 | RNF08 Reprodutibilidade | Parcial | `docs/desenvolvimento/instalacao-backend.md`, `scripts/preparar_indice_academico.py`. Falta o guia integrado (S6-04) |
 | RNF09 Responsivo e acessível | Parcial | Design system em `apps/web`. Sem verificação registrada de teclado e foco nos fluxos críticos |
@@ -52,8 +52,12 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 
 ## Pendências que bloqueiam a entrega consolidada
 
-1. Mergear os PRs com CI verde e revisão pendente: #158, #162, #166.
-2. Resolver o conflito do #159 e mergear #164 e #165 na ordem.
+1. Mergear os PRs com CI verde e revisão pendente: #162 e #166. O #158 também
+   está verde, mas conflita com a `main` (`apps/api/chat/servico.py`) e precisa
+   de rebase antes.
+2. Resolver o conflito do #159 (`App.tsx`, `Layout.tsx`, `sessao.tsx` e o
+   README do web) e mergear #164 e #165 na ordem. #164 e #165 ainda não têm
+   checks de CI rodados.
 3. Rodar a regressão final (#103) com tudo na `main`.
 4. Escrever o guia de ambiente integrado (S6-04 / #102).
 5. Preencher esta matriz com os PRs finais e fechar o relatório, os slides e o
