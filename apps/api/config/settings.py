@@ -118,6 +118,11 @@ CHAT_CATALOGO = Path(os.environ.get("CHAT_CATALOGO", BASE_DIR.parent.parent / "k
 CHAT_OLLAMA_MODELO = os.environ.get("CHAT_OLLAMA_MODELO", "")  # vazio: sem LLM, só regras
 CHAT_PRAZO_TOTAL = float(os.environ["CHAT_PRAZO_TOTAL"]) if os.environ.get("CHAT_PRAZO_TOTAL") else None
 CHAT_PRAZO_AGENTE = float(os.environ["CHAT_PRAZO_AGENTE"]) if os.environ.get("CHAT_PRAZO_AGENTE") else None
+# Memória conversacional (S6-02 / #100), guardada na sessão. Itens e caracteres
+# têm teto 5 e 500, os limites de ContextoAutorizado.memoria; inatividade em minutos.
+CHAT_MEMORIA_ITENS = int(os.environ.get("CHAT_MEMORIA_ITENS", "5"))
+CHAT_MEMORIA_CARACTERES = int(os.environ.get("CHAT_MEMORIA_CARACTERES", "500"))
+CHAT_MEMORIA_INATIVIDADE = float(os.environ.get("CHAT_MEMORIA_INATIVIDADE", "30"))
 
 # Logs (S6-03 / #101): toda linha leva o ID de correlação da requisição e passa pelo
 # filtro de sanitização (senhas, tokens, CPF, cartões, imagens e bytes viram marcadores).

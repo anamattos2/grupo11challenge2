@@ -44,8 +44,8 @@ indisponível. A página `/api/docs` carrega seus recursos visuais de uma CDN.
 ## Autenticação
 
 A autenticação é interna ao aplicativo, usa a sessão do Django em cookie e não
-envolve login bancário. Não há cadastro público nesta etapa. Crie uma usuária
-com dados fictícios pelo terminal, em `apps/api`:
+envolve login bancário. A própria usuária cria a conta em `POST /api/auth/cadastro`
+(FE-02 / #90). Para criar uma usuária com dados fictícios pelo terminal, em `apps/api`:
 
 ```bash
 ../../.venv-api/bin/python manage.py criar_usuaria ana.ficticia
@@ -54,6 +54,7 @@ com dados fictícios pelo terminal, em `apps/api`:
 | Rota | Acesso | Resultado |
 |---|---|---|
 | `GET /api/auth/csrf` | Pública | 200 com o token CSRF e o cookie `csrftoken` |
+| `POST /api/auth/cadastro` | Pública, com CSRF | 201 com a usuária e a sessão aberta; 409 se o nome de usuário já existe; 422 para nome inválido ou senha fraca |
 | `POST /api/auth/login` | Pública, com CSRF | 200 com a usuária; 401 para credenciais inválidas |
 | `GET /api/auth/me` | Sessão | 200 com a usuária atual |
 | `POST /api/auth/logout` | Sessão, com CSRF | 204 e sessão apagada no servidor |
@@ -62,6 +63,15 @@ Requisições de escrita enviam o token no cabeçalho `X-CSRFToken`. O login ren
 o token, portanto leia novamente o cookie `csrftoken` depois de entrar. Sem sessão,
 as rotas protegidas respondem 401; sem token CSRF, as escritas respondem 403. A
 sessão expira em 8 horas.
+
+No cadastro, `username` aceita letras, números e `@ . + - _` (um e-mail serve) e é
+único sem diferenciar maiúsculas e minúsculas, garantido no banco por um índice em
+`LOWER(username)` (migração `autenticacao/0001`), inclusive em cadastros simultâneos. A senha passa pelos validadores do
+Django: mínimo de 8 caracteres, não pode ser comum, só numérica nem parecida com o
+nome de usuário. O 422 usa o formato `{"detail": [{"type", "loc", "msg"}]}`, com
+`type` igual a `username_invalido` ou `senha_invalida`, e nunca repete a senha.
+O cadastro não tem limite de tentativas; antes de publicar o app fora da rede
+local, é preciso limitar requisições por IP.
 
 ### Regras para novas rotas
 
@@ -113,6 +123,17 @@ Exige `pip install --editable './packages/ai[agents]'` (ver o guia de instalaç�
 | `CHAT_CATALOGO` | `knowledge/catalogo.json` | Catálogo com os títulos dos documentos citados |
 | `CHAT_OLLAMA_MODELO` | vazio | Modelo do Ollama para planejar e redigir (por exemplo `qwen2.5:7b`). Vazio: só regras. Só vale com `CHAT_MODO=integrado`; em `fixtures` é ignorado. `OLLAMA_BASE_URL` indica o servidor |
 | `CHAT_PRAZO_TOTAL`, `CHAT_PRAZO_AGENTE` | prazos padrão | Segundos de cada agente e do fluxo todo (ver [orquestrador](../../docs/arquitetura/agentes/orquestrador.md)) |
+| `CHAT_MEMORIA_ITENS` | `5` | Turnos lembrados por conversa (teto 5; `0` desliga a memória) |
+| `CHAT_MEMORIA_CARACTERES` | `500` | Tamanho máximo de cada turno lembrado (teto 500) |
+| `CHAT_MEMORIA_INATIVIDADE` | `30` | Minutos sem perguntas até a conversa recomeçar vazia |
+
+A memória do chat fica na sessão. Sessões vencidas e memória expirada saem do
+banco com o comando abaixo, que deve rodar a cada 15 minutos na implantação
+(ver [contrato do chat](../../contracts/chat.md)):
+
+```bash
+.venv-api/bin/python apps/api/manage.py limpar_sessoes
+```
 
 Cada pergunta gera uma linha JSON no logger `chat` (ID de correlação, usuária,
 estado, motivo e duração por etapa; nunca a pergunta nem a resposta).
