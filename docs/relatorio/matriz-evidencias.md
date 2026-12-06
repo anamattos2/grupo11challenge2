@@ -31,7 +31,7 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 | RF16 Extração de comprovante | Main | #95 / #145; #96 / #148 | `test_comprovantes.py`, `test_extracao_comprovantes.py`; `evidencias-s5-01.md`, `evidencias-s5-02.md` |
 | RF17 Revisar e confirmar despesa | PR #162 | #97 | Não está na `main`. Falta revisão |
 | RF18 Memória conversacional | Main | #100 / #157 | `test_memoria_chat.py` |
-| RF19 PWA instalável e offline | PR #159 (rascunho; conflito resolvido em 06/12) | #94 | Não está na `main` |
+| RF19 PWA instalável e offline | PR #159 (conflito resolvido em 06/12; CI verde) | #94 | Não está na `main` |
 | RF20 Demonstração e documentação final | Falta | #102, #103, #104, #105, #106 | README de ambiente integrado, relatório, slides e checklist ainda não existem |
 
 ## Requisitos não funcionais
@@ -55,8 +55,8 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 1. Mergear os PRs com revisão pendente: #158, #162 e #166. O #158 teve o
    conflito com a `main` resolvido em 06/12 (merge em `apps/api/chat/servico.py`)
    e o CI está verde.
-2. Tirar o #159 de rascunho e mergear (conflito resolvido em 06/12; CI
-   verde). Depois mergear #164 e #165 na ordem; esses dois ainda não
+2. Mergear o #159 (conflito resolvido em 06/12; CI verde; já saiu de
+   rascunho). Depois mergear #164 e #165 na ordem; esses dois ainda não
    têm checks de CI rodados.
 3. Rodar a regressão final (#103) com tudo na `main`.
 4. Escrever o guia de ambiente integrado (S6-04 / #102).
