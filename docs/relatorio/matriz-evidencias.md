@@ -54,9 +54,9 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 
 1. Mergear os PRs com revisão pendente: #158, #162 e #166. O #158 teve o
    conflito com a `main` resolvido em 06/12 (merge em `apps/api/chat/servico.py`)
-   e o CI está rodando de novo.
-2. Tirar o #159 de rascunho e mergear (conflito resolvido em 06/12; o CI está
-   rodando de novo). Depois mergear #164 e #165 na ordem; esses dois ainda não
+   e o CI está verde.
+2. Tirar o #159 de rascunho e mergear (conflito resolvido em 06/12; CI
+   verde). Depois mergear #164 e #165 na ordem; esses dois ainda não
    têm checks de CI rodados.
 3. Rodar a regressão final (#103) com tudo na `main`.
 4. Escrever o guia de ambiente integrado (S6-04 / #102).
