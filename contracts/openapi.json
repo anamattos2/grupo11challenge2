@@ -1,6 +1,32 @@
 {
   "components": {
     "schemas": {
+      "CadastroIn": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "examples": [
+              "clara@exemplo.com"
+            ],
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "CadastroIn",
+        "type": "object"
+      },
       "Campo": {
         "properties": {
           "candidatos": {
@@ -284,6 +310,19 @@
           "atualizado_em"
         ],
         "title": "ContaOut",
+        "type": "object"
+      },
+      "ConversaOut": {
+        "properties": {
+          "conversa_id": {
+            "title": "Conversa Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversa_id"
+        ],
+        "title": "ConversaOut",
         "type": "object"
       },
       "CredenciaisIn": {
@@ -1231,6 +1270,11 @@
       },
       "RespostaChatOut": {
         "properties": {
+          "conversa_id": {
+            "description": "Conversa da sessão; muda após 'nova conversa', logout ou inatividade.",
+            "title": "Conversa Id",
+            "type": "string"
+          },
           "correlation_id": {
             "title": "Correlation Id",
             "type": "string"
@@ -1328,7 +1372,8 @@
           "correlation_id",
           "estado",
           "texto",
-          "modo"
+          "modo",
+          "conversa_id"
         ],
         "title": "RespostaChatOut",
         "type": "object"
@@ -2172,6 +2217,59 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/auth/cadastro": {
+      "post": {
+        "description": "Cria uma usuária comum e já abre a sessão dela.\n\nA senha passa pelos validadores do Django (``AUTH_PASSWORD_VALIDATORS``).\nO nome de usuário é único sem diferenciar maiúsculas e minúsculas.",
+        "operationId": "autenticacao_api_cadastrar",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CadastroIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuariaOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroValidacaoOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Cadastrar",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
     "/api/auth/csrf": {
       "get": {
         "description": "Entrega o token CSRF exigido no login e nas demais escritas.",
@@ -2625,6 +2723,64 @@
         "summary": "Editar Categoria",
         "tags": [
           "categorias"
+        ]
+      }
+    },
+    "/api/chat/conversas": {
+      "post": {
+        "description": "Apaga a memória do chat desta sessão e começa uma conversa nova.",
+        "operationId": "chat_api_nova_conversa",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversaOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroValidacaoOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Nova Conversa",
+        "tags": [
+          "chat"
         ]
       }
     },

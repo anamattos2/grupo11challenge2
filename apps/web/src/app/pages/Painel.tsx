@@ -5,6 +5,8 @@ import { api } from "../../api/client";
 import type { SituacaoPeriodo } from "../../api/types";
 import { Alerta, BarraOrcamento, Cartao, classesBotao, Cota, EstadoCarregando, EstadoErro, EstadoVazio, formatarData, formatarMoeda } from "../../design-system";
 import { CabecalhoPagina } from "../CabecalhoPagina";
+import { modoServidor } from "../../api/servidor";
+import { useSessao } from "../lib/sessao";
 import { useConsulta } from "../lib/useConsulta";
 
 const SITUACAO: Record<SituacaoPeriodo, string> = {
@@ -15,6 +17,7 @@ const SITUACAO: Record<SituacaoPeriodo, string> = {
 };
 
 export function Painel() {
+    const { perfil } = useSessao();
     const [periodoId, setPeriodoId] = useState<string | null>(null);
     const consulta = useConsulta(async () => {
         const contexto = await api.obterContexto();
@@ -61,7 +64,7 @@ export function Painel() {
     return (
         <>
             <CabecalhoPagina
-                titulo={`Olá, ${contexto.perfil.nome}`}
+                titulo={`Olá, ${modoServidor ? perfil?.nome_exibicao ?? "" : contexto.perfil.nome}`.replace(/, $/, "")}
                 descricao={
                     <div className="seletor-mes">
                         <button type="button" className="seletor-mes__botao" aria-label={anterior ? `Ver ${anterior.rotulo}` : "Não há mês anterior"} disabled={!anterior} onClick={() => anterior && setPeriodoId(anterior.id)}>

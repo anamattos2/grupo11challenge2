@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
-import { ProvedorAvisos } from "../design-system";
+import { modoServidor } from "../api/servidor";
+import { EstadoCarregando, ProvedorAvisos } from "../design-system";
 import { Layout } from "./Layout";
 import { AcessoOnline } from "./SemConexao";
 import { ProvedorSessao, useSessao } from "./lib/sessao";
@@ -12,12 +13,15 @@ import { Cadastro, Entrar } from "./pages/Entrar";
 import { Movimentacoes } from "./pages/Movimentacoes";
 import { NaoEncontrada } from "./pages/NaoEncontrada";
 import { Painel } from "./pages/Painel";
+import { PerfilEContas } from "./pages/PerfilEContas";
 import { Renda } from "./pages/Renda";
 import { ReservaPagina } from "./pages/Reserva";
 
 function RotaProtegida() {
-    const { modo } = useSessao();
-    return modo ? <Outlet /> : <Navigate to="/bem-vinda" replace />;
+    const { autenticada, verificando } = useSessao();
+    if (verificando) return <main className="conteudo"><EstadoCarregando rotulo="Verificando sua sessão" linhas={3} /></main>;
+    if (autenticada) return <Outlet />;
+    return <Navigate to={modoServidor ? "/entrar" : "/bem-vinda"} replace />;
 }
 
 export function App() {
@@ -39,6 +43,7 @@ export function App() {
                                 <Route path="/reserva" element={<ReservaPagina />} />
                                 <Route path="/renda" element={<Renda />} />
                                 <Route path="/assistente" element={<Assistente />} />
+                                <Route path="/perfil" element={<PerfilEContas />} />
                             </Route>
                         </Route>
                         <Route path="*" element={<NaoEncontrada />} />

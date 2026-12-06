@@ -48,13 +48,57 @@ public/           manifesto, service worker e ícones da PWA
 
 ## Integração com a API
 
-As telas importam `api` de `src/api/client.ts`. Para integrar, implemente nesse
-arquivo as mesmas funções usando os endpoints do Django. `GET /api/health` já é
-consultado de verdade, e o Vite encaminha `/api` para `localhost:8000`.
+Por padrão, as telas usam a demonstração local (`src/api/mock.ts` e o cliente em
+memória de `src/api/conta.ts`). O Vite encaminha `/api` ao Django em
+`localhost:8000`.
 
-`src/api/types.ts` é uma proposta de contrato e precisa ser revisada com o backend.
-Os cálculos do mock existem só para simular a API: na integração, a interface
-continua exibindo os valores retornados, sem recalcular regras oficiais.
+### Conta, perfil e contas no servidor (FE-02 / #90)
+
+1. Suba o Django com as migrações aplicadas. Em desenvolvimento, inclua
+   `http://localhost:5173` em `DJANGO_CSRF_TRUSTED_ORIGINS` e abra o Vite pelo
+   mesmo host.
+2. Inicie o frontend com `VITE_API_MODO=api npm run dev`.
+3. Em **Começar do zero**, crie a conta com um e-mail fictício
+   (`POST /api/auth/cadastro`). Quem já tem usuária criada pela equipe
+   (`manage.py criar_usuaria`) entra por **Entrar**, com o e-mail ou o nome de usuária.
+4. No primeiro acesso, o app leva para **Perfil e contas** (ícone de pessoa no
+   topo): informe o nome de exibição e a previsibilidade da renda e cadastre as
+   contas com o saldo que você declara.
+
+| Situação | O que a tela mostra |
+|---|---|
+| Senha errada (401 no login) | "E-mail ou senha incorretos." |
+| Sessão vencida (401 em qualquer outra rota) | Volta para **Entrar** com o aviso "Sua sessão terminou" |
+| Token CSRF recusado (403) | Pede para recarregar a página e tentar de novo |
+| E-mail já cadastrado ou conta com nome repetido (409) | Mensagem no campo do e-mail ou do nome |
+| Dados inválidos (422) | Mensagem em português em cada campo, pelo último item de `loc` |
+| Servidor fora do ar | "Não foi possível falar com o servidor agora." |
+
+E-mails vão em minúsculas no cadastro e no login, porque o servidor recusa
+nomes que só diferem na caixa. Não há exclusão de contas: a API não oferece
+essa rota. Nesse modo, o painel, as movimentações, a reserva e a renda ainda
+usam dados fictícios (FE-03 / #91 e FE-04 / #92), e a faixa de demonstração
+avisa isso.
+
+**Sair do aplicativo** encerra primeiro a sessão no servidor. Se o servidor não
+responder, a pessoa continua na tela e vê um aviso para tentar de novo: assim,
+a sessão não fica aberta em um aparelho compartilhado.
+
+### Chat conectado ao servidor (FE-05 / #93)
+
+Com `VITE_API_MODO=api`, o Assistente usa a sessão do aplicativo. Para testar
+só o chat, use `VITE_CHAT_MODO=api npm run dev`: o Assistente pede login
+próprio em **Entrar no chat**, com uma usuária do Django.
+
+1. Suba o Django com `CHAT_MODO=fixtures` para obter respostas com dados fictícios.
+2. Envie uma pergunta. A tela mostra o estado do fluxo, as fontes com os
+   rótulos de localização fornecidos pelo servidor, o suporte das afirmações
+   e os limites. Em caso de erro HTTP, a tela informa a falha e mantém a
+   pergunta para reenvio.
+
+O chat envia apenas a pergunta e usa o cookie de sessão e o token CSRF do
+Django. A conversa fica na memória da tela. Sem nenhuma das duas variáveis,
+o Assistente abre a demonstração local.
 
 ## Instalação e uso offline (FE-06 / #94)
 
@@ -89,6 +133,5 @@ telas abertas e o encerramento da sessão local offline.
 
 - O limite de 5 MB e os formatos de imagem são provisórios (pendência P09).
 - Recusar retirada acima do saldo é provisório (pendência P05).
-- As citações do assistente são trechos reais de `knowledge/catalogo.json`, mas as
-  respostas são simuladas até a integração com o RAG e os agentes.
+- No modo demonstração, as respostas do assistente são simuladas com fontes do catálogo.
 - O guia de renda resume a Lei nº 11.788/2008 e a CLT e deve passar por revisão.
