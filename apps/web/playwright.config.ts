@@ -15,7 +15,8 @@ export default defineConfig({
     webServer: {
         command: "npm run build && npm run preview -- --port 4173 --strictPort",
         url: "http://localhost:4173",
-        reuseExistingServer: !process.env.CI,
+        // Nunca reaproveitar um preview já aberto: ele pode ser de um build antigo.
+        reuseExistingServer: false,
         timeout: 120_000,
     },
 });

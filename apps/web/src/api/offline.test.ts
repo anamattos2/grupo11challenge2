@@ -55,4 +55,20 @@ describe("operações offline e encerramento de sessão", () => {
         configurarAtraso(0);
         expect((await api.obterReserva()).saldoDeclarado).toBe("600.00");
     });
+
+    it("lê os dados da demonstração offline e não cancela leituras pendentes numa queda curta", async () => {
+        const estado = { onLine: false };
+        vi.stubGlobal("navigator", estado);
+        expect((await api.obterReserva()).saldoDeclarado).toBe("600.00");
+
+        vi.useFakeTimers();
+        configurarAtraso(100);
+        estado.onLine = true;
+        const leitura = api.obterReserva();
+        estado.onLine = false;
+        api.cancelarOperacoesPendentes();
+        estado.onLine = true;
+        await vi.advanceTimersByTimeAsync(100);
+        expect((await leitura).saldoDeclarado).toBe("600.00");
+    });
 });

@@ -35,15 +35,20 @@ export function AcessoOnline({ children }: { children: ReactNode }) {
         if (modo) setSessaoEncerrada(false);
     }, [modo]);
 
+    // Sem sessão, as páginas públicas do modo demonstração funcionam offline
+    // (o login é local). Com sessão, ou quando entrar depende do servidor, a
+    // tela offline cobre o app.
+    const bloquear = !online && (modo !== null || sessaoEncerrada || !saidaLocalPossivel);
+
     // O conteúdo continua montado (oculto e inerte) para que uma queda curta
     // não apague formulários em andamento.
     return (
         <>
-            <div hidden={!online} inert={!online}>{children}</div>
-            {!online && (
+            <div hidden={bloquear} inert={bloquear}>{children}</div>
+            {bloquear && (
                 <TelaSemConexao>
                     <h1 id="sem-conexao-titulo">Você está sem conexão</h1>
-                    <p role="status">Reconecte para acessar seus dados e continuar. Operações offline não são enfileiradas.</p>
+                    <p id="sem-conexao-descricao">Reconecte para acessar seus dados e continuar. Operações offline não são enfileiradas.</p>
                     {modo && saidaLocalPossivel && (
                         <Botao variante="secundario" onClick={() => {
                             sair();
@@ -103,6 +108,7 @@ function TelaSemConexao({ children }: { children: ReactNode }) {
             ref={ref}
             className="sem-conexao"
             aria-labelledby="sem-conexao-titulo"
+            aria-describedby="sem-conexao-descricao"
             // Esc não fecha: a tela só sai quando a conexão volta.
             onCancel={(evento) => evento.preventDefault()}
             onClose={reabrir}
