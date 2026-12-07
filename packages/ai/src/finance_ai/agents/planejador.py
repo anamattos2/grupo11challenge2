@@ -171,12 +171,20 @@ class PlanejadorLLM:
         return Plano(chamadas=plano.chamadas, observacoes=[motivo, *plano.observacoes])
 
 
-def modelo_ollama(modelo: str | None = None) -> BaseChatModel:
-    """``ChatOllama`` local, configurado por ``OLLAMA_BASE_URL`` e ``OLLAMA_MODEL``.
+async def aguardar_ollama(chamada, timeout: float):
+    """Limite de relógio para toda a operação assíncrona, inclusive streaming."""
+    import asyncio
 
-    Requer o extra ``llm`` (``langchain-ollama``) e um modelo com suporte a
-    ferramentas baixado no Ollama (ex.: ``ollama pull qwen2.5:7b``).
-    """
+    from .prazos import tempo_restante_ollama
+
+    async with asyncio.timeout(tempo_restante_ollama(timeout)):
+        return await chamada()
+
+
+def _criar_modelo_limitado(timeout: float, **opcoes) -> BaseChatModel:
+    """Mantém bind_tools e saída estruturada do ChatOllama, com cancelamento async."""
+    import asyncio
+
     try:
         from langchain_ollama import ChatOllama
     except ImportError:
@@ -185,8 +193,52 @@ def modelo_ollama(modelo: str | None = None) -> BaseChatModel:
             "python -m pip install --editable './packages/ai[agents,llm]'"
         ) from None
 
-    return ChatOllama(
-        model=modelo or os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"),
+    class ChatOllamaComPrazo(ChatOllama):
+        async def _agenerate(self, messages, stop=None, run_manager=None, **kwargs):
+            async def chamar():
+                # Cada chamada tem cliente próprio: não reutiliza conexões de
+                # outro event loop criado pelo invoke síncrono.
+                cliente = ChatOllama(**opcoes)
+                # Os clientes são internos da versão fixada de langchain-ollama.
+                # O teste de transporte cobre o fechamento inclusive no cancelamento.
+                with cliente._client._client:
+                    async with cliente._async_client._client:
+                        return await cliente._agenerate(
+                            messages, stop=stop, run_manager=run_manager, **kwargs)
+            return await aguardar_ollama(chamar, timeout)
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            # Os agentes usam invoke em threads síncronas. A operação de rede
+            # roda assincronamente para que o prazo cancele a leitura de fato.
+            return asyncio.run(self._agenerate(messages, stop=stop, **kwargs))
+
+    return ChatOllamaComPrazo(**opcoes)
+
+
+def modelo_ollama(modelo: str | None = None, *, num_predict: int | None = None,
+                  request_timeout: float | None = None) -> BaseChatModel:
+    """ChatOllama local (padrão qwen2.5:3b), com orçamento de geração e tempo total."""
+    import math
+
+    try:
+        max_tokens = int(os.environ.get("OLLAMA_NUM_PREDICT", "384")) if num_predict is None else num_predict
+        if not isinstance(max_tokens, int) or not 1 <= max_tokens <= 2048:
+            raise ValueError
+    except (ValueError, TypeError):
+        raise ValueError("OLLAMA_NUM_PREDICT deve ser inteiro entre 1 e 2048.") from None
+    try:
+        timeout = float(os.environ.get("OLLAMA_REQUEST_TIMEOUT", "40")) if request_timeout is None else request_timeout
+        if not math.isfinite(timeout) or not 0 < timeout <= 300:
+            raise ValueError
+    except (ValueError, TypeError):
+        raise ValueError("OLLAMA_REQUEST_TIMEOUT deve ser maior que 0 e até 300 segundos.") from None
+
+    return _criar_modelo_limitado(
+        timeout,
+        model=modelo or os.environ.get("OLLAMA_MODEL", "qwen2.5:3b"),
         base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
         temperature=0,
+        num_predict=max_tokens,
+        client_kwargs={"timeout": timeout},
+        disable_streaming=True,
     )

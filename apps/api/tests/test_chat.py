@@ -128,7 +128,7 @@ class IndisponibilidadeTests(ChatBase):
         self.assertEqual(resposta.status_code, 503)
         self.assertNotIn("secreto", resposta.content.decode())
 
-    @override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="", CHAT_CHROMA_COLECAO="")
+    @override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="", CHAT_CHROMA_COLECAO="", CHAT_OLLAMA_MODELO="")
     def test_modo_integrado_sem_chroma_nao_cai_em_fixtures(self):
         resposta = perguntar(self.cliente)
         self.assertEqual(resposta.status_code, 503)
@@ -161,7 +161,8 @@ class ConexaoTests(SimpleTestCase):
         self.assertEqual(chamadas, [1])
 
 
-@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio", CHAT_CHROMA_COLECAO="ficticia")
+@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio",
+                   CHAT_CHROMA_COLECAO="ficticia", CHAT_OLLAMA_MODELO="")
 class IntegradoComBancoTests(TransactionTestCase):
     """Dados reais do banco, lidos em threads dos agentes (por isso TransactionTestCase).
 

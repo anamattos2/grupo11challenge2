@@ -249,7 +249,8 @@ class CorrelacaoTests(TestCase):
         self.assertNotIn("DROP TABLE", texto)
 
 
-@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio", CHAT_CHROMA_COLECAO="ficticia")
+@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio",
+                   CHAT_CHROMA_COLECAO="ficticia", CHAT_OLLAMA_MODELO="")
 class CorrelacaoNoChatTests(TransactionTestCase):
     """API, agentes e ferramentas com o mesmo ID (ferramentas rodam nas threads dos agentes)."""
 
@@ -328,7 +329,8 @@ def busca_quebrada(*_args, **_kwargs):
     raise RuntimeError(f"chroma corrompido em /srv/{SEGREDO_INTERNO}/indice")
 
 
-@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio", CHAT_CHROMA_COLECAO="ficticia")
+@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio",
+                   CHAT_CHROMA_COLECAO="ficticia", CHAT_OLLAMA_MODELO="")
 class FalhasDaIATests(TransactionTestCase):
     def setUp(self):
         from finance_ai.agents.fixtures import RetrieverFixture

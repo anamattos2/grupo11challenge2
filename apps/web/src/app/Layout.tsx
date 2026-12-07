@@ -4,6 +4,7 @@ import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-route
 import { chatIntegrado, sairDoChat } from "../api/chat";
 import { api, verificarSaudeApi, type Cenario, type SaudeApi } from "../api/client";
 import { contaApi } from "../api/conta";
+import { comprovantesIntegrados } from "../api/comprovantes";
 import { modoServidor } from "../api/servidor";
 import { Alerta, BotaoIcone, classesBotao, Logo, useTema } from "../design-system";
 import { useSessao } from "./lib/sessao";
@@ -34,7 +35,7 @@ function BarraDemonstracao() {
         <div className="barra-demo">
             <span className="barra-demo__texto">
                 <FlaskConical size={15} aria-hidden />
-                <span><strong>Demonstração com dados fictícios.</strong> {modoServidor ? "Painel, movimentações, reserva, perfil, contas e assistente usam o servidor; renda e comprovantes ainda usam dados fictícios." : chatIntegrado ? "O chat usa a API do servidor." : saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
+                <span><strong>Demonstração com dados fictícios.</strong> {modoServidor ? `Painel, movimentações, reserva, perfil, contas e assistente usam o servidor; ${comprovantesIntegrados ? "comprovantes também estão integrados. Renda ainda usa dados fictícios." : "renda e comprovantes ainda usam dados fictícios."}` : chatIntegrado ? "O chat usa a API do servidor." : saude === "conectada" ? "API do grupo conectada; telas usam mocks." : "Telas usam mocks do contrato."}</span>
             </span>
             <label className="barra-demo__cenario">
                 Estado da tela
