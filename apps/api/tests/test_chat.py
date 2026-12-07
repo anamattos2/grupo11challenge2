@@ -161,7 +161,8 @@ class ConexaoTests(SimpleTestCase):
         self.assertEqual(chamadas, [1])
 
 
-@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio", CHAT_CHROMA_COLECAO="ficticia")
+@override_settings(CHAT_MODO="integrado", CHAT_CHROMA_DB="ficticio",
+                   CHAT_CHROMA_COLECAO="ficticia", CHAT_OLLAMA_MODELO="")
 class IntegradoComBancoTests(TransactionTestCase):
     """Dados reais do banco, lidos em threads dos agentes (por isso TransactionTestCase).
 
