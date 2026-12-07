@@ -69,6 +69,24 @@ export interface SaldosContas {
 
 export const MESES_COBERTURA_MAXIMO = 60;
 
+/** Movimentos por página; "Mostrar mais" busca a próxima com `deslocamento`. */
+export const MOVIMENTOS_POR_PAGINA = 50;
+
+/**
+ * Junta a próxima página de movimentos à lista já carregada. A quantidade vem
+ * da resposta mais nova; um movimento que mudou de página entre as duas
+ * buscas não aparece duas vezes.
+ */
+export function juntarMovimentos(atual: ListaMovimentos, proxima: ListaMovimentos): ListaMovimentos {
+    const vistos = new Set(atual.itens.map((item) => item.id));
+    return {
+        ...proxima,
+        limite: atual.itens.length + proxima.itens.length,
+        deslocamento: 0,
+        itens: [...atual.itens, ...proxima.itens.filter((item) => !vistos.has(item.id))],
+    };
+}
+
 export const NOME_FALTANTE: Record<DadoFaltante, string> = {
     despesas_essenciais: "despesas em categorias essenciais nos meses completos do período",
     meses_cobertura: "quantos meses você quer cobrir",
@@ -85,7 +103,11 @@ export function marcosDaReserva(mensais: string | null, meses: number | null): {
 export const reservaApi = {
     obterResumo: () => obter<ResumoReserva>("/api/reserva"),
     configurar: async (dados: DadosReserva) => (await escrever("PUT", "/api/reserva", dados))!,
-    listarMovimentos: (limite = 50) => obter<ListaMovimentos>(`/api/reserva/movimentacoes?limite=${limite}`),
+    listarMovimentos: (limite = MOVIMENTOS_POR_PAGINA, deslocamento = 0) =>
+        obter<ListaMovimentos>(`/api/reserva/movimentacoes?limite=${limite}${deslocamento > 0 ? `&deslocamento=${deslocamento}` : ""}`),
+    /** Busca a página seguinte à que já está carregada, até o movimento mais antigo. */
+    mostrarMaisMovimentos: async (atual: ListaMovimentos) =>
+        juntarMovimentos(atual, await reservaApi.listarMovimentos(MOVIMENTOS_POR_PAGINA, atual.itens.length)),
     registrarMovimento: async (dados: DadosMovimento) =>
         (await escrever<MovimentoReserva>("POST", "/api/reserva/movimentacoes", { ...dados, descricao: dados.descricao.trim() }))!,
     excluirMovimento: async (id: number): Promise<void> => {

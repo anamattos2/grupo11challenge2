@@ -118,6 +118,9 @@ backend calcula, sem recalcular regras:
   essenciais, saldo inicial, aportes e retiradas). O plano (saldo inicial e
   meses de cobertura, de 1 a 60) é salvo por `PUT /api/reserva`. Aportes e
   retiradas são registrados e excluídos, mas não editados, como no contrato.
+  A lista mostra 50 por vez, do mais recente ao mais antigo; "Mostrar mais"
+  busca a próxima página com `deslocamento`, então qualquer movimento pode ser
+  alcançado e excluído para correção.
 - **Estados:** `dados_insuficientes` lista o que falta, sem presumir valores,
   e lembra que o mês atual não entra na média; `meta_zero` explica que não há
   progresso e sugere conferir as categorias essenciais.
