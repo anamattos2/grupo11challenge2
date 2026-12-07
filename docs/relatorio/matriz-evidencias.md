@@ -69,7 +69,7 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 - Backend, OCR (Tesseract), Chroma e Ollama exigem ambiente local; a CI não
   cobre o modo `integrado` do chat com LLM real.
 - A CI atual executa `apps/web` (Vitest e build em modo API), além de backend,
-  Python/notebooks e configuração integrada. O [CI #122](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893949883)
+  Python/notebooks e configuração integrada. O [CI #123](https://github.com/anamattos2/grupo11challenge2/actions/runs/47895888717)
   registrou 97/97 testes web, 409/409 backend, 309/315 IA (6 pulados) e 5/5
   persistência vetorial em ambiente separado, no commit `f3e2a18`, com árvore
   idêntica à `main` `d4e3332`. Não cobre Playwright nem inferência real do Ollama.
