@@ -138,6 +138,16 @@ banco com o comando abaixo, que deve rodar a cada 15 minutos na implantação
 Cada pergunta gera uma linha JSON no logger `chat` (ID de correlação, usuária,
 estado, motivo e duração por etapa; nunca a pergunta nem a resposta).
 
+## Logs e erros
+
+Toda resposta traz o cabeçalho `X-Correlation-ID`, o mesmo ID que aparece em
+todas as linhas de log da requisição, inclusive nas ferramentas usadas pelos
+agentes. Os logs passam por um filtro que remove senhas, tokens, CPF, cartões e
+imagens; o traceback guarda arquivos, linhas e tipos, nunca o texto das exceções.
+Exceções não tratadas respondem 500 `erro_interno` e falhas do banco respondem 503
+`banco_indisponivel`, sempre com `correlation_id` e sem detalhes internos, inclusive
+quando a falha acontece ao salvar a sessão. O nível dos logs vem de `LOG_LEVEL` (padrão `INFO`). Detalhes em
+[logs e erros](../../docs/arquitetura/logs-e-erros.md).
 ## Demonstração e avaliação de comprovantes
 
 `python manage.py demonstrar_multimodal` mostra o chat (texto) e a leitura de
