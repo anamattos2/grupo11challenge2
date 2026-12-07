@@ -27,7 +27,6 @@ x-api: &api
     COMPROVANTES_DIR: /runtime/comprovantes
     COMPROVANTES_OCR_MOTOR: tesseract
     COMPROVANTES_OCR_IDIOMA: por
-    DEMO_PASSWORD: ${DEMO_PASSWORD:-}
   volumes:
     # PersistentClient do Chroma também precisa escrever arquivos internos ao consultar.
     - indice:/runtime/indice
