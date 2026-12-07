@@ -127,7 +127,8 @@ navegador. O manifesto define escopo na raiz, abertura em janela própria e
   passam pelo cache da PWA. A ativação remove versões antigas do cache com o
   prefixo `contacomela-interface-`.
 - **Offline.** Quando a conexão cai com o app aberto, a tela sem conexão
-  cobre o app. As telas continuam montadas, ocultas e inertes, para que uma
+  cobre o app. Ela é um `<dialog>` modal, para ficar acima de qualquer diálogo
+  do app que esteja aberto. As telas continuam montadas, ocultas e inertes, para que uma
   queda curta não apague formulários em andamento. No modo de demonstração, o
   cliente local rejeita operações offline e descarta as operações pendentes
   interrompidas pela perda de conexão. No modo servidor, uma requisição que já
@@ -147,6 +148,12 @@ navegador. O manifesto define escopo na raiz, abertura em janela própria e
   fecharem, e apaga os caches antigos.
 
 A validação da FE-06 passou com `npm test` (70 testes) e `npm run build`.
+Os testes com interação no navegador ficam em `e2e/` e rodam com
+`npm run test:e2e` (Playwright, contra o build de produção). Na primeira vez,
+rode `npx playwright install chromium`, ou aponte `CHROME_PATH` para um Chrome
+já instalado. Eles cobrem a tela offline aberta por cima de um diálogo do app:
+o botão de sair recebe foco e clique, Esc não fecha a tela e o formulário do
+diálogo volta intacto ao reconectar.
 No Chrome, foram conferidos a elegibilidade para instalação, o service
 worker ativo, a página pública em uma navegação sem rede, o bloqueio das
 telas abertas e o encerramento da sessão local offline.

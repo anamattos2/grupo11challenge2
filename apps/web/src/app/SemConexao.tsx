@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { chatIntegrado } from "../api/chat";
 import { api } from "../api/client";
@@ -41,8 +41,8 @@ export function AcessoOnline({ children }: { children: ReactNode }) {
         <>
             <div hidden={!online} inert={!online}>{children}</div>
             {!online && (
-                <main className="comecar__corpo">
-                    <h1>Você está sem conexão</h1>
+                <TelaSemConexao>
+                    <h1 id="sem-conexao-titulo">Você está sem conexão</h1>
                     <p role="status">Reconecte para acessar seus dados e continuar. Operações offline não são enfileiradas.</p>
                     {modo && saidaLocalPossivel && (
                         <Botao variante="secundario" onClick={() => {
@@ -53,8 +53,40 @@ export function AcessoOnline({ children }: { children: ReactNode }) {
                     )}
                     {modo && !saidaLocalPossivel && <p>Para sair da conta, reconecte e use o botão Sair da conta.</p>}
                     {sessaoEncerrada && <p role="status">Sessão local encerrada.</p>}
-                </main>
+                </TelaSemConexao>
             )}
         </>
+    );
+}
+
+/**
+ * A tela offline é um `<dialog>` modal. Um diálogo do app aberto com
+ * `showModal()` continua sendo o modal ativo mesmo dentro de um ancestral
+ * `hidden`/`inert` e deixaria esta tela inerte. Abrindo esta tela também com
+ * `showModal()`, ela entra por último na top layer e passa a ser o modal ativo.
+ * Ao fechar, o diálogo de baixo volta a ser o ativo, com o formulário intacto.
+ */
+function TelaSemConexao({ children }: { children: ReactNode }) {
+    const ref = useRef<HTMLDialogElement>(null);
+
+    useEffect(() => {
+        const dialogo = ref.current;
+        if (!dialogo) return;
+        if (!dialogo.open) dialogo.showModal();
+        return () => {
+            if (dialogo.open) dialogo.close();
+        };
+    }, []);
+
+    return (
+        <dialog
+            ref={ref}
+            className="sem-conexao"
+            aria-labelledby="sem-conexao-titulo"
+            // Esc não fecha: a tela só sai quando a conexão volta.
+            onCancel={(evento) => evento.preventDefault()}
+        >
+            <main className="comecar__corpo" aria-labelledby="sem-conexao-titulo">{children}</main>
+        </dialog>
     );
 }

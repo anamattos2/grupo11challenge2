@@ -227,6 +227,9 @@
 }
 .comecar { min-height: 100dvh; }
 .comecar__topo { padding: var(--espaco-4); }
+/* Tela offline: diálogo modal em tela cheia, acima de qualquer diálogo aberto. */
+.sem-conexao { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--cor-fundo); color: var(--cor-texto); }
+.sem-conexao::backdrop { background: var(--cor-fundo); }
 .comecar__corpo { width: min(600px, 100%); margin: 0 auto; padding: var(--espaco-3) var(--espaco-4) var(--espaco-7); }
 .comecar__form { display: grid; gap: var(--espaco-4); }
 .comecar__form h1 { font-size: var(--texto-2xl); }
