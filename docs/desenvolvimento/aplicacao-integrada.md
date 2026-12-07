@@ -4,10 +4,11 @@ Execução local para a Residência em IA. O ambiente conecta a interface aos
 dados declarados no Django/PostgreSQL e oferece o preparo de Chroma, Ollama,
 quatro agentes, memória de sessão e OCR. Não acessa sistemas bancários.
 
-O roteiro foi validado localmente com os serviços reais e dados fictícios.
-A #102 permanece aberta até revisão e integração dos PRs. A base inclui a
-#101 (logs e erros) e a #94 (PWA/offline). Os testes automatizados e a
-demonstração com modelos reais são evidências distintas, descritas abaixo.
+O roteiro foi validado historicamente com serviços reais e dados fictícios.
+Os PRs #176 e #177 já estão na `main`, incluindo #101 (logs e erros) e #94
+(PWA/offline). A #102 permanece aberta para aceite final: falta revalidar
+com Ollama real após a correção do cancelamento por prazo total. Os testes
+automatizados e a demonstração com modelos reais são evidências distintas.
 
 ## Pré-requisitos
 
@@ -246,7 +247,7 @@ reiniciado depois. Os testes de logs/erros cobrem também cálculo, autorizaçã
 banco, sanitização de logs e correlação das falhas. O experimento de desligar o
 modelo não substitui esses testes nem significa que o LLM respondeu offline.
 
-### Regressão automatizada
+### Regressão automatizada histórica
 
 - Backend: **408 testes aprovados em PostgreSQL**, em aproximadamente 61 s,
   com hasher padrão da aplicação e banco de testes novo. Contratos e casos de
@@ -289,12 +290,59 @@ A instalação gráfica da PWA fora do navegador de testes deve ser conferida na
 máquina da apresentação. O ambiente usa servidor Django de desenvolvimento,
 HTTP local e DEBUG; não representa implantação pública de produção.
 
-O aceite técnico local foi executado. Revisão e integração dos PRs continuam
-necessárias antes de encerrar a #102. Não marque a regressão de outro commit ou
-ambiente como aprovada apenas com base nestes resultados.
+O roteiro técnico local foi executado historicamente. A revisão e integração
+dos PRs #176 e #177 estão concluídas. Não marque a execução real de outro
+commit ou ambiente como aprovada apenas com base nestes resultados.
 
 ## Revalidação após a revisão do PR #177
 
 O teste de transporte usa a biblioteca LangChain/Ollama instalada contra um servidor HTTP fictício local, sem pesos. Ele verifica chamadas consecutivas, ferramentas, cancelamento com resposta em fluxo e liberação da vaga. Não comprova a geração real do modelo nem a interrupção do processamento interno do servidor Ollama.
 
-Antes do merge, no ambiente Docker isolado, registre `git rev-parse HEAD`, `ollama list`, os valores dos quatro limites e os rastros sanitizados das consultas sobre reserva e gestão financeira. Repita com timeout curto (por exemplo 1 s), restaure a configuração e confirme que a próxima consulta funciona. Repita com Ollama desligado e religado, sem usar dados reais. Registre também a duração observada, eventual fallback para regras e a versão do modelo. Não substitua os registros históricos por resultados não executados.
+Antes de encerrar a #102, no ambiente Docker isolado, registre `git rev-parse HEAD`, `ollama list`, os valores dos quatro limites e os rastros sanitizados das consultas sobre reserva e gestão financeira. Repita com timeout curto (por exemplo 1 s), restaure a configuração e confirme que a próxima consulta funciona. Repita com Ollama desligado e religado, sem usar dados reais. Registre também a duração observada, eventual fallback para regras e a versão do modelo. Não substitua os registros históricos por resultados não executados.
+
+
+## Consolidação da regressão após os merges (07/12/2026)
+
+O CI [#121](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893906291),
+[#122](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893949883) e
+[#123](https://github.com/anamattos2/grupo11challenge2/actions/runs/47895888717) foi aprovado no
+commit `f3e2a18bdbb2ac6fbdca08c7c666761797c47e6a` do PR #177. O #122 passou após reexecução do job que
+falhou por timeout de download de onnxruntime; não houve mudança de código
+para a reexecução. A comparação do commit testado com a main
+`d4e3332dc34ee696617835929b8880cbc5f9a237` retornou zero arquivos alterados. Isso vincula a regressão à
+árvore integrada, sem alegar uma nova execução diretamente na main.
+
+| Verificação no CI #123 | Resultado |
+|---|---|
+| Backend, PostgreSQL 17, migrações e testes | 409/409 |
+| IA, extra documents/agents/llm | 309/315 (6 pulados) |
+| Persistência Chroma em ambiente separado | 5/5 |
+| Frontend Vitest | 97/97 |
+| Build web em modo API e Compose config | Aprovados |
+
+Os cinco testes vetoriais foram executados separadamente e não devem ser
+somados como casos únicos à suíte de IA. O CI não executa Playwright nem
+inferência com pesos reais. As duas execuções Playwright registradas acima
+são históricas. Os testes de transporte e configuração pertencem à regressão
+atual; a liberação do processamento interno do servidor Ollama real ainda
+não foi medida.
+
+## Aceite da issue #102
+
+| Critério | Evidência | Situação |
+|---|---|---|
+| Web, chat, RAG, vetor, LLM, quatro agentes e memória integrados | PRs #176/#177; rastros históricos; CI #123 | Implementado; revalidação real pendente |
+| README permite subir ambiente, banco, índice e dados fictícios | Seções 1–3; reprodução histórica com volumes novos e cache de imagens; CI Compose | Atendido com ressalva de reprodução histórica |
+| Demonstração de cadastro, reserva com fontes, comprovante confirmado e falhas seguras sem integração bancária | Rastros históricos, roteiro manual e regressão automatizada | Revalidação integrada pendente |
+
+### Registro a preencher com execução real
+
+- [ ] SHA obtido por `git rev-parse HEAD` e data/hardware/versões sem segredos.
+- [ ] Compose e serviços reais iniciados em projeto isolado; modelo em `ollama list`, índice e carga fictícia conferidos.
+- [ ] Cadastro/movimentos e reserva; pergunta financeira e educativa com fontes, quatro etapas, Validation e rastros sanitizados; registrar fallback quando houver.
+- [ ] Continuação de conversa e isolamento com duas contas fictícias.
+- [ ] Comprovante confirmado uma vez, duplicação bloqueada, falhas de autorização e valor inválido sem gravação; offline/reconexão.
+- [ ] Timeout curto, retorno seguro, restauração de limites, consulta seguinte; Ollama desligado e religado. Verificar desconexão/liberação de recursos e, se observável, cessação da geração no servidor; não inferir esse último resultado apenas da resposta HTTP.
+- [ ] Registrar resultados efetivos no JSON (campo `revalidacao_real`) e revisar os três critérios de aceite antes de encerrar a issue.
+
+A aprovação deste documento não equivale à aprovação de uma execução ainda não realizada. Não é necessário publicar em produção nem integrar contas bancárias para cumprir a #102.

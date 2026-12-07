@@ -265,11 +265,98 @@
   "limites": [
     "Tempos são soma das etapas e não medem a latência total percebida no navegador.",
     "Saídas inválidas ou truncadas do LLM podem ser substituídas por regras e continuam sujeitas à validação.",
-    "Revisão e merge dos PRs pendentes; implantação pública não validada.",
+    "PRs #176 e #177 integrados; implantação pública fora do escopo. Aceite final depende da revalidação real.",
     "Evidências anteriores à correção de cancelamento total; repetir com o Ollama real."
   ],
   "commit_testado": null,
   "commit_testado_observacao": "SHA exato da execução original não registrado; repetir a validação e registrar git rev-parse HEAD. Não atribuir estes resultados ao commit de revisão.",
   "chat_prazo_agente_s": 90,
-  "chat_prazo_total_s": 240
+  "chat_prazo_total_s": 240,
+  "consolidacao_ci": {
+    "data": "2026-12-07",
+    "commit_testado": "f3e2a18bdbb2ac6fbdca08c7c666761797c47e6a",
+    "commit_main_referencia": "d4e3332dc34ee696617835929b8880cbc5f9a237",
+    "comparacao_arquivos_alterados": 0,
+    "prs_integrados": [
+      176,
+      177
+    ],
+    "runs": [
+      {
+        "numero": 121,
+        "id": 47893906291,
+        "status": "success"
+      },
+      {
+        "numero": 122,
+        "id": 47893949883,
+        "status": "success",
+        "observacao": "Reexecução do job após timeout de download, sem mudança de código."
+      },
+      {
+        "numero": 123,
+        "id": 47895888717,
+        "status": "success"
+      }
+    ],
+    "regressao": {
+      "backend_postgresql": {
+        "executados": 409,
+        "aprovados": 409,
+        "pulados": 0
+      },
+      "ia": {
+        "executados": 315,
+        "aprovados": 309,
+        "pulados": 6
+      },
+      "persistencia_vetorial_ambiente_separado": {
+        "executados": 5,
+        "aprovados": 5,
+        "pulados": 0
+      },
+      "frontend": {
+        "executados": 97,
+        "aprovados": 97,
+        "pulados": 0
+      },
+      "build_web_api": "aprovado",
+      "compose_config": "aprovado"
+    },
+    "escopo": "Testes automatizados; sem execução de Playwright ou inferência com pesos reais. Contagens vetoriais não são necessariamente casos únicos adicionais."
+  },
+  "revalidacao_real": {
+    "status": "pendente",
+    "commit_testado": null,
+    "data": null,
+    "modelo": null,
+    "configuracao_sem_segredos": null,
+    "cenarios": {
+      "inicio_e_carga": null,
+      "reserva_com_fontes": null,
+      "educativa_rag": null,
+      "memoria_isolamento": null,
+      "cadastro_comprovante_falhas_offline": null,
+      "timeout_e_recuperacao": null,
+      "ollama_indisponivel_e_religado": null
+    },
+    "observacao": "Preencher somente com resultados efetivamente executados em Docker com Ollama real após os ajustes do PR #177. Preservar os rastros históricos acima."
+  },
+  "aceite_issue_102": {
+    "status": "pendente",
+    "criterios": [
+      {
+        "id": 1,
+        "status": "revalidacao_real_pendente"
+      },
+      {
+        "id": 2,
+        "status": "atendido_com_evidencia_historica_e_ci_config"
+      },
+      {
+        "id": 3,
+        "status": "revalidacao_real_pendente"
+      }
+    ]
+  }
 }
