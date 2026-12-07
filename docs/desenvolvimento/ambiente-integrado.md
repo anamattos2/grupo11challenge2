@@ -10,8 +10,9 @@ Nada exige acesso a banco, Open Finance ou serviço pago.
 > ([backend](instalacao-backend.md), [índice](indice-vetorial.md),
 > [API](../../apps/api/README.md), [web](../../apps/web/README.md)) e não foram
 > executados de ponta a ponta em uma máquina limpa. A regressão final (#103)
-> deve rodar este roteiro do zero e corrigir o que falhar. Itens que dependem
-> de PRs ainda abertos estão marcados com o número do PR.
+> deve rodar este roteiro do zero e corrigir o que falhar. O único item que
+> ainda depende de PR aberto é o uso offline da PWA
+> ([PR #159](https://github.com/anamattos2/grupo11challenge2/pull/159)).
 
 Execute os comandos na raiz do repositório, salvo indicação diferente. Os
 exemplos usam macOS/Linux; no Windows PowerShell, use os equivalentes da
@@ -135,10 +136,11 @@ Em outro terminal: `curl http://127.0.0.1:8000/api/health` deve responder
 ```bash
 cd apps/web
 npm ci
-VITE_API_MODO=api npm run dev      # http://localhost:5173
+VITE_API_MODO=api VITE_COMPROVANTES_MODO=api npm run dev      # http://localhost:5173
 ```
 
-No Windows PowerShell: `$env:VITE_API_MODO = "api"; npm run dev`.
+No Windows PowerShell:
+`$env:VITE_API_MODO = "api"; $env:VITE_COMPROVANTES_MODO = "api"; npm run dev`.
 
 - O Vite encaminha `/api` para `localhost:8000`. O `.env` já inclui
   `http://localhost:5173` em `DJANGO_CSRF_TRUSTED_ORIGINS`; abra o app por esse
@@ -146,12 +148,12 @@ No Windows PowerShell: `$env:VITE_API_MODO = "api"; npm run dev`.
 - Sem `VITE_API_MODO=api`, a interface usa a demonstração local (mocks) e não
   precisa do backend.
 - Para testar só o chat contra o servidor, use `VITE_CHAT_MODO=api npm run dev`.
-- Em `api`, **conta, perfil, contas e assistente** usam o servidor. Receitas e
-  despesas ([PR #164](https://github.com/anamattos2/grupo11challenge2/pull/164)),
-  painel e reserva
-  ([PR #165](https://github.com/anamattos2/grupo11challenge2/pull/165)) ainda
-  usam dados fictícios enquanto esses PRs não forem mergeados. A faixa
-  "Demonstração" da tela diz o que é servidor e o que é fictício.
+- Com `VITE_API_MODO=api`, **conta, perfil, contas, painel, movimentações
+  (receitas, despesas e categorias), reserva e assistente** usam o servidor.
+  A renda continua com dados fictícios. A faixa "Demonstração" da tela diz o
+  que é servidor e o que é fictício.
+- A tela **Comprovante** só usa o servidor com `VITE_COMPROVANTES_MODO=api`;
+  sem essa variável, ela continua na demonstração local.
 - Instalação e uso offline da PWA:
   [PR #159](https://github.com/anamattos2/grupo11challenge2/pull/159).
 
@@ -172,8 +174,9 @@ e a previsibilidade da renda, e cadastre uma conta com o saldo que você declara
 Use sempre dados fictícios.
 
 1. **Dados cadastrados.** Entre com a usuária e cadastre uma conta com saldo.
-   Cadastre receitas e despesas essenciais de pelo menos um mês (pela tela, após
-   o PR #164, ou pela API em `/api/docs`).
+   Em **Movimentações**, crie as categorias (marque as essenciais) e cadastre
+   receitas e despesas de pelo menos um mês anterior ao atual: o mês corrente
+   não entra na média da reserva.
 2. **Reserva com fontes.** Abra a reserva (meta, saldo, progresso) e pergunte no
    Assistente: "Quanto gastei com despesas essenciais em outubro?" e "Como
    organizar as receitas e despesas no orçamento familiar?". A resposta traz
@@ -184,11 +187,14 @@ Use sempre dados fictícios.
 4. **Comprovante.** Em **Comprovante**, envie o exemplo sintético
    `apps/web/public/exemplos/comprovante-sintetico.svg` ou uma imagem
    fictícia (JPEG, PNG ou WebP até 5 MB). A leitura exige o Tesseract; sem ele,
-   a rota responde `503 ocr_nao_instalado` e a tela mostra a falha. Revisão e
-   confirmação única da despesa dependem do
-   [PR #162](https://github.com/anamattos2/grupo11challenge2/pull/162). A
-   demonstração multimodal e a avaliação de falhas, do
-   [PR #166](https://github.com/anamattos2/grupo11challenge2/pull/166).
+   a rota responde `503 ocr_nao_instalado` e a tela mostra a falha (dá para
+   preencher a prévia à mão). Revise os campos, escolha uma categoria de
+   despesa e confirme: a despesa é registrada uma única vez, e reenviar a
+   mesma imagem pede confirmação de que é outra despesa.
+   Pelo terminal, sem gravar nada no banco, `manage.py demonstrar_multimodal`
+   mostra chat e comprovante com os cenários de falha, e
+   `manage.py avaliar_comprovantes` mede a leitura por campo
+   ([avaliação de comprovantes](../arquitetura/avaliacao-comprovantes.md)).
 5. **Falhas seguras.** Mostre cada caso e a mensagem esperada:
 
 | Situação | Como provocar | Resultado esperado |
@@ -198,6 +204,7 @@ Use sempre dados fictícios.
 | Sem OCR | Sem Tesseract, enviar comprovante | `503 ocr_nao_instalado` |
 | Sessão vencida | Apagar o cookie ou esperar 8 horas | Volta para **Entrar** com aviso |
 | Servidor fora do ar | Parar o `runserver` | "Não foi possível falar com o servidor agora." |
+| Banco fora do ar | Parar o PostgreSQL com a API no ar | `503 banco_indisponivel` com `correlation_id`, sem detalhes internos ([logs e erros](../arquitetura/logs-e-erros.md)) |
 | Sem rede | Desligar a conexão com o app aberto | Tela de sem conexão, sem fila de operações (após o PR #159) |
 
 Fluxo dos agentes sem a API, com métricas por etapa (Chroma real, dados
@@ -242,7 +249,8 @@ instalados.
 | Primeira pergunta lenta (cerca de 23 s) | Carga única do modelo de embeddings | Aguarde; as seguintes são rápidas |
 | `403` ao entrar ou salvar pelo web | Origem fora de `DJANGO_CSRF_TRUSTED_ORIGINS` | Abra `http://localhost:5173` e confira a variável |
 | HTTP 400 na API | Endereço fora de `DJANGO_ALLOWED_HOSTS` | Inclua o endereço |
-| Tela com dados fictícios em `api` | A tela ainda não usa o servidor (veja a seção 6) | Aguarde o merge dos PRs #164 e #165 |
+| Comprovante ou renda com dados fictícios em `api` | A renda ainda não usa o servidor; o comprovante precisa de `VITE_COMPROVANTES_MODO=api` | Veja a seção 6 |
+| API responde `500 erro_interno` | Falha não tratada no servidor | Procure o `X-Correlation-ID` da resposta no log do `runserver` |
 | Outras falhas de Docker, banco e Django | | [Tabela do guia do backend](instalacao-backend.md#6-uso-diário-e-problemas-comuns) |
 
 ## 11. Limitações conhecidas
