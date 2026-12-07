@@ -207,7 +207,8 @@ não deve ser reconstruído por outro processo enquanto o chat o utiliza.
   pendente para a #103 e para fechar as evidências finais da entrega.
 - O ambiente está utilizável para os fluxos financeiros e comprovantes, mas a
   #102 permanece aberta até resolver desempenho/recursos e concluir o aceite.
-- Não foram feitos commits, push, publicação ou alterações diretas em `main`.
+- A execução foi validada localmente antes da preparação do PR, sem alterações
+  diretas em `main`. Configurações com senhas permanecem fora do versionamento.
 
 Referências: [API](../../apps/api/README.md), [web](../../apps/web/README.md),
 [índice](indice-vetorial.md), [chat e memória](../../contracts/chat.md),
@@ -269,4 +270,4 @@ Pendências para concluir a #102: comprovar resposta completa dentro do prazo
 com LLM efetivamente executado, validar reprodução do roteiro completo a partir
 do README e vincular os PRs revisados/mergeados. A regressão integral permanece
 inconclusiva; não registrar as verificações direcionadas como aprovação de
-408 testes. Nenhum commit ou push foi feito nesta preparação local.
+408 testes. Esta entrega parcial deve ser revisada por PR e não encerra a #102.
