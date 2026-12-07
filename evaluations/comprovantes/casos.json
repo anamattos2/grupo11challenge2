@@ -1,0 +1,1623 @@
+{
+  "versao": "1.0.0",
+  "data_referencia": "2026-11-18",
+  "descricao": "Comprovantes fictícios gerados como imagem; nenhum dado real. Ver README.md.",
+  "casos": [
+    {
+      "id": "nitido-01",
+      "categoria": "nitido",
+      "descricao": "Padaria Pao Quente Ltda, imagem nítida",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "03/10/2026 14:32",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-03"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      }
+    },
+    {
+      "id": "nitido-02",
+      "categoria": "nitido",
+      "descricao": "Mercado Boa Compra, imagem nítida",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-15"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      }
+    },
+    {
+      "id": "nitido-03",
+      "categoria": "nitido",
+      "descricao": "Farmacia Saude Mais, imagem nítida",
+      "linhas": [
+        "FARMACIA SAUDE MAIS",
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "FARMACIA SAUDE MAIS"
+          }
+        }
+      }
+    },
+    {
+      "id": "nitido-04",
+      "categoria": "nitido",
+      "descricao": "Posto Estrada Real, imagem nítida",
+      "linhas": [
+        "POSTO ESTRADA REAL",
+        "CNPJ 45.678.901/0001-23",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "02/11/2026 07:15",
+        "GASOLINA COMUM 31,250L 186,25",
+        "TOTAL R$ 186,25",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "186.25"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-11-02"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "POSTO ESTRADA REAL"
+          }
+        }
+      }
+    },
+    {
+      "id": "nitido-05",
+      "categoria": "nitido",
+      "descricao": "Restaurante Sabor Caseiro, imagem nítida",
+      "linhas": [
+        "RESTAURANTE SABOR CASEIRO",
+        "CNPJ 56.789.012/0001-34",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "28/10/2026 12:40",
+        "PRATO EXECUTIVO 32,00",
+        "SUCO NATURAL 8,50",
+        "TOTAL R$ 40,50",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "40.50"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-28"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "RESTAURANTE SABOR CASEIRO"
+          }
+        }
+      }
+    },
+    {
+      "id": "nitido-06",
+      "categoria": "nitido",
+      "descricao": "Livraria Pagina Nova, imagem nítida",
+      "linhas": [
+        "LIVRARIA PAGINA NOVA",
+        "CNPJ 67.890.123/0001-45",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "11/08/2026 16:22",
+        "CADERNO 96 FOLHAS 18,90",
+        "CANETA AZUL 3,50",
+        "TOTAL R$ 22,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "22.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-08-11"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "LIVRARIA PAGINA NOVA"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-leve-01",
+      "categoria": "degradado",
+      "descricao": "Padaria Pao Quente Ltda, desfoque leve",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "03/10/2026 14:32",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "borrar": 1.2
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-03"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-leve-04",
+      "categoria": "degradado",
+      "descricao": "Posto Estrada Real, desfoque leve",
+      "linhas": [
+        "POSTO ESTRADA REAL",
+        "CNPJ 45.678.901/0001-23",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "02/11/2026 07:15",
+        "GASOLINA COMUM 31,250L 186,25",
+        "TOTAL R$ 186,25",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "borrar": 1.2
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "186.25"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-11-02"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "POSTO ESTRADA REAL"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-forte-02",
+      "categoria": "degradado",
+      "descricao": "Mercado Boa Compra, desfoque forte",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "borrar": 2.5
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-15"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-forte-05",
+      "categoria": "degradado",
+      "descricao": "Restaurante Sabor Caseiro, desfoque forte",
+      "linhas": [
+        "RESTAURANTE SABOR CASEIRO",
+        "CNPJ 56.789.012/0001-34",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "28/10/2026 12:40",
+        "PRATO EXECUTIVO 32,00",
+        "SUCO NATURAL 8,50",
+        "TOTAL R$ 40,50",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "borrar": 2.5
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "40.50"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-28"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "RESTAURANTE SABOR CASEIRO"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-3-03",
+      "categoria": "degradado",
+      "descricao": "Farmacia Saude Mais, girado 3",
+      "linhas": [
+        "FARMACIA SAUDE MAIS",
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "girar": 3
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "FARMACIA SAUDE MAIS"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-3-06",
+      "categoria": "degradado",
+      "descricao": "Livraria Pagina Nova, girado 3",
+      "linhas": [
+        "LIVRARIA PAGINA NOVA",
+        "CNPJ 67.890.123/0001-45",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "11/08/2026 16:22",
+        "CADERNO 96 FOLHAS 18,90",
+        "CANETA AZUL 3,50",
+        "TOTAL R$ 22,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "girar": 3
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "22.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-08-11"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "LIVRARIA PAGINA NOVA"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-menos-3-04",
+      "categoria": "degradado",
+      "descricao": "Posto Estrada Real, girado menos 3",
+      "linhas": [
+        "POSTO ESTRADA REAL",
+        "CNPJ 45.678.901/0001-23",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "02/11/2026 07:15",
+        "GASOLINA COMUM 31,250L 186,25",
+        "TOTAL R$ 186,25",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "girar": -3
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "186.25"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-11-02"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "POSTO ESTRADA REAL"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-menos-3-01",
+      "categoria": "degradado",
+      "descricao": "Padaria Pao Quente Ltda, girado menos 3",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "03/10/2026 14:32",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "girar": -3
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-03"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-baixo-contraste-05",
+      "categoria": "degradado",
+      "descricao": "Restaurante Sabor Caseiro, baixo contraste",
+      "linhas": [
+        "RESTAURANTE SABOR CASEIRO",
+        "CNPJ 56.789.012/0001-34",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "28/10/2026 12:40",
+        "PRATO EXECUTIVO 32,00",
+        "SUCO NATURAL 8,50",
+        "TOTAL R$ 40,50",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "contraste": 0.35
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "40.50"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-28"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "RESTAURANTE SABOR CASEIRO"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-baixo-contraste-02",
+      "categoria": "degradado",
+      "descricao": "Mercado Boa Compra, baixo contraste",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "contraste": 0.35
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-15"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-e-giro-06",
+      "categoria": "degradado",
+      "descricao": "Livraria Pagina Nova, desfoque e giro",
+      "linhas": [
+        "LIVRARIA PAGINA NOVA",
+        "CNPJ 67.890.123/0001-45",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "11/08/2026 16:22",
+        "CADERNO 96 FOLHAS 18,90",
+        "CANETA AZUL 3,50",
+        "TOTAL R$ 22,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "borrar": 1.2,
+        "girar": 1.5
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "22.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-08-11"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "LIVRARIA PAGINA NOVA"
+          }
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-e-giro-03",
+      "categoria": "degradado",
+      "descricao": "Farmacia Saude Mais, desfoque e giro",
+      "linhas": [
+        "FARMACIA SAUDE MAIS",
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "degradacao": {
+        "borrar": 1.2,
+        "girar": 1.5
+      },
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "FARMACIA SAUDE MAIS"
+          }
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-3-5-01",
+      "categoria": "degradado_limite",
+      "descricao": "Padaria Pao Quente Ltda, desfoque 3 5",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "03/10/2026 14:32",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-03"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 3.5
+      }
+    },
+    {
+      "id": "limite-desfoque-3-5-03",
+      "categoria": "degradado_limite",
+      "descricao": "Farmacia Saude Mais, desfoque 3 5",
+      "linhas": [
+        "FARMACIA SAUDE MAIS",
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "FARMACIA SAUDE MAIS"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 3.5
+      }
+    },
+    {
+      "id": "limite-desfoque-4-5-02",
+      "categoria": "degradado_limite",
+      "descricao": "Mercado Boa Compra, desfoque 4 5",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-15"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 4.5
+      }
+    },
+    {
+      "id": "limite-desfoque-4-5-04",
+      "categoria": "degradado_limite",
+      "descricao": "Posto Estrada Real, desfoque 4 5",
+      "linhas": [
+        "POSTO ESTRADA REAL",
+        "CNPJ 45.678.901/0001-23",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "02/11/2026 07:15",
+        "GASOLINA COMUM 31,250L 186,25",
+        "TOTAL R$ 186,25",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "186.25"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-11-02"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "POSTO ESTRADA REAL"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 4.5
+      }
+    },
+    {
+      "id": "limite-girado-6-03",
+      "categoria": "degradado_limite",
+      "descricao": "Farmacia Saude Mais, girado 6",
+      "linhas": [
+        "FARMACIA SAUDE MAIS",
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "FARMACIA SAUDE MAIS"
+          }
+        }
+      },
+      "degradacao": {
+        "girar": 6
+      }
+    },
+    {
+      "id": "limite-girado-6-05",
+      "categoria": "degradado_limite",
+      "descricao": "Restaurante Sabor Caseiro, girado 6",
+      "linhas": [
+        "RESTAURANTE SABOR CASEIRO",
+        "CNPJ 56.789.012/0001-34",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "28/10/2026 12:40",
+        "PRATO EXECUTIVO 32,00",
+        "SUCO NATURAL 8,50",
+        "TOTAL R$ 40,50",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "40.50"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-28"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "RESTAURANTE SABOR CASEIRO"
+          }
+        }
+      },
+      "degradacao": {
+        "girar": 6
+      }
+    },
+    {
+      "id": "limite-girado-menos-8-04",
+      "categoria": "degradado_limite",
+      "descricao": "Posto Estrada Real, girado menos 8",
+      "linhas": [
+        "POSTO ESTRADA REAL",
+        "CNPJ 45.678.901/0001-23",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "02/11/2026 07:15",
+        "GASOLINA COMUM 31,250L 186,25",
+        "TOTAL R$ 186,25",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "186.25"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-11-02"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "POSTO ESTRADA REAL"
+          }
+        }
+      },
+      "degradacao": {
+        "girar": -8
+      }
+    },
+    {
+      "id": "limite-girado-menos-8-06",
+      "categoria": "degradado_limite",
+      "descricao": "Livraria Pagina Nova, girado menos 8",
+      "linhas": [
+        "LIVRARIA PAGINA NOVA",
+        "CNPJ 67.890.123/0001-45",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "11/08/2026 16:22",
+        "CADERNO 96 FOLHAS 18,90",
+        "CANETA AZUL 3,50",
+        "TOTAL R$ 22,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "22.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-08-11"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "LIVRARIA PAGINA NOVA"
+          }
+        }
+      },
+      "degradacao": {
+        "girar": -8
+      }
+    },
+    {
+      "id": "limite-contraste-0-2-05",
+      "categoria": "degradado_limite",
+      "descricao": "Restaurante Sabor Caseiro, contraste 0 2",
+      "linhas": [
+        "RESTAURANTE SABOR CASEIRO",
+        "CNPJ 56.789.012/0001-34",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "28/10/2026 12:40",
+        "PRATO EXECUTIVO 32,00",
+        "SUCO NATURAL 8,50",
+        "TOTAL R$ 40,50",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "40.50"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-28"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "RESTAURANTE SABOR CASEIRO"
+          }
+        }
+      },
+      "degradacao": {
+        "contraste": 0.2
+      }
+    },
+    {
+      "id": "limite-contraste-0-2-01",
+      "categoria": "degradado_limite",
+      "descricao": "Padaria Pao Quente Ltda, contraste 0 2",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "03/10/2026 14:32",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-03"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      },
+      "degradacao": {
+        "contraste": 0.2
+      }
+    },
+    {
+      "id": "limite-contraste-0-12-06",
+      "categoria": "degradado_limite",
+      "descricao": "Livraria Pagina Nova, contraste 0 12",
+      "linhas": [
+        "LIVRARIA PAGINA NOVA",
+        "CNPJ 67.890.123/0001-45",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "11/08/2026 16:22",
+        "CADERNO 96 FOLHAS 18,90",
+        "CANETA AZUL 3,50",
+        "TOTAL R$ 22,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "22.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-08-11"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "LIVRARIA PAGINA NOVA"
+          }
+        }
+      },
+      "degradacao": {
+        "contraste": 0.12
+      }
+    },
+    {
+      "id": "limite-contraste-0-12-02",
+      "categoria": "degradado_limite",
+      "descricao": "Mercado Boa Compra, contraste 0 12",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-15"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      },
+      "degradacao": {
+        "contraste": 0.12
+      }
+    },
+    {
+      "id": "limite-desfoque-2-5-contraste-0-35-01",
+      "categoria": "degradado_limite",
+      "descricao": "Padaria Pao Quente Ltda, desfoque 2 5 contraste 0 35",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "03/10/2026 14:32",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-03"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 2.5,
+        "contraste": 0.35
+      }
+    },
+    {
+      "id": "limite-desfoque-2-5-contraste-0-35-03",
+      "categoria": "degradado_limite",
+      "descricao": "Farmacia Saude Mais, desfoque 2 5 contraste 0 35",
+      "linhas": [
+        "FARMACIA SAUDE MAIS",
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "FARMACIA SAUDE MAIS"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 2.5,
+        "contraste": 0.35
+      }
+    },
+    {
+      "id": "limite-desfoque-2-girado-4-02",
+      "categoria": "degradado_limite",
+      "descricao": "Mercado Boa Compra, desfoque 2 girado 4",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-15"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 2,
+        "girar": 4
+      }
+    },
+    {
+      "id": "limite-desfoque-2-girado-4-04",
+      "categoria": "degradado_limite",
+      "descricao": "Posto Estrada Real, desfoque 2 girado 4",
+      "linhas": [
+        "POSTO ESTRADA REAL",
+        "CNPJ 45.678.901/0001-23",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "02/11/2026 07:15",
+        "GASOLINA COMUM 31,250L 186,25",
+        "TOTAL R$ 186,25",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "186.25"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-11-02"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "POSTO ESTRADA REAL"
+          }
+        }
+      },
+      "degradacao": {
+        "borrar": 2,
+        "girar": 4
+      }
+    },
+    {
+      "id": "multiplos-dois-totais-01",
+      "categoria": "multiplos_valores",
+      "descricao": "Dois totais diferentes: não pode escolher",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "03/10/2026 14:32",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "VALOR TOTAL R$ 21,00",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "ambiguo"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-03"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      }
+    },
+    {
+      "id": "multiplos-dois-totais-02",
+      "categoria": "multiplos_valores",
+      "descricao": "Dois totais diferentes: não pode escolher",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "TOTAL R$ 44,38",
+        "TOTAL A PAGAR R$ 50,00",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "ambiguo"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-15"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      }
+    },
+    {
+      "id": "multiplos-subtotal-troco-01",
+      "categoria": "multiplos_valores",
+      "descricao": "Subtotal, desconto e troco não são o total",
+      "linhas": [
+        "RESTAURANTE SABOR CASEIRO",
+        "CNPJ 56.789.012/0001-34",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "28/10/2026 12:40",
+        "PRATO EXECUTIVO 32,00",
+        "SUCO NATURAL 8,50",
+        "SUBTOTAL R$ 45,50",
+        "DESCONTO R$ 5,00",
+        "TOTAL R$ 40,50",
+        "TROCO R$ 9,50",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "40.50"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-28"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "RESTAURANTE SABOR CASEIRO"
+          }
+        }
+      }
+    },
+    {
+      "id": "multiplos-total-repetido-01",
+      "categoria": "multiplos_valores",
+      "descricao": "Mesmo total repetido continua presente",
+      "linhas": [
+        "FARMACIA SAUDE MAIS",
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "VALOR TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "FARMACIA SAUDE MAIS"
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-rotulo-total-01",
+      "categoria": "multiplos_valores",
+      "descricao": "Valores sem rótulo de total: não pode escolher",
+      "linhas": [
+        "LIVRARIA PAGINA NOVA",
+        "CNPJ 67.890.123/0001-45",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "11/08/2026 16:22",
+        "CADERNO 96 FOLHAS 18,90",
+        "CANETA AZUL 3,50",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "ambiguo"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-08-11"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "LIVRARIA PAGINA NOVA"
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-data-01",
+      "categoria": "data_ausente",
+      "descricao": "Comprovante sem data",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "ausente"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-data-02",
+      "categoria": "data_ausente",
+      "descricao": "Comprovante sem data",
+      "linhas": [
+        "POSTO ESTRADA REAL",
+        "CNPJ 45.678.901/0001-23",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "GASOLINA COMUM 31,250L 186,25",
+        "TOTAL R$ 186,25",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "186.25"
+          },
+          "data": {
+            "esperado": "ausente"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "POSTO ESTRADA REAL"
+          }
+        }
+      }
+    },
+    {
+      "id": "data-impressao-01",
+      "categoria": "data_ausente",
+      "descricao": "Só a data de impressão, sem data da compra",
+      "linhas": [
+        "PADARIA PAO QUENTE LTDA",
+        "CNPJ 12.345.678/0001-90",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "Impresso em 03/10/2026",
+        "PAO FRANCES 12,50",
+        "LEITE INTEGRAL 6,90",
+        "TOTAL R$ 19,40",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "19.40"
+          },
+          "data": {
+            "esperado": "ambiguo"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "PADARIA PAO QUENTE LTDA"
+          }
+        }
+      }
+    },
+    {
+      "id": "data-rotulada-prioridade-01",
+      "categoria": "data_ausente",
+      "descricao": "Data rotulada como compra tem prioridade sobre a data sem rótulo (regra documentada)",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "DATA DA COMPRA 16/10/2026",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "completa",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-10-16"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      }
+    },
+    {
+      "id": "datas-conflitantes-01",
+      "categoria": "data_ausente",
+      "descricao": "Duas datas sem rótulo, diferentes: não pode escolher",
+      "linhas": [
+        "MERCADO BOA COMPRA",
+        "CNPJ 23.456.789/0001-01",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "15/10/2026 09:05",
+        "ARROZ 5KG 27,90",
+        "FEIJAO 1KG 8,49",
+        "OLEO 900ML 7,99",
+        "16/10/2026 10:00",
+        "TOTAL R$ 44,38",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "44.38"
+          },
+          "data": {
+            "esperado": "ambiguo"
+          },
+          "estabelecimento": {
+            "esperado": "presente",
+            "valor": "MERCADO BOA COMPRA"
+          }
+        }
+      }
+    },
+    {
+      "id": "sem-estabelecimento-01",
+      "categoria": "estabelecimento_ausente",
+      "descricao": "Sem nome no cabeçalho",
+      "linhas": [
+        "CNPJ 34.567.890/0001-12",
+        "Rua das Flores, 100 - Centro",
+        "CUPOM FISCAL ELETRONICO",
+        "21/09/2026 18:47",
+        "PROTETOR SOLAR 39,90",
+        "ESCOVA DENTAL 9,90",
+        "TOTAL R$ 49,80",
+        "Valor aprox. dos tributos R$ 2,10"
+      ],
+      "gabarito": {
+        "status": "parcial",
+        "campos": {
+          "valor_total": {
+            "esperado": "presente",
+            "valor": "49.80"
+          },
+          "data": {
+            "esperado": "presente",
+            "valor": "2026-09-21"
+          },
+          "estabelecimento": {
+            "esperado": "ausente"
+          }
+        }
+      }
+    },
+    {
+      "id": "ilegivel-ruido-01",
+      "categoria": "ilegivel",
+      "descricao": "Só ruído",
+      "linhas": [],
+      "degradacao": {
+        "ruido": true
+      },
+      "gabarito": {
+        "status": "ilegivel",
+        "campos": {
+          "valor_total": {
+            "esperado": "ausente"
+          },
+          "data": {
+            "esperado": "ausente"
+          },
+          "estabelecimento": {
+            "esperado": "ausente"
+          }
+        }
+      }
+    },
+    {
+      "id": "ilegivel-branco-01",
+      "categoria": "ilegivel",
+      "descricao": "Imagem em branco",
+      "linhas": [],
+      "gabarito": {
+        "status": "ilegivel",
+        "campos": {
+          "valor_total": {
+            "esperado": "ausente"
+          },
+          "data": {
+            "esperado": "ausente"
+          },
+          "estabelecimento": {
+            "esperado": "ausente"
+          }
+        }
+      }
+    }
+  ]
+}
