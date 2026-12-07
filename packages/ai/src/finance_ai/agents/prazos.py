@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import contextvars
 import threading
+import time
 from typing import Callable, TypeVar
 
 R = TypeVar("R")
@@ -78,6 +79,18 @@ class LimiteChamadas:
             self._ocupadas = max(0, self._ocupadas - 1)
 
 
+_PRAZO_ATUAL: contextvars.ContextVar[float | None] = contextvars.ContextVar("prazo_agente", default=None)
+
+
+def tempo_restante_ollama(limite_s: float) -> float:
+    """Orçamento de uma chamada, limitado pelo prazo absoluto da etapa atual."""
+    fim = _PRAZO_ATUAL.get()
+    restante = limite_s if fim is None else min(limite_s, fim - time.monotonic())
+    if restante <= 0:
+        raise TimeoutError("Prazo da etapa esgotado antes da chamada ao Ollama.")
+    return restante
+
+
 LIMITE_PADRAO = LimiteChamadas(8)
 """Compartilhado pelo processo inteiro: o limite vale entre requisições."""
 
@@ -94,6 +107,9 @@ def executar_com_prazo(chamada: Callable[[], R], prazo_s: float | None,
         return chamada()
     limite.ocupar()
     contexto = contextvars.copy_context()
+    fim = time.monotonic() + prazo_s
+    anterior = contexto.get(_PRAZO_ATUAL)
+    contexto.run(_PRAZO_ATUAL.set, min(fim, anterior) if anterior is not None else fim)
     caixa: dict[str, object] = {}
     pronto = threading.Event()
 

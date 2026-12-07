@@ -265,6 +265,11 @@
   "limites": [
     "Tempos são soma das etapas e não medem a latência total percebida no navegador.",
     "Saídas inválidas ou truncadas do LLM podem ser substituídas por regras e continuam sujeitas à validação.",
-    "Revisão e merge dos PRs pendentes; implantação pública não validada."
-  ]
+    "Revisão e merge dos PRs pendentes; implantação pública não validada.",
+    "Evidências anteriores à correção de cancelamento total; repetir com o Ollama real."
+  ],
+  "commit_testado": null,
+  "commit_testado_observacao": "SHA exato da execução original não registrado; repetir a validação e registrar git rev-parse HEAD. Não atribuir estes resultados ao commit de revisão.",
+  "chat_prazo_agente_s": 90,
+  "chat_prazo_total_s": 240
 }

@@ -55,6 +55,32 @@ class QualidadeTrechosEducativosTests(unittest.TestCase):
             "ões que ajudam na gestão financeira. Gestão financeira é organizar recursos. "
             "Outra orientação financei"), ["Gestão financeira é organizar recursos."])
 
+    def test_frases_iniciadas_por_numeros_moeda_e_marcadores(self):
+        frases = ["50% da renda vai para necessidades.", "R$ 600 compõem a reserva.",
+                  "• Reserve parte da renda."]
+        self.assertEqual(frases_completas(" ".join(frases)), frases)
+        entrada = self.entrada("50% da renda vai para a regra de necessidades.")
+        entrada = entrada.model_copy(update={"pergunta": "O que é a regra 50-30-20?"})
+        self.assertTrue(diagnosticar(entrada).orientacoes)
+
+    def test_conjuncao_nao_e_definicao(self):
+        from finance_ai.agents.analysis import _prioridade_definicao
+        pergunta = "O que é gestão financeira?"
+        self.assertEqual(_prioridade_definicao(pergunta, "Controle de gastos e forma de poupar."), 0)
+        self.assertEqual(_prioridade_definicao(pergunta, "Gestão financeira é uma prática de controle."), 1)
+
+    def test_score_precede_comprimento_com_mesma_cobertura(self):
+        curta = "Gestão financeira exige atenção."
+        longa = "Gestão financeira exige atenção aos gastos e às receitas."
+        entrada = self.entrada(curta, longa)
+        primeira, segunda = entrada.pesquisa.evidencias
+        pesquisa = entrada.pesquisa.model_copy(update={"evidencias": (
+            primeira.model_copy(update={"score": 0.2}),
+            segunda.model_copy(update={"score": 0.9}),
+        )})
+        diag = diagnosticar(entrada.model_copy(update={"pesquisa": pesquisa}))
+        self.assertEqual(diag.orientacoes[0][1], longa)
+
     def test_prefere_definicao_curta_com_mesma_cobertura(self):
         curta = "Gestão financeira é organizar recursos."
         longa = "Gestão financeira é organizar recursos pessoais para estabelecer objetivos ao longo da vida."

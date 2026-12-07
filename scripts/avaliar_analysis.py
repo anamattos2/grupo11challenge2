@@ -40,13 +40,14 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--redator", choices=["regras", "ollama"], default="regras")
-    parser.add_argument("--modelo", help="modelo do Ollama (padrão: OLLAMA_MODEL ou qwen2.5:7b)")
+    parser.add_argument("--modelo", help="modelo do Ollama (padrão: OLLAMA_MODEL ou qwen2.5:3b)")
     parser.add_argument("--gravar-baseline", action="store_true", help="grava o resumo como baseline (só regras)")
+    parser.epilog = "OLLAMA_NUM_PREDICT (384) e OLLAMA_REQUEST_TIMEOUT (40 s) afetam a avaliação; registre os valores e ajuste explicitamente para comparações."
     args = parser.parse_args()
 
     modelo, redator = None, None
     if args.redator == "ollama":
-        modelo = args.modelo or os.environ.get("OLLAMA_MODEL", "qwen2.5:7b")
+        modelo = args.modelo or os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
         try:
             redator = RedatorLLM(modelo_ollama(modelo))
         except ImportError as erro:

@@ -92,7 +92,8 @@ def _modelo_llm():
         return None
     from finance_ai.agents.planejador import modelo_ollama
 
-    return modelo_ollama(settings.CHAT_OLLAMA_MODELO)
+    return modelo_ollama(settings.CHAT_OLLAMA_MODELO, num_predict=settings.OLLAMA_NUM_PREDICT,
+                         request_timeout=settings.OLLAMA_REQUEST_TIMEOUT)
 
 
 def _retriever_integrado():

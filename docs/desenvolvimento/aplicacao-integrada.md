@@ -20,7 +20,9 @@ demonstração com modelos reais são evidências distintas, descritas abaixo.
   falhou ao carregar por memória insuficiente. Para esse perfil, configure
   `CHAT_OLLAMA_MODELO=qwen2.5:3b`, já definido no arquivo de exemplo.
 - `OLLAMA_NUM_PREDICT=384` limita a geração. `OLLAMA_REQUEST_TIMEOUT=40`
-  configura o timeout HTTP do cliente Ollama. O prazo do grafo continua em
+  limita o tempo total de cada chamada ao modelo, inclusive streaming, e o
+  timeout de transporte. O limite efetivo é o menor entre esse valor e o
+  tempo restante da etapa (incluindo o prazo global). O prazo do grafo continua em
   `CHAT_PRAZO_AGENTE=90` e `CHAT_PRAZO_TOTAL=240`. Os limites não garantem
   a mesma latência em outro computador; saídas truncadas/inválidas continuam
   sujeitas às validações e à redação por regras.
@@ -64,9 +66,10 @@ dc up -d --wait postgres ollama
 dc run --rm --no-deps -e CHAT_MODO=fixtures api python apps/api/manage.py migrate --noinput
 dc exec ollama sh -c 'ollama pull "$CHAT_OLLAMA_MODELO"'
 dc run --rm --no-deps preparar-indice
-dc run --rm --no-deps -e CHAT_MODO=fixtures api python apps/api/manage.py carregar_demo
+dc run --rm --no-deps -e DEMO_PASSWORD -e CHAT_MODO=fixtures api python apps/api/manage.py carregar_demo
 ```
 
+A senha `DEMO_PASSWORD` é repassada apenas ao contêiner temporário da carga.
 `fixtures` é usado **somente nos comandos administrativos** para evitar
 aquecer embeddings enquanto migrações ou carga executam. A API interativa
 usa obrigatoriamente `CHAT_MODO=integrado`, banco da sessão, Chroma e o LLM
@@ -109,7 +112,7 @@ informar seus próprios dados fictícios manualmente.
 ```bash
 dc up -d --wait api web
 dc ps
-dc exec api python apps/api/manage.py check
+dc exec -e CHAT_MODO=fixtures api python apps/api/manage.py check
 dc exec ollama ollama list
 ```
 
@@ -162,6 +165,11 @@ durante a demonstração os comandos de retenção existentes:
 ```bash
 dc exec -e CHAT_MODO=fixtures api python apps/api/manage.py limpar_sessoes
 dc exec -e CHAT_MODO=fixtures api python apps/api/manage.py limpar_comprovantes
+```
+
+Somente ao encerrar a demonstração, execute:
+
+```bash
 dc down
 ```
 
@@ -178,7 +186,10 @@ nem conteúdo de contas reais.
 
 Base: PR #176, seguido dos ajustes de limites do Ollama e isolamento dos testes.
 Configuração validada: Docker Desktop 4.82.0, PostgreSQL 17, `qwen2.5:3b`,
-384 tokens de saída, timeout HTTP 40 s, prazo de etapa 90 s e total 240 s.
+384 tokens de saída, timeout HTTP original 40 s, prazo de etapa 90 s e total 240 s.
+O SHA exato da árvore executada originalmente não foi registrado. As evidências
+são históricas e não validam o novo cancelamento por prazo total; repetir o
+roteiro e registrar o SHA efetivamente testado antes do aceite final.
 O Docker estava configurado com cerca de 8 GB de memória. O modelo 7B não
 carregou nesse perfil; o 3B carregou e respondeu. Não há garantia de desempenho
 em outro hardware.
