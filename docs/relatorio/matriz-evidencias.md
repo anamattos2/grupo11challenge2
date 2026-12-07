@@ -1,13 +1,13 @@
 # Matriz de evidências — rascunho (S7-02 / #104)
 
-Estado verificado em 07/12/2026 contra a `main` (commit `404aed8`) e os PRs
+Estado verificado em 07/12/2026 contra a `main` (commit `d4e3332`) e os PRs
 abertos no GitHub. Atualizar a data e o commit a cada revisão. Rascunho para o relatório técnico: cada linha aponta a
 issue, o PR mergeado ou aberto e o artefato que prova o requisito. Requisitos
 de [escopo-requisitos.md](../definicao/escopo-requisitos.md). Dados
 inteiramente fictícios.
 
 Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
-**Falta** = sem entrega nem PR.
+**Falta** = sem entrega nem PR; **Parcial** = há implementação ou evidência, mas falta aceite.
 
 ## Requisitos funcionais
 
@@ -31,8 +31,8 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 | RF16 Extração de comprovante | Main | #95 / #145; #96 / #148 | `apps/api/tests/test_comprovantes.py`, `apps/api/tests/test_extracao_comprovantes.py`; `docs/desenvolvimento/evidencias-s5-01.md`, `docs/desenvolvimento/evidencias-s5-02.md` |
 | RF17 Revisar e confirmar despesa | Main | #97 / #162 | `apps/api/tests/test_confirmacao_comprovantes.py`; `docs/arquitetura/comprovantes.md` (seção "Confirmação da prévia (S5-03 / #97)") |
 | RF18 Memória conversacional | Main | #100 / #157 | `apps/api/tests/test_memoria_chat.py` |
-| RF19 PWA instalável e offline | PR #159 (aberto, em ajustes) | #94 | Não está na `main`. Revisão de 07/12 pediu ajustes, entre eles encerrar a sessão do servidor no modo offline |
-| RF20 Demonstração e documentação final | Falta | #102, #103, #104, #105, #106 | Guia do ambiente integrado em rascunho no PR #170; relatório, slides e checklist ainda não existem |
+| RF19 PWA instalável e offline | Main | #94 / #159 | `apps/web/src/api/offline.test.ts`, `apps/web/src/app/SemConexao.test.tsx`, `apps/web/src/app/pwa.test.js`, `apps/web/e2e/offline.spec.ts`; `apps/web/README.md` (offline); cache público, modal e logout local apenas em sessão local; revogação no servidor exige conexão |
+| RF20 Demonstração e documentação final | Parcial | #102 / #176, #177; #103, #104 / #167, #174; #105, #106 | Guia integrado e rastros históricos em `docs/desenvolvimento/aplicacao-integrada.md` e `docs/desenvolvimento/evidencias-integracao-102.json`; matriz integrada pelo #167; relatório técnico no #174; aceite consolidado e revalidação real ainda pendentes |
 
 ## Requisitos não funcionais
 
@@ -45,18 +45,17 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 | RNF05 Upload e retenção | Main | `apps/api/tests/test_comprovantes.py`; `docs/desenvolvimento/evidencias-s5-01.md`; comando `limpar_comprovantes` |
 | RNF06 Observabilidade sem dado sensível | Main | #101 / #158: `apps/api/tests/test_logs_erros.py`; `docs/arquitetura/logs-e-erros.md` (ID de correlação por requisição e logs sanitizados); log do chat em uma linha JSON, sem pergunta nem resposta |
 | RNF07 Falhas seguras | Main | Agentes: `tests/test_cenarios_multiagente.py`, `tests/test_orquestrador.py`. API: `apps/api/tests/test_logs_erros.py` (#158). OCR: `apps/api/tests/test_falhas_comprovantes.py` (#166). Reenvio da confirmação: `apps/api/tests/test_confirmacao_comprovantes.py` (#162) |
-| RNF08 Reprodutibilidade | Parcial | `docs/desenvolvimento/instalacao-backend.md`, `scripts/preparar_indice_academico.py`. Guia integrado (S6-04) em rascunho no PR #170 |
+| RNF08 Reprodutibilidade | Parcial | `docs/desenvolvimento/instalacao-backend.md`, `scripts/preparar_indice_academico.py`. Guia integrado (S6-04) na main pelos PRs #176 e #177; revalidação do novo timeout com Ollama real pendente |
 | RNF09 Responsivo e acessível | Parcial | Design system em `apps/web`. Sem verificação registrada de teclado e foco nos fluxos críticos |
-| RNF10 Qualidade sem métrica inventada | Main | `evaluations/rag/relatorio-comparativo.md` (aprovação integral: LLM puro 3/12, RAG 1/12, RAG com explicação estruturada 0/12; os resultados mostram que a qualidade ficou aquém do gabarito, e o relatório deve dizer isso); `evaluations/*/baseline-*.json` |
+| RNF10 Qualidade sem métrica inventada | Main | `evaluations/rag/relatorio-comparativo.md` (aprovação integral: LLM puro 3/12, RAG 1/12, RAG com explicação estruturada 0/12; os resultados mostram que a qualidade ficou aquém do gabarito, e o relatório deve dizer isso); `evaluations/*/baseline-*.json`; Research: status 3/3 casos com gabarito (não 16/16); seleção 11/14 e período 5/8, conforme `evaluations/research-agent/casos.json` e `baseline-regras.json` |
 | RNF11 Limites operacionais | Main | Prazos: `docs/arquitetura/agentes/orquestrador.md`, `CHAT_PRAZO_*` em `apps/api/README.md` e `apps/api/config/settings.py`. Upload: `COMPROVANTES_*` no `.env.example` |
 
 ## Pendências que bloqueiam a entrega consolidada
 
-1. Concluir os ajustes do #159 (PWA offline) e mergear.
-2. Revisar e mergear o guia do ambiente integrado (S6-04 / #102, PR #170) e
-   rodar o roteiro do zero na regressão.
-3. Rodar a regressão final (#103) com tudo na `main`.
-4. Preencher esta matriz com os PRs finais e fechar o relatório, os slides e o
+1. Revalidar o roteiro do ambiente integrado (#102, PRs #176 e #177 já na main),
+   com Ollama real e SHA registrado; confirmar os critérios de aceite.
+2. Rodar a regressão final (#103) com tudo na `main`.
+3. Revisar o relatório técnico (#174) e consolidar as evidências dos slides e
    checklist (#104 a #106).
 
 ## Limitações já conhecidas
@@ -69,7 +68,8 @@ Legenda: **Main** = mergeado; **PR #n** = aberto, ainda não está na `main`;
 - Saldos e valores são autodeclarados; não há integração bancária.
 - Backend, OCR (Tesseract), Chroma e Ollama exigem ambiente local; a CI não
   cobre o modo `integrado` do chat com LLM real.
-- A CI não executa `apps/web`: `.github/workflows/ci.yml` só tem os jobs
-  `backend` e `python-and-notebooks`. Os testes do frontend citados
-  (`conta.test.ts`, `chat.test.ts`, `transacoes.test.ts`, `reserva.test.ts`)
-  rodam só localmente (`npm test`).
+- A CI atual executa `apps/web` (Vitest e build em modo API), além de backend,
+  Python/notebooks e configuração integrada. O [CI #122](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893949883)
+  registrou 97/97 testes web, 409/409 backend, 309/315 IA (6 pulados) e 5/5
+  persistência vetorial em ambiente separado, no commit `f3e2a18`, com árvore
+  idêntica à `main` `d4e3332`. Não cobre Playwright nem inferência real do Ollama.

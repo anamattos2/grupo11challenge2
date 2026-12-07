@@ -12,11 +12,12 @@ acesso a banco, Open Finance ou serviço pago.
 > carrega a usuária fictícia `demo102`. Este guia é para quem vai alterar o
 > código e precisa do `runserver` e do `npm run dev` com recarga automática.
 
-> **Estado deste rascunho.** Os comandos vêm dos guias já mergeados na `main`
-> ([backend](instalacao-backend.md), [índice](indice-vetorial.md),
-> [API](../../apps/api/README.md), [web](../../apps/web/README.md)) e não foram
-> executados de ponta a ponta em uma máquina limpa. A regressão final (#103)
-> deve rodar este roteiro do zero e corrigir o que falhar.
+> **Estado da validação.** Os comandos foram conferidos estaticamente com a
+> `main` ([backend](instalacao-backend.md), [índice](indice-vetorial.md),
+> [API](../../apps/api/README.md), [web](../../apps/web/README.md)). Este roteiro
+> de desenvolvimento no host ainda não foi executado de ponta a ponta em uma
+> máquina limpa. A regressão #103 pode exercitá-lo; não é uma dependência
+> formal da #102. O aceite da #102 segue o guia Docker Compose, não este roteiro.
 
 Execute os comandos na raiz do repositório, salvo indicação diferente. Os
 exemplos usam macOS/Linux; no Windows PowerShell, use os equivalentes da
@@ -51,15 +52,17 @@ Instalação do Docker e do Tesseract: [guia do backend](instalacao-backend.md).
 ## 3. Banco e API
 
 ```bash
-cp .env.example .env
+test -f .env || cp .env.example .env
 ```
 
 **Antes de subir o banco pela primeira vez**, troque `POSTGRES_PASSWORD` no
 `.env` (o valor de exemplo é só um marcador). O PostgreSQL só aplica a senha
 quando cria o volume: se o banco já subiu com a senha antiga, trocar depois faz o
-`migrate` falhar com `password authentication failed`, e é preciso recriar o
-volume com `docker compose --env-file .env -f infra/compose.yaml down -v`
-(isso apaga os dados locais).
+`migrate` falhar com `password authentication failed`. Preserve o volume:
+restaure a senha original no `.env` ou, com acesso administrativo autorizado,
+altere a senha do papel no PostgreSQL e atualize o `.env` para corresponder.
+Faça backup antes de intervenções. Não recrie o volume para uma troca de senha;
+a exclusão só é aceitável para um ambiente fictício descartável.
 
 ```bash
 docker compose --env-file .env -f infra/compose.yaml up -d --wait
@@ -84,10 +87,13 @@ docker compose --env-file .env -f infra/compose.yaml ps        # healthy
 
 ## 4. Índice vetorial (RAG)
 
-O catálogo `knowledge/catalogo.json` tem 24 fontes; 5 estão aprovadas para
-ingestão e entram no índice padrão (32 trechos, segundo
-[evidencias-s6-01](evidencias-s6-01.md)). As demais pertencem ao protótipo
-acadêmico local e dependem dos PDFs em `fontes/`.
+O catálogo `knowledge/catalogo.json` registra 24 entradas, das quais 5 têm
+aprovação de ingestão. O índice padrão usa somente as páginas autorizadas.
+A execução histórica de [S6-01](evidencias-s6-01.md) registrou 32 trechos de
+5 fontes, e o roteiro Docker da #102 registrou 32 trechos de 4 fontes.
+Confira o número efetivo no relatório de cada reconstrução, sem assumir que
+as duas seleções são iguais. O acervo acadêmico separado usa os 20 PDFs
+identificados e depende dos arquivos em `fontes/`.
 
 ```bash
 .venv-api/bin/python -m pip install --editable './packages/ai[vector]'
@@ -124,7 +130,13 @@ CHAT_MODO=integrado
 CHAT_CHROMA_DB=.runtime/chroma
 CHAT_CHROMA_COLECAO=<collection do mesmo índice, seção 4>
 # Opcional: LLM local para planejar e redigir. Vazio usa só regras.
-# CHAT_OLLAMA_MODELO=qwen2.5:7b
+# CHAT_OLLAMA_MODELO=qwen2.5:3b
+# Limites padrão do cliente (segundos e tokens):
+# OLLAMA_NUM_PREDICT=384
+# OLLAMA_REQUEST_TIMEOUT=40
+# Opcional: perfil equivalente ao Compose da demonstração.
+# CHAT_PRAZO_AGENTE=90
+# CHAT_PRAZO_TOTAL=240
 ```
 
 | Modo | Dados | Documentos | LLM |
@@ -139,13 +151,30 @@ Com Ollama, instale também o extra `llm` (`langchain-ollama`); sem ele, com
 .venv-api/bin/python -m pip install --editable './packages/ai[agents,llm]'
 ```
 
-Rode antes `ollama pull <modelo>` e deixe o servidor ativo em
-`OLLAMA_BASE_URL`. **O LLM ainda não foi exercitado de ponta a ponta**
-([evidencias-s6-01](evidencias-s6-01.md)); a demonstração confirmada usa regras.
-A memória do chat (`CHAT_MEMORIA_*`) fica ligada por padrão, com 5 turnos.
+Rode antes `ollama pull qwen2.5:3b` (ou o modelo configurado) e deixe o
+servidor ativo em `OLLAMA_BASE_URL`. O perfil 3B foi escolhido após o 7B não
+carregar no ambiente Docker histórico com cerca de 8 GB de memória.
+O [guia de execução integrada](aplicacao-integrada.md) registra consultas
+históricas com Ollama real e quatro agentes, com somas de etapas de 68,6 s e
+69,0 s. O SHA exato dessa execução não foi registrado; a revalidação com o
+cancelamento por prazo total do #177 continua pendente. Essas medições não
+comprovam a latência do desenvolvimento no host.
 
-A primeira pergunta no modo `integrado` leva cerca de 23 s, porque o modelo de
-embeddings carrega uma vez por processo. As seguintes levam cerca de 0,1 s.
+O padrão do cliente é 384 tokens e 40 s por chamada, limitado pelo tempo
+restante da etapa. Sem `CHAT_PRAZO_*`, os prazos do grafo são Research 20 s,
+Analysis 45 s, Validation 15 s, Communication 45 s e total 120 s. O perfil
+Compose usa 90 s por etapa e 240 s no total; para reproduzi-lo no host,
+configure explicitamente os valores comentados acima. A memória do chat
+(`CHAT_MEMORIA_*`) fica ligada por padrão, com 5 turnos e 30 min de inatividade.
+
+Na execução histórica de [S6-01](evidencias-s6-01.md), sem LLM, a primeira
+consulta ao Chroma levou cerca de 23 s devido à carga do encoder; as seguintes,
+cerca de 0,1 s. São medições de consulta ao índice naquele ambiente, não uma
+promessa de latência de resposta completa, sobretudo com Ollama habilitado.
+
+`fixtures` é útil para desenvolvimento e contingência, mas não comprova o
+aceite integrado da #102. O fallback por regras no modo integrado não troca
+os dados reais autorizados e o Chroma por fixtures.
 
 Suba o servidor:
 
@@ -195,9 +224,11 @@ e-mail fictício e senha de pelo menos 8 caracteres. Pelo terminal:
 No primeiro acesso, o app leva a **Perfil e contas**: informe o nome de exibição
 e a previsibilidade da renda, e cadastre uma conta com o saldo que você declara.
 
-## 7. Roteiro da demonstração
+## 7. Roteiro de verificação no desenvolvimento
 
-Use sempre dados fictícios.
+Use sempre dados fictícios. Para o aceite formal da #102, siga o guia de
+execução integrada em Docker Compose e registre a versão efetivamente testada.
+Não trate os resultados esperados abaixo como execuções já realizadas.
 
 1. **Dados cadastrados.** Entre com a usuária e cadastre uma conta com saldo.
    Em **Movimentações**, crie as categorias (marque as essenciais) e cadastre
@@ -228,8 +259,9 @@ Use sempre dados fictícios.
 
 | Situação | Como provocar | Resultado esperado |
 |---|---|---|
-| Pergunta sem fonte | "O que é uma reserva de emergência?" no índice padrão | Estado `abstencao` na resposta do chat (o Research Agent registra `sem_evidencias`), sem inventar resposta |
-| Chat sem camada de IA | Instalar a API sem `[agents]` | `503` e aviso na tela |
+| Pergunta sem fonte | Pergunta educativa cujo texto não encontre evidência acima do limiar no índice usado; confira a ausência no retriever antes do teste | Estado `abstencao` quando faltarem evidências para responder (o Research Agent registra `sem_evidencias`), sem inventar resposta |
+| Chat sem camada de IA | Em ambiente descartável, instalar a API sem `[agents]` | `503` e aviso na tela |
+| Ollama indisponível | Em ambiente isolado, parar o Ollama mantendo `CHAT_MODO=integrado` | Fallback seguro por regras quando possível, sem trocar para fixtures; religar e testar a recuperação |
 | Sem OCR | Sem Tesseract, enviar comprovante | `503 ocr_nao_instalado` |
 | Sessão vencida | Apagar o cookie ou esperar 8 horas | Volta para **Entrar** com aviso |
 | Servidor fora do ar | Parar o `runserver` | "Não foi possível falar com o servidor agora." |
@@ -250,15 +282,18 @@ Demonstração multiagente sem banco, Chroma nem Ollama:
 ## 8. Testes
 
 ```bash
-cd apps/api && ../../.venv-api/bin/python manage.py test          # backend
-cd ../.. && .venv-api/bin/python -m unittest discover -s tests     # camada de IA
-cd apps/web && npm test && npm run build                           # web
+(cd apps/api && CHAT_MODO=fixtures CHAT_OLLAMA_MODELO= ../../.venv-api/bin/python manage.py test)
+.venv-api/bin/python -m unittest discover -s tests
+(cd apps/web && npm ci && npm test && npm run build)
 ```
 
 Os testes do backend criam um banco temporário: o usuário do PostgreSQL precisa
 de `CREATEDB` (o usuário do `compose` já tem). Testes com OCR real e com Chroma
 persistente são pulados quando Tesseract ou o extra `[vector]` não estão
-instalados.
+instalados. Para reproduzir os testes de transporte do Ollama com servidor
+HTTP fictício, instale `[agents,llm]`; eles não baixam pesos. O CI atual
+executa backend, IA, persistência vetorial, Vitest, build web e configuração
+Compose, mas não a execução completa deste roteiro no host.
 
 ## 9. Manutenção
 
@@ -267,7 +302,7 @@ instalados.
 | Limpar sessões vencidas e memória expirada (a cada 15 minutos em uma implantação) | `.venv-api/bin/python apps/api/manage.py limpar_sessoes` |
 | Apagar comprovantes vencidos (72 horas) | `.venv-api/bin/python apps/api/manage.py limpar_comprovantes` |
 | Parar o banco e manter os dados | `docker compose --env-file .env -f infra/compose.yaml down` |
-| Apagar o banco local | `docker compose --env-file .env -f infra/compose.yaml down -v` |
+| Apagar definitivamente banco fictício descartável (somente se autorizado, após conferir projeto e backup) | `docker compose --env-file .env -f infra/compose.yaml down -v` |
 
 ## 10. Problemas comuns
 
@@ -275,9 +310,9 @@ instalados.
 |---|---|---|
 | Chat responde `503` | Falta `[agents]`, ou `CHAT_MODO=integrado` sem `CHAT_CHROMA_DB` e `CHAT_CHROMA_COLECAO` | Instale o extra e preencha as variáveis |
 | Chat responde `503` com Ollama | `CHAT_OLLAMA_MODELO` preenchido sem o extra `[llm]` | Instale `./packages/ai[agents,llm]` (seção 5) |
-| `migrate` falha com `password authentication failed` | `POSTGRES_PASSWORD` trocada depois de o banco já ter subido | `docker compose --env-file .env -f infra/compose.yaml down -v` e suba de novo (apaga os dados locais) |
+| `migrate` falha com `password authentication failed` | `POSTGRES_PASSWORD` trocada depois de o banco já ter subido | Restaure a senha original ou altere a senha do papel no PostgreSQL com acesso administrativo; preserve o volume (seção 3) |
 | Chat responde "sem evidências" a tudo | Coleção de um índice e `CHAT_CHROMA_DB` de outro, ou pergunta fora das fontes aprovadas | Use a pasta e o `collection` do mesmo índice (seção 4) e perguntas do tema |
-| Primeira pergunta lenta (cerca de 23 s) | Carga única do modelo de embeddings | Aguarde; as seguintes são rápidas |
+| Primeira consulta lenta | Carga do encoder; Ollama também pode precisar carregar o modelo | Verifique os logs e tempos das etapas; a latência varia por hardware, modelo e configuração (seção 5) |
 | `403` ao entrar ou salvar pelo web | Origem fora de `DJANGO_CSRF_TRUSTED_ORIGINS` | Abra `http://localhost:5173` e confira a variável |
 | HTTP 400 na API | Endereço fora de `DJANGO_ALLOWED_HOSTS` | Inclua o endereço |
 | Comprovante ou renda com dados fictícios em `api` | A renda ainda não usa o servidor; o comprovante precisa de `VITE_COMPROVANTES_MODO=api` | Veja a seção 6 |
