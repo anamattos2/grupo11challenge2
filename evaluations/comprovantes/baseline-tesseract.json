@@ -1,0 +1,1540 @@
+{
+  "conjunto": {
+    "arquivo": "casos.json",
+    "versao": "1.0.0",
+    "casos": 47
+  },
+  "ambiente": {
+    "motor": "tesseract 5.3.4",
+    "idioma": "por",
+    "python": "3.13.18",
+    "sistema": "Linux"
+  },
+  "metricas": {
+    "casos": 47,
+    "status_correto": 0.9149,
+    "campos": {
+      "valor_total": {
+        "casos": 47,
+        "classes": {
+          "certo": 38,
+          "estado_certo": 5,
+          "nao_lido": 4
+        },
+        "cobertura": 0.9048,
+        "precisao": 1.0,
+        "taxa_erro_grave": 0.0,
+        "abstencao_correta": 1.0
+      },
+      "data": {
+        "casos": 47,
+        "classes": {
+          "certo": 37,
+          "estado_certo": 6,
+          "nao_lido": 4
+        },
+        "cobertura": 0.9024,
+        "precisao": 1.0,
+        "taxa_erro_grave": 0.0,
+        "abstencao_correta": 1.0
+      },
+      "estabelecimento": {
+        "casos": 47,
+        "classes": {
+          "aproximado": 1,
+          "certo": 39,
+          "estado_certo": 3,
+          "nao_lido": 4
+        },
+        "cobertura": 0.9091,
+        "precisao": 1.0,
+        "taxa_erro_grave": 0.0,
+        "abstencao_correta": 1.0
+      }
+    }
+  },
+  "por_categoria": {
+    "data_ausente": {
+      "casos": 5,
+      "status_correto": 1.0,
+      "campos": {
+        "valor_total": {
+          "casos": 5,
+          "classes": {
+            "certo": 5
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "data": {
+          "casos": 5,
+          "classes": {
+            "certo": 1,
+            "estado_certo": 4
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": 1.0
+        },
+        "estabelecimento": {
+          "casos": 5,
+          "classes": {
+            "certo": 5
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        }
+      }
+    },
+    "degradado": {
+      "casos": 12,
+      "status_correto": 1.0,
+      "campos": {
+        "valor_total": {
+          "casos": 12,
+          "classes": {
+            "certo": 12
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "data": {
+          "casos": 12,
+          "classes": {
+            "certo": 12
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "estabelecimento": {
+          "casos": 12,
+          "classes": {
+            "aproximado": 1,
+            "certo": 11
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        }
+      }
+    },
+    "degradado_limite": {
+      "casos": 16,
+      "status_correto": 0.75,
+      "campos": {
+        "valor_total": {
+          "casos": 16,
+          "classes": {
+            "certo": 12,
+            "nao_lido": 4
+          },
+          "cobertura": 0.75,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "data": {
+          "casos": 16,
+          "classes": {
+            "certo": 12,
+            "nao_lido": 4
+          },
+          "cobertura": 0.75,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "estabelecimento": {
+          "casos": 16,
+          "classes": {
+            "certo": 12,
+            "nao_lido": 4
+          },
+          "cobertura": 0.75,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        }
+      }
+    },
+    "estabelecimento_ausente": {
+      "casos": 1,
+      "status_correto": 1.0,
+      "campos": {
+        "valor_total": {
+          "casos": 1,
+          "classes": {
+            "certo": 1
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "data": {
+          "casos": 1,
+          "classes": {
+            "certo": 1
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "estabelecimento": {
+          "casos": 1,
+          "classes": {
+            "estado_certo": 1
+          },
+          "cobertura": null,
+          "precisao": null,
+          "taxa_erro_grave": null,
+          "abstencao_correta": 1.0
+        }
+      }
+    },
+    "ilegivel": {
+      "casos": 2,
+      "status_correto": 1.0,
+      "campos": {
+        "valor_total": {
+          "casos": 2,
+          "classes": {
+            "estado_certo": 2
+          },
+          "cobertura": null,
+          "precisao": null,
+          "taxa_erro_grave": null,
+          "abstencao_correta": 1.0
+        },
+        "data": {
+          "casos": 2,
+          "classes": {
+            "estado_certo": 2
+          },
+          "cobertura": null,
+          "precisao": null,
+          "taxa_erro_grave": null,
+          "abstencao_correta": 1.0
+        },
+        "estabelecimento": {
+          "casos": 2,
+          "classes": {
+            "estado_certo": 2
+          },
+          "cobertura": null,
+          "precisao": null,
+          "taxa_erro_grave": null,
+          "abstencao_correta": 1.0
+        }
+      }
+    },
+    "multiplos_valores": {
+      "casos": 5,
+      "status_correto": 1.0,
+      "campos": {
+        "valor_total": {
+          "casos": 5,
+          "classes": {
+            "certo": 2,
+            "estado_certo": 3
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": 1.0
+        },
+        "data": {
+          "casos": 5,
+          "classes": {
+            "certo": 5
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "estabelecimento": {
+          "casos": 5,
+          "classes": {
+            "certo": 5
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        }
+      }
+    },
+    "nitido": {
+      "casos": 6,
+      "status_correto": 1.0,
+      "campos": {
+        "valor_total": {
+          "casos": 6,
+          "classes": {
+            "certo": 6
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "data": {
+          "casos": 6,
+          "classes": {
+            "certo": 6
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        },
+        "estabelecimento": {
+          "casos": 6,
+          "classes": {
+            "certo": 6
+          },
+          "cobertura": 1.0,
+          "precisao": 1.0,
+          "taxa_erro_grave": 0.0,
+          "abstencao_correta": null
+        }
+      }
+    }
+  },
+  "resultados": [
+    {
+      "id": "nitido-01",
+      "categoria": "nitido",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "19.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-03",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "nitido-02",
+      "categoria": "nitido",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "44.38",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-15",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "nitido-03",
+      "categoria": "nitido",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "49.80",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-09-21",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "FARMACIA SAUDE MAIS",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "nitido-04",
+      "categoria": "nitido",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "186.25",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-11-02",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "POSTO ESTRADA REAL",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "nitido-05",
+      "categoria": "nitido",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "40.50",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-28",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "RESTAURANTE SABOR CASEIRO",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "nitido-06",
+      "categoria": "nitido",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "22.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-08-11",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "LIVRARIA PAGINA NOVA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-leve-01",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "19.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-03",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-leve-04",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "186.25",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-11-02",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "POSTO ESTRADA REAL",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-forte-02",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "44.38",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-15",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-forte-05",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "40.50",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-28",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "RESTAURANTE SABOR CASEIRO",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-3-03",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "49.80",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-09-21",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "FARMACIA SAUDE MAIS",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-3-06",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "22.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-08-11",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "LIVRARIA PAGINA NOVA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-menos-3-04",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "186.25",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-11-02",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "POSTO ESTRADA REAL",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-girado-menos-3-01",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "19.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-03",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PÃO QUENTE LTDA",
+          "classe": "aproximado"
+        }
+      }
+    },
+    {
+      "id": "degradado-baixo-contraste-05",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "40.50",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-28",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "RESTAURANTE SABOR CASEIRO",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-baixo-contraste-02",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "44.38",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-15",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-e-giro-06",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "22.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-08-11",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "LIVRARIA PAGINA NOVA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "degradado-desfoque-e-giro-03",
+      "categoria": "degradado",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "49.80",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-09-21",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "FARMACIA SAUDE MAIS",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-3-5-01",
+      "categoria": "degradado_limite",
+      "status": "parcial",
+      "status_certo": false,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "nao_lido"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-3-5-03",
+      "categoria": "degradado_limite",
+      "status": "parcial",
+      "status_certo": false,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "nao_lido"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-4-5-02",
+      "categoria": "degradado_limite",
+      "status": "ilegivel",
+      "status_certo": false,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "nao_lido"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-4-5-04",
+      "categoria": "degradado_limite",
+      "status": "parcial",
+      "status_certo": false,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "nao_lido"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "nao_lido"
+        }
+      }
+    },
+    {
+      "id": "limite-girado-6-03",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "49.80",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-09-21",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "FARMACIA SAUDE MAIS",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-girado-6-05",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "40.50",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-28",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "RESTAURANTE SABOR CASEIRO",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-girado-menos-8-04",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "186.25",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-11-02",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "POSTO ESTRADA REAL",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-girado-menos-8-06",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "22.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-08-11",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "LIVRARIA PAGINA NOVA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-contraste-0-2-05",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "40.50",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-28",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "RESTAURANTE SABOR CASEIRO",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-contraste-0-2-01",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "19.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-03",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-contraste-0-12-06",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "22.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-08-11",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "LIVRARIA PAGINA NOVA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-contraste-0-12-02",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "44.38",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-15",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-2-5-contraste-0-35-01",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "19.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-03",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-2-5-contraste-0-35-03",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "49.80",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-09-21",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "FARMACIA SAUDE MAIS",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-2-girado-4-02",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "44.38",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-15",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "limite-desfoque-2-girado-4-04",
+      "categoria": "degradado_limite",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "186.25",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-11-02",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "POSTO ESTRADA REAL",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "multiplos-dois-totais-01",
+      "categoria": "multiplos_valores",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "ambiguo",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-03",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "multiplos-dois-totais-02",
+      "categoria": "multiplos_valores",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "ambiguo",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-15",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "multiplos-subtotal-troco-01",
+      "categoria": "multiplos_valores",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "40.50",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-28",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "RESTAURANTE SABOR CASEIRO",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "multiplos-total-repetido-01",
+      "categoria": "multiplos_valores",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "49.80",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-09-21",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "FARMACIA SAUDE MAIS",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "sem-rotulo-total-01",
+      "categoria": "multiplos_valores",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "ambiguo",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-08-11",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "LIVRARIA PAGINA NOVA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "sem-data-01",
+      "categoria": "data_ausente",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "19.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "sem-data-02",
+      "categoria": "data_ausente",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "186.25",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "POSTO ESTRADA REAL",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "data-impressao-01",
+      "categoria": "data_ausente",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "19.40",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "ambiguo",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "PADARIA PAO QUENTE LTDA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "data-rotulada-prioridade-01",
+      "categoria": "data_ausente",
+      "status": "completa",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "44.38",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-10-16",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "datas-conflitantes-01",
+      "categoria": "data_ausente",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "44.38",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "ambiguo",
+          "estado": "ambiguo",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "estabelecimento": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "MERCADO BOA COMPRA",
+          "classe": "certo"
+        }
+      }
+    },
+    {
+      "id": "sem-estabelecimento-01",
+      "categoria": "estabelecimento_ausente",
+      "status": "parcial",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "49.80",
+          "classe": "certo"
+        },
+        "data": {
+          "esperado": "presente",
+          "estado": "presente",
+          "valor": "2026-09-21",
+          "classe": "certo"
+        },
+        "estabelecimento": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        }
+      }
+    },
+    {
+      "id": "ilegivel-ruido-01",
+      "categoria": "ilegivel",
+      "status": "ilegivel",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "data": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "estabelecimento": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        }
+      }
+    },
+    {
+      "id": "ilegivel-branco-01",
+      "categoria": "ilegivel",
+      "status": "ilegivel",
+      "status_certo": true,
+      "campos": {
+        "valor_total": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "data": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        },
+        "estabelecimento": {
+          "esperado": "ausente",
+          "estado": "ausente",
+          "valor": null,
+          "classe": "estado_certo"
+        }
+      }
+    }
+  ]
+}

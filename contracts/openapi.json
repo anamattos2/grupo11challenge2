@@ -179,6 +179,62 @@
         "title": "CategoriaOut",
         "type": "object"
       },
+      "ComprovanteEnviadoOut": {
+        "properties": {
+          "altura": {
+            "title": "Altura",
+            "type": "integer"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "duplicacao_provavel": {
+            "title": "Duplicacao Provavel",
+            "type": "boolean"
+          },
+          "expira_em": {
+            "format": "date-time",
+            "title": "Expira Em",
+            "type": "string"
+          },
+          "formato": {
+            "title": "Formato",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "largura": {
+            "title": "Largura",
+            "type": "integer"
+          },
+          "tamanho_bytes": {
+            "title": "Tamanho Bytes",
+            "type": "integer"
+          },
+          "tipo_mime": {
+            "title": "Tipo Mime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "formato",
+          "tipo_mime",
+          "tamanho_bytes",
+          "largura",
+          "altura",
+          "criado_em",
+          "expira_em",
+          "duplicacao_provavel"
+        ],
+        "title": "ComprovanteEnviadoOut",
+        "type": "object"
+      },
       "ComprovanteOut": {
         "properties": {
           "altura": {
@@ -228,6 +284,70 @@
           "expira_em"
         ],
         "title": "ComprovanteOut",
+        "type": "object"
+      },
+      "ConfirmacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "aceitar_duplicacao": {
+            "default": false,
+            "title": "Aceitar Duplicacao",
+            "type": "boolean"
+          },
+          "categoria_id": {
+            "minimum": 1,
+            "title": "Categoria Id",
+            "type": "integer"
+          },
+          "conta_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conta Id"
+          },
+          "data": {
+            "examples": [
+              "2026-11-10"
+            ],
+            "format": "date",
+            "title": "Data",
+            "type": "string"
+          },
+          "descricao": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "despesa",
+            "default": "despesa",
+            "title": "Tipo",
+            "type": "string"
+          },
+          "valor": {
+            "examples": [
+              "89.90"
+            ],
+            "pattern": "^[0-9]{1,12}(\\.[0-9]{1,2})?$",
+            "title": "Valor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valor",
+          "data",
+          "categoria_id",
+          "descricao"
+        ],
+        "title": "ConfirmacaoIn",
         "type": "object"
       },
       "ContaIn": {
@@ -2922,7 +3042,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComprovanteOut"
+                  "$ref": "#/components/schemas/ComprovanteEnviadoOut"
                 }
               }
             },
@@ -3083,6 +3203,115 @@
           }
         ],
         "summary": "Baixar a imagem de um comprovante",
+        "tags": [
+          "comprovantes"
+        ]
+      }
+    },
+    "/api/comprovantes/{comprovante_id}/confirmacao": {
+      "post": {
+        "description": "Registra uma única despesa por comprovante e retorna a mesma em reenvios.",
+        "operationId": "comprovantes_api_confirmar",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comprovante_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comprovante Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransacaoOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransacaoOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroValidacaoOut"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Confirmar a despesa revisada",
         "tags": [
           "comprovantes"
         ]
