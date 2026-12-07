@@ -120,7 +120,7 @@ def frases_completas(trecho: str) -> list[str]:
     completas = []
     for frase in frases(trecho):
         inicio = frase.lstrip('"\'“”‘’(')
-        if inicio and inicio[0].isupper() and re.search(r'[.!?]["\'“”‘’)]*$', frase):
+        if inicio and not inicio[0].islower() and re.search(r'[.!?]["\'“”‘’)]*$', frase):
             completas.append(frase)
     return completas
 
@@ -130,9 +130,9 @@ def _prioridade_definicao(pergunta: str, frase: str) -> int:
     if not re.search(r"\bo que (?:e|significa)\b", normalizar(pergunta)):
         return 0
     return int(bool(re.search(
-        r"\b(?:e\s+(?:que\s+)?(?:(?:um|uma|o|a)\s+)?"
-        r"(?:processo|conjunto|forma|pratica|ato)|significa|consiste\s+em|refere-se\s+a)\b",
-        normalizar(frase))))
+        r"\b(?:é\s+(?:que\s+)?(?:(?:um|uma|o|a)\s+)?"
+        r"(?:processo|conjunto|forma|prática|ato)|significa|consiste\s+em|refere-se\s+a)\b",
+        frase, flags=re.IGNORECASE)))
 
 
 def parece_instrucao(frase: str) -> bool:
@@ -373,7 +373,7 @@ def diagnosticar(entrada: EntradaAnalise) -> Diagnostico:
                     p[0], _prioridade_definicao(entrada.pergunta, p[1]), -len(p[1])))
                 candidatas.append((melhor[0], evidencia.score, evidencia, melhor[1]))
         candidatas.sort(key=lambda c: (
-            -c[0], -_prioridade_definicao(entrada.pergunta, c[3]), len(c[3]), -c[1]))
+            -c[0], -_prioridade_definicao(entrada.pergunta, c[3]), -c[1], len(c[3])))
         limite = (1 if candidatas and _prioridade_definicao(entrada.pergunta, candidatas[0][3])
                   else MAX_ORIENTACOES)
         vistas = set()
