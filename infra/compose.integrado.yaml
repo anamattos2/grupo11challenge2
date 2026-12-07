@@ -1,0 +1,104 @@
+name: grupo11-integrado
+
+x-api: &api
+  image: grupo11-api-local
+  build:
+    context: ..
+    dockerfile: infra/api.Dockerfile
+  environment: &ambiente
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?defina DJANGO_SECRET_KEY}
+    # HTTP apenas em localhost; não usar esta configuração em hospedagem pública.
+    DJANGO_DEBUG: "true"
+    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+    DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:?defina as origens locais}
+    POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB}
+    POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    CHAT_MODO: integrado
+    CHAT_CHROMA_DB: /runtime/indice/chroma
+    CHAT_INDICE_RELATORIO: /runtime/indice/relatorio.json
+    CHAT_CATALOGO: /app/knowledge/catalogo.json
+    CHAT_OLLAMA_MODELO: ${CHAT_OLLAMA_MODELO:-qwen2.5:7b}
+    OLLAMA_BASE_URL: http://ollama:11434
+    CHAT_PRAZO_TOTAL: ${CHAT_PRAZO_TOTAL:-240}
+    CHAT_PRAZO_AGENTE: ${CHAT_PRAZO_AGENTE:-90}
+    COMPROVANTES_DIR: /runtime/comprovantes
+    COMPROVANTES_OCR_MOTOR: tesseract
+    COMPROVANTES_OCR_IDIOMA: por
+    DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+  volumes:
+    # PersistentClient do Chroma também precisa escrever arquivos internos ao consultar.
+    - indice:/runtime/indice
+    - modelos-embedding:/runtime/modelos
+    - comprovantes:/runtime/comprovantes
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes:
+      - postgres-integrado:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.13.0
+    environment:
+      CHAT_OLLAMA_MODELO: ${CHAT_OLLAMA_MODELO:-qwen2.5:7b}
+    volumes:
+      - modelos-llm:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  api:
+    <<: *api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 30
+      start_period: 30s
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/web.Dockerfile
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  preparar-indice:
+    <<: *api
+    profiles: [preparo]
+    command: ["python", "infra/preparar_indice.py"]
+    volumes:
+      - indice:/runtime/indice
+      - modelos-embedding:/runtime/modelos
+      - ../knowledge:/corpus/knowledge:ro
+      - ../fontes:/corpus/fontes:ro
+      - ../RAG/projeto-rag/docs:/corpus/RAG/projeto-rag/docs:ro
+
+volumes:
+  postgres-integrado:
+  indice:
+  modelos-embedding:
+  modelos-llm:
+  comprovantes:
