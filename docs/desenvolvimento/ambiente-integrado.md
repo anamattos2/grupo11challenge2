@@ -175,8 +175,8 @@ Use sempre dados fictícios.
 
 1. **Dados cadastrados.** Entre com a usuária e cadastre uma conta com saldo.
    Em **Movimentações**, crie as categorias (marque as essenciais) e cadastre
-   receitas e despesas de pelo menos um mês anterior ao atual: o mês corrente
-   não entra na média da reserva.
+   receitas e despesas de outubro e novembro, os meses usados nas perguntas
+   abaixo. O mês corrente não entra na média da reserva.
 2. **Reserva com fontes.** Abra a reserva (meta, saldo, progresso) e pergunte no
    Assistente: "Quanto gastei com despesas essenciais em outubro?" e "Como
    organizar as receitas e despesas no orçamento familiar?". A resposta traz
@@ -184,9 +184,12 @@ Use sempre dados fictícios.
    vê os próprios valores.
 3. **Memória.** Faça uma pergunta de seguimento ("e em novembro?"). A conversa
    lembra até 5 turnos e recomeça vazia após 30 minutos sem perguntas.
-4. **Comprovante.** Em **Comprovante**, envie o exemplo sintético
-   `apps/web/public/exemplos/comprovante-sintetico.svg` ou uma imagem
-   fictícia (JPEG, PNG ou WebP até 5 MB). A leitura exige o Tesseract; sem ele,
+4. **Comprovante.** Em **Comprovante**, escolha o arquivo
+   `apps/web/public/exemplos/comprovante-sintetico.png` (recibo fictício de
+   padaria, R$ 19,40 em 03/10/2026) ou outra imagem fictícia (JPEG, PNG ou WebP
+   até 5 MB). O botão "Usar comprovante de exemplo" e o arquivo `.svg` servem
+   só para a demonstração local: a API recusa SVG com
+   `415 formato_nao_suportado`. A leitura exige o Tesseract; sem ele,
    a rota responde `503 ocr_nao_instalado` e a tela mostra a falha (dá para
    preencher a prévia à mão). Revise os campos, escolha uma categoria de
    despesa e confirme: a despesa é registrada uma única vez, e reenviar a
@@ -199,7 +202,7 @@ Use sempre dados fictícios.
 
 | Situação | Como provocar | Resultado esperado |
 |---|---|---|
-| Pergunta sem fonte | "O que é uma reserva de emergência?" no índice padrão | Abstenção (`sem_evidencias`), sem inventar resposta |
+| Pergunta sem fonte | "O que é uma reserva de emergência?" no índice padrão | Estado `abstencao` na resposta do chat (o Research Agent registra `sem_evidencias`), sem inventar resposta |
 | Chat sem camada de IA | Instalar a API sem `[agents]` | `503` e aviso na tela |
 | Sem OCR | Sem Tesseract, enviar comprovante | `503 ocr_nao_instalado` |
 | Sessão vencida | Apagar o cookie ou esperar 8 horas | Volta para **Entrar** com aviso |
