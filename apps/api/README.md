@@ -138,7 +138,6 @@ banco com o comando abaixo, que deve rodar a cada 15 minutos na implantação
 Cada pergunta gera uma linha JSON no logger `chat` (ID de correlação, usuária,
 estado, motivo e duração por etapa; nunca a pergunta nem a resposta).
 
-<<<<<<< HEAD
 ## Logs e erros
 
 Toda resposta traz o cabeçalho `X-Correlation-ID`, o mesmo ID que aparece em
@@ -149,7 +148,6 @@ Exceções não tratadas respondem 500 `erro_interno` e falhas do banco responde
 `banco_indisponivel`, sempre com `correlation_id` e sem detalhes internos, inclusive
 quando a falha acontece ao salvar a sessão. O nível dos logs vem de `LOG_LEVEL` (padrão `INFO`). Detalhes em
 [logs e erros](../../docs/arquitetura/logs-e-erros.md).
-=======
 ## Demonstração e avaliação de comprovantes
 
 `python manage.py demonstrar_multimodal` mostra o chat (texto) e a leitura de
@@ -157,7 +155,6 @@ comprovantes (imagem), com os cenários de falha, sem gravar nada no banco.
 `python manage.py avaliar_comprovantes` mede a extração por campo no conjunto
 fictício de `evaluations/comprovantes/`. Detalhes em
 [avaliação de comprovantes](../../docs/arquitetura/avaliacao-comprovantes.md) (S5-04 / #98).
->>>>>>> origin/main
 
 ## Contrato OpenAPI
 
