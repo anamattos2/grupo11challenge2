@@ -185,8 +185,19 @@ def modelo_ollama(modelo: str | None = None) -> BaseChatModel:
             "python -m pip install --editable './packages/ai[agents,llm]'"
         ) from None
 
+    # O prazo do grafo não interrompe uma chamada HTTP já em andamento.
+    # Limite a geração e o transporte para não deixar o modelo consumindo
+    # recursos indefinidamente depois que a etapa expirou.
+    import math
+
+    max_tokens = int(os.environ.get("OLLAMA_NUM_PREDICT", "384"))
+    timeout = float(os.environ.get("OLLAMA_REQUEST_TIMEOUT", "40"))
+    if not 1 <= max_tokens <= 2048 or not math.isfinite(timeout) or not 0 < timeout <= 300:
+        raise ValueError("Use OLLAMA_NUM_PREDICT entre 1 e 2048 e OLLAMA_REQUEST_TIMEOUT entre 0 e 300 segundos.")
     return ChatOllama(
         model=modelo or os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"),
         base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
         temperature=0,
+        num_predict=max_tokens,
+        client_kwargs={"timeout": timeout},
     )
