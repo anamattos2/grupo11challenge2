@@ -6,7 +6,7 @@ from pathlib import Path
 
 def colecao_do_relatorio(caminho: Path) -> str:
     dados = json.loads(caminho.read_text(encoding='utf-8'))
-    if dados.get('status') != 'ok' or not isinstance(dados.get('collection'), str) or not dados['collection']:
+    if not isinstance(dados, dict) or dados.get('status') != 'ok' or not isinstance(dados.get('collection'), str) or not dados['collection']:
         raise ValueError('Relatório sem coleção válida. Execute o serviço preparar-indice.')
     return dados['collection']
 
