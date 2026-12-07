@@ -79,6 +79,7 @@
 
 .filtros { display: grid; gap: var(--espaco-3); margin-bottom: var(--espaco-4); grid-template-columns: minmax(0, 1fr); align-items: end; }
 .filtros > fieldset { grid-column: 1 / -1; }
+.filtros__periodo { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--espaco-3); align-items: end; }
 .totais { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-4) var(--espaco-6); padding-bottom: var(--espaco-4); }
 .totais .ds-indicador strong { font-size: var(--texto-lg); }
 .totais__periodo { margin-left: auto; }

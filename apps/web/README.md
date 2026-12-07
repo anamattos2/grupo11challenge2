@@ -76,9 +76,36 @@ memória de `src/api/conta.ts`). O Vite encaminha `/api` ao Django em
 
 E-mails vão em minúsculas no cadastro e no login, porque o servidor recusa
 nomes que só diferem na caixa. Não há exclusão de contas: a API não oferece
-essa rota. Nesse modo, o painel, as movimentações, a reserva e a renda ainda
-usam dados fictícios (FE-03 / #91 e FE-04 / #92), e a faixa de demonstração
-avisa isso.
+essa rota. Nesse modo, o painel, a reserva, a renda e os comprovantes ainda
+usam dados fictícios (FE-04 / #92), e a faixa de demonstração avisa isso.
+
+### Receitas e despesas no servidor (FE-03 / #91)
+
+Com `VITE_API_MODO=api`, **Movimentações** usa as rotas de
+`contracts/transacoes-categorias.md`:
+
+- **Categorias** (botão no topo): criar, renomear, trocar o tipo e excluir. O
+  servidor não cria categorias padrão, então uma conta nova começa pedindo as
+  primeiras. "Essencial" é marcado na categoria de despesa, não em cada
+  movimentação. Categoria com movimentações não pode ser excluída nem mudar de
+  tipo (409), e a tela mostra o motivo.
+- **Movimentações:** listagem por mês e ano (de janeiro de 2000 até o mês
+  atual, no fuso de São Paulo), com filtro de categoria e de tipo, totais de
+  receitas, despesas e resultado do servidor. "Mostrar mais" busca a próxima
+  página de 50 com `deslocamento`, sem teto de itens. Cadastro e edição pedem
+  valor, data (de 01/01/2000 até hoje, o mesmo intervalo da listagem, para que
+  tudo que se registra possa ser consultado, editado e excluído), categoria do
+  mesmo tipo, conta opcional e descrição opcional. Ao salvar uma movimentação de
+  outro mês, a listagem vai para o mês dela. Vincular uma conta não altera o
+  saldo declarado dela.
+- **Falhas:** o aviso de sucesso só aparece depois da resposta do servidor. Se
+  salvar ou excluir falhar, a tela diz "Nada foi salvo" ou "Nada foi excluído",
+  mantém o formulário ou a linha como estavam e mostra o motivo; erros que
+  envolvem mais de um campo (data no futuro, receita essencial) aparecem no
+  formulário, e os demais ficam no campo certo.
+
+A leitura de comprovantes continua na demonstração e não aparece em
+Movimentações nesse modo.
 
 **Sair do aplicativo** encerra primeiro a sessão no servidor. Se o servidor não
 responder, a pessoa continua na tela e vê um aviso para tentar de novo: assim,
