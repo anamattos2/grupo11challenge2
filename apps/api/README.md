@@ -138,6 +138,14 @@ banco com o comando abaixo, que deve rodar a cada 15 minutos na implantação
 Cada pergunta gera uma linha JSON no logger `chat` (ID de correlação, usuária,
 estado, motivo e duração por etapa; nunca a pergunta nem a resposta).
 
+## Demonstração e avaliação de comprovantes
+
+`python manage.py demonstrar_multimodal` mostra o chat (texto) e a leitura de
+comprovantes (imagem), com os cenários de falha, sem gravar nada no banco.
+`python manage.py avaliar_comprovantes` mede a extração por campo no conjunto
+fictício de `evaluations/comprovantes/`. Detalhes em
+[avaliação de comprovantes](../../docs/arquitetura/avaliacao-comprovantes.md) (S5-04 / #98).
+
 ## Contrato OpenAPI
 
 Ao alterar uma rota ou schema, atualize o contrato versionado em

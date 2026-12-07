@@ -56,3 +56,16 @@ class Comprovante(models.Model):
     @property
     def caminho(self) -> Path:
         return Path(settings.COMPROVANTES_DIR) / f"{self.id}.{EXTENSOES[self.formato]}"
+
+
+class ConfirmacaoComprovante(models.Model):
+    """Mantém a confirmação mesmo após a imagem expirar ou ser removida."""
+
+    comprovante_id = models.UUIDField(primary_key=True, editable=False)
+    usuaria = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    transacao = models.OneToOneField("financas.Transacao", null=True, on_delete=models.SET_NULL,
+                                    related_name="+")
+    sha256 = models.CharField(max_length=64)
+
+    class Meta:
+        indexes = [models.Index(fields=["usuaria", "sha256"], name="confirmacao_imagem_idx")]
