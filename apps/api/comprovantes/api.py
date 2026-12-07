@@ -10,20 +10,29 @@ depois, na confirmação explícita da prévia (RF17).
 """
 from datetime import datetime, timedelta
 import logging
+from typing import Literal
 from uuid import UUID
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.http import HttpResponse
 from django.utils import timezone
-from ninja import File, Router, Schema
+from ninja import Field, File, Router, Schema
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
 from ninja.security import django_auth
+from pydantic import StrictBool
+
+from autenticacao.api import ErroOut as ErroHTTPOut
+from financas.api import ERROS_ESCRITA
+from financas.api_transacoes import Descricao, TransacaoIn, TransacaoOut, preencher_transacao
+from financas.models import TipoLancamento, Transacao
 
 from .armazenamento import gravar
 from .extracao import ExtracaoOut, OCRIndisponivel, extrair
 from .imagens import EXTENSOES, ImagemRecusada, validar_e_limpar
-from .models import Comprovante
+from .models import Comprovante, ConfirmacaoComprovante
 
 logger = logging.getLogger("comprovantes")
 router = Router(tags=["comprovantes"], auth=django_auth)
@@ -49,13 +58,31 @@ class ErroOut(Schema):
     detail: str
 
 
-def _do_proprio(request, comprovante_id: UUID) -> Comprovante:
+class ComprovanteEnviadoOut(ComprovanteOut):
+    duplicacao_provavel: bool
+
+
+class ConfirmacaoIn(TransacaoIn):
+    tipo: Literal[TipoLancamento.DESPESA] = TipoLancamento.DESPESA
+    descricao: Descricao = Field(min_length=1)
+    aceitar_duplicacao: StrictBool = False
+
+
+def _do_proprio(request, comprovante_id: UUID, *, bloquear=False) -> Comprovante:
     """Busca só entre os comprovantes vigentes da usuária da sessão."""
-    comprovante = (Comprovante.objects.da_usuaria(request.user).vigentes()
-                   .filter(id=comprovante_id).first())
+    consulta = Comprovante.objects.da_usuaria(request.user).vigentes()
+    if bloquear:
+        consulta = consulta.select_for_update()
+    comprovante = consulta.filter(id=comprovante_id).first()
     if comprovante is None:
         raise HttpError(404, "Comprovante não encontrado.")
     return comprovante
+
+
+def _imagem_ja_confirmada(usuaria, sha256: str) -> bool:
+    return ConfirmacaoComprovante.objects.filter(
+        usuaria=usuaria, sha256=sha256, transacao__isnull=False,
+    ).exists()
 
 
 def _recusar(request, erro: ImagemRecusada, tamanho: int):
@@ -64,7 +91,7 @@ def _recusar(request, erro: ImagemRecusada, tamanho: int):
     return erro.status, {"codigo": erro.codigo, "detail": erro.mensagem}
 
 
-@router.post("", response={201: ComprovanteOut, 400: ErroOut, 413: ErroOut, 415: ErroOut, 429: ErroOut},
+@router.post("", response={201: ComprovanteEnviadoOut, 400: ErroOut, 413: ErroOut, 415: ErroOut, 429: ErroOut},
              summary="Enviar imagem de comprovante")
 def enviar(request, arquivo: UploadedFile = File(...)):
     """Recebe JPEG, PNG ou WebP, valida e guarda uma cópia sem metadados."""
@@ -94,6 +121,7 @@ def enviar(request, arquivo: UploadedFile = File(...)):
         raise
     logger.info("comprovante recebido id=%s usuaria=%s formato=%s tamanho=%d",
                 comprovante.id, request.user.pk, comprovante.formato, comprovante.tamanho_bytes)
+    comprovante.duplicacao_provavel = _imagem_ja_confirmada(request.user, comprovante.sha256)
     return 201, comprovante
 
 
@@ -154,3 +182,30 @@ def extrair_campos(request, comprovante_id: UUID):
                 comprovante.id, request.user.pk, resultado.status, campos.valor_total.estado,
                 campos.data.estado, campos.estabelecimento.estado)
     return 200, resultado
+
+
+@router.post("/{comprovante_id}/confirmacao",
+             response={200: TransacaoOut, 201: TransacaoOut, 404: ErroHTTPOut, 409: ErroOut, **ERROS_ESCRITA},
+             summary="Confirmar a despesa revisada")
+@transaction.atomic
+def confirmar(request, comprovante_id: UUID, dados: ConfirmacaoIn):
+    """Registra uma única despesa por comprovante e retorna a mesma em reenvios."""
+    usuaria = request.user
+    # Serializa as confirmações da usuária, inclusive de dois envios da mesma imagem.
+    get_user_model()._default_manager.select_for_update().get(pk=usuaria.pk)
+    anterior = (ConfirmacaoComprovante.objects.filter(usuaria=usuaria, comprovante_id=comprovante_id)
+                .select_related("transacao__categoria").first())
+    if anterior:
+        if anterior.transacao is None:
+            return 409, {"codigo": "despesa_excluida", "detail": "A despesa deste comprovante foi excluída."}
+        return 200, anterior.transacao
+
+    comprovante = _do_proprio(request, comprovante_id, bloquear=True)
+    if not dados.aceitar_duplicacao and _imagem_ja_confirmada(usuaria, comprovante.sha256):
+        return 409, {"codigo": "duplicacao_provavel",
+                     "detail": "A mesma imagem já foi usada em outra despesa. Confirme apenas se forem despesas diferentes."}
+
+    despesa = preencher_transacao(Transacao(usuaria=usuaria), usuaria, dados)
+    ConfirmacaoComprovante.objects.create(comprovante_id=comprovante.id, usuaria=usuaria,
+                                          transacao=despesa, sha256=comprovante.sha256)
+    return 201, despesa

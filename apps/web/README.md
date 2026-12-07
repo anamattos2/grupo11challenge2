@@ -76,9 +76,61 @@ memória de `src/api/conta.ts`). O Vite encaminha `/api` ao Django em
 
 E-mails vão em minúsculas no cadastro e no login, porque o servidor recusa
 nomes que só diferem na caixa. Não há exclusão de contas: a API não oferece
-essa rota. Nesse modo, o painel, as movimentações, a reserva e a renda ainda
-usam dados fictícios (FE-03 / #91 e FE-04 / #92), e a faixa de demonstração
-avisa isso.
+essa rota. Nesse modo, a renda e os comprovantes ainda usam dados fictícios,
+e a faixa de demonstração avisa isso.
+
+### Receitas e despesas no servidor (FE-03 / #91)
+
+Com `VITE_API_MODO=api`, **Movimentações** usa as rotas de
+`contracts/transacoes-categorias.md`:
+
+- **Categorias** (botão no topo): criar, renomear, trocar o tipo e excluir. O
+  servidor não cria categorias padrão, então uma conta nova começa pedindo as
+  primeiras. "Essencial" é marcado na categoria de despesa, não em cada
+  movimentação. Categoria com movimentações não pode ser excluída nem mudar de
+  tipo (409), e a tela mostra o motivo.
+- **Movimentações:** listagem por mês e ano (de janeiro de 2000 até o mês
+  atual, no fuso de São Paulo), com filtro de categoria e de tipo, totais de
+  receitas, despesas e resultado do servidor. "Mostrar mais" busca a próxima
+  página de 50 com `deslocamento`, sem teto de itens. Cadastro e edição pedem
+  valor, data (de 01/01/2000 até hoje, o mesmo intervalo da listagem, para que
+  tudo que se registra possa ser consultado, editado e excluído), categoria do
+  mesmo tipo, conta opcional e descrição opcional. Ao salvar uma movimentação de
+  outro mês, a listagem vai para o mês dela. Vincular uma conta não altera o
+  saldo declarado dela.
+- **Falhas:** o aviso de sucesso só aparece depois da resposta do servidor. Se
+  salvar ou excluir falhar, a tela diz "Nada foi salvo" ou "Nada foi excluído",
+  mantém o formulário ou a linha como estavam e mostra o motivo; erros que
+  envolvem mais de um campo (data no futuro, receita essencial) aparecem no
+  formulário, e os demais ficam no campo certo.
+
+A leitura de comprovantes continua na demonstração e não aparece em
+Movimentações nesse modo.
+
+### Painel e reserva no servidor (FE-04 / #92)
+
+Com `VITE_API_MODO=api`, **Reserva** usa `contracts/reserva.md` e o **Painel**
+usa as consultas de `contracts/consultas-financeiras.md`. A tela mostra o que o
+backend calcula, sem recalcular regras:
+
+- **Reserva:** meta, saldo declarado, progresso e meses cobertos, com a régua
+  de marcos por mês e a conta detalhada (período usado, média de despesas
+  essenciais, saldo inicial, aportes e retiradas). O plano (saldo inicial e
+  meses de cobertura, de 1 a 60) é salvo por `PUT /api/reserva`. Aportes e
+  retiradas são registrados e excluídos, mas não editados, como no contrato.
+  A lista mostra 50 por vez, do mais recente ao mais antigo; "Mostrar mais"
+  busca a próxima página com `deslocamento`, então qualquer movimento pode ser
+  alcançado e excluído para correção.
+- **Estados:** `dados_insuficientes` lista o que falta, sem presumir valores,
+  e lembra que o mês atual não entra na média; `meta_zero` explica que não há
+  progresso e sugere conferir as categorias essenciais.
+- **Conflitos (409):** registrar antes de salvar o plano, retirar mais que o
+  saldo, excluir um aporte ou reduzir o saldo inicial deixando o saldo negativo
+  aparecem com a mensagem do servidor, e nada muda na tela.
+- **Painel:** reserva, receitas, despesas e despesas essenciais do mês, total
+  declarado nas contas e as últimas movimentações.
+- Painel e reserva repetem o aviso de que os valores são declarados pela
+  usuária e não vêm de contas bancárias.
 
 **Sair do aplicativo** encerra primeiro a sessão no servidor. Se o servidor não
 responder, a pessoa continua na tela e vê um aviso para tentar de novo: assim,
@@ -99,6 +151,19 @@ próprio em **Entrar no chat**, com uma usuária do Django.
 O chat envia apenas a pergunta e usa o cookie de sessão e o token CSRF do
 Django. A conversa fica na memória da tela. Sem nenhuma das duas variáveis,
 o Assistente abre a demonstração local.
+
+### Revisão e confirmação de comprovantes (S5-03 / #97)
+
+Use `VITE_COMPROVANTES_MODO=api` para enviar imagens ao Django, revisar
+os campos e confirmar a despesa. É necessária uma sessão válida no servidor.
+No fluxo atual, ela pode ser aberta pelo Assistente com `VITE_CHAT_MODO=api`
+ou pelo endpoint de login da API. Cadastre uma categoria de despesa para a
+usuária antes do teste. Com OCR indisponível, preencha a prévia manualmente.
+
+A confirmação usa o ID do comprovante para identificar reenvios. Se uma
+imagem já usada for enviada novamente, a tela pede confirmação explícita de
+que se trata de outra despesa. A tela de movimentações ainda usa o mock
+enquanto a integração da #91 estiver pendente.
 
 ## Decisões a confirmar
 
