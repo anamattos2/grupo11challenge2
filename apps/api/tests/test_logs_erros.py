@@ -14,7 +14,7 @@ from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import OperationalError
+from django.db import IntegrityError, OperationalError, transaction
 from django.test import Client, SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from PIL import Image
 
@@ -23,6 +23,7 @@ from comprovantes.models import Comprovante
 from config.observabilidade import (
     CABECALHO,
     FiltroSanitizador,
+    MENSAGEM_OMITIDA,
     PADRAO_CORRELATION_ID,
     TAMANHO_MAXIMO,
     sanitizar,
@@ -36,7 +37,7 @@ from financas.models import (
     Transacao,
 )
 
-LOGGERS = ("api", "chat", "comprovantes", "financas", "autenticacao")
+LOGGERS = ("api", "chat", "comprovantes", "financas", "autenticacao", "django.request")
 HOJE = date(2026, 11, 18)
 PERGUNTA = "Quanto gastei com despesas essenciais em outubro?"
 SEGREDO_INTERNO = "10.0.0.5"
@@ -118,6 +119,11 @@ class SanitizarTests(SimpleTestCase):
                 self.assertNotIn("IHDR", limpo)
                 self.assertLess(len(limpo), 120)
 
+    def test_traceback_longo_guarda_o_final(self):
+        texto = sanitizar("inicio " + "linha\n" * 5000 + "ValueError: fim", manter_final=True)
+        self.assertTrue(texto.startswith("[cortado] "))
+        self.assertTrue(texto.endswith("ValueError: fim"))
+
     def test_corta_mensagens_longas(self):
         limpo = sanitizar("palavra " * 2000)
 
@@ -149,6 +155,45 @@ class SanitizarTests(SimpleTestCase):
         self.assertIn("ValueError", texto)
         self.assertNotIn("Segredo123", texto)
         self.assertNotIn("tok-123456", texto)
+
+    def test_traceback_guarda_tipos_e_linhas_mas_nao_a_mensagem_das_excecoes(self):
+        # Montada aqui para que o texto não apareça na linha de código mostrada no traceback.
+        linha_do_banco = "(7, " + ", ".join(("Aluguel da Ana", "-150.75", "12345678909")) + ")"
+        detalhe = "Failing" + " row contains "
+
+        class Diagnostico:
+            sqlstate, constraint_name, table_name = "23514", "transacao_valor_positivo", "financas_transacao"
+
+        class ErroDoDriver(Exception):
+            diag = Diagnostico()
+
+        try:
+            try:
+                raise ErroDoDriver(detalhe + linha_do_banco)
+            except ErroDoDriver as causa:
+                raise IntegrityError(f"violates check constraint\nDETAIL:  {detalhe}{linha_do_banco}.") from causa
+        except IntegrityError:
+            registro = logging.LogRecord("api", logging.ERROR, __file__, 1, "erro inesperado", (),
+                                         exc_info=__import__("sys").exc_info())
+
+        FiltroSanitizador().filter(registro)
+        texto = logging.Formatter().format(registro)
+
+        self.assertIn("Traceback (most recent call last)", texto)
+        self.assertIn("direct cause", texto)
+        self.assertIn(f"django.db.utils.IntegrityError: {MENSAGEM_OMITIDA}", texto)
+        self.assertIn("sqlstate=23514 restricao=transacao_valor_positivo tabela=financas_transacao", texto)
+        for vazado in ("Aluguel", "150.75", "12345678909", "Failing row"):
+            self.assertNotIn(vazado, texto)
+
+    def test_remove_detalhes_de_linhas_do_postgresql_da_mensagem(self):
+        texto = sanitizar('violates check constraint "x"\nDETAIL:  Failing row contains (7, Aluguel, -1.00, 12345678909).'
+                          "\nKey (username)=(ana.silva) already exists.")
+        self.assertNotIn("Aluguel", texto)
+        self.assertNotIn("12345678909", texto)
+        self.assertNotIn("ana.silva", texto)
+        self.assertIn("DETAIL: [removido]", texto)
+        self.assertIn('violates check constraint "x"', texto)
 
 
 # --------------------------------------------------------------------------
@@ -400,6 +445,52 @@ class FalhasDaApiTests(TestCase):
 
         self.conferir_erro_seguro(resposta, 503, "banco_indisponivel", logs)
 
+    def test_violacao_de_restricao_no_banco_nao_vaza_a_linha_rejeitada(self):
+        categoria = Categoria.objects.create(usuaria=self.ana, nome="Moradia", tipo=TipoLancamento.DESPESA)
+
+        # Fora das linhas que aparecem no traceback: só a mensagem do banco poderia vazá-los.
+        descricao, valor = " ".join(("Aluguel", "12345678909")), -Decimal("150.75")
+
+        def gravar_linha_invalida(*args, **kwargs):
+            # Erro real do banco: no PostgreSQL, a mensagem traz "Failing row contains (...)".
+            with transaction.atomic():
+                Transacao.objects.create(usuaria=self.ana, categoria=categoria, tipo=TipoLancamento.DESPESA,
+                                         valor=valor, data=HOJE, descricao=descricao)
+
+        antes = contagens()
+        with capturar_logs() as logs, mock.patch("financas.consultas.calcular_cobertura",
+                                                 side_effect=gravar_linha_invalida):
+            resposta = self.cliente_ana.get("/api/reserva")
+
+        self.conferir_erro_seguro(resposta, 500, "erro_interno", logs)
+        self.assertIn(f"IntegrityError: {MENSAGEM_OMITIDA}", logs.getvalue())
+        for vazado in ("Aluguel", "150.75", "12345678909", "Failing row"):
+            self.assertNotIn(vazado, logs.getvalue())
+            self.assertNotIn(vazado, resposta.content.decode())
+        self.assertEqual(contagens(), antes)
+
+    @override_settings(DEBUG=True, SESSION_SAVE_EVERY_REQUEST=True)
+    def test_falha_ao_salvar_a_sessao_responde_503_em_json(self):
+        erro = OperationalError(f"could not connect to server at {SEGREDO_INTERNO} password=Segredo123")
+        with capturar_logs() as logs, mock.patch(
+                "django.contrib.sessions.backends.db.SessionStore.save", side_effect=erro):
+            resposta = self.cliente_ana.get("/api/transacoes")
+
+        self.assertEqual(resposta["Content-Type"], "application/json")
+        self.conferir_erro_seguro(resposta, 503, "banco_indisponivel", logs)
+        self.assertIn("falha ao salvar a sessao", logs.getvalue())
+        self.assertNotIn(SEGREDO_INTERNO, logs.getvalue())
+
+    @override_settings(DEBUG=True, SESSION_SAVE_EVERY_REQUEST=True)
+    def test_outra_falha_ao_salvar_a_sessao_responde_500_em_json(self):
+        with capturar_logs() as logs, mock.patch(
+                "django.contrib.sessions.backends.db.SessionStore.save",
+                side_effect=RuntimeError(f"falhou senha=Segredo123 {SEGREDO_INTERNO}")):
+            resposta = self.cliente_ana.get("/api/transacoes")
+
+        self.conferir_erro_seguro(resposta, 500, "erro_interno", logs)
+        self.assertNotIn(SEGREDO_INTERNO, logs.getvalue())
+
     def test_falha_ao_gravar_upload_nao_deixa_registro_nem_arquivo(self):
         antes = contagens()
         with capturar_logs() as logs, mock.patch(
@@ -471,4 +562,4 @@ class FalhasDaApiTests(TestCase):
         self.assertEqual(quebrada.status_code, 500)
         self.assertNotIn("Segredo123", quebrada.content.decode())
         self.assertNotIn("Segredo123", logs.getvalue())
-        self.assertIn("password=[removido]", logs.getvalue())
+        self.assertIn(f"RuntimeError: {MENSAGEM_OMITIDA}", logs.getvalue())

@@ -48,7 +48,8 @@ MIDDLEWARE = [
     # Primeiro: o ID de correlação vale para toda a requisição, inclusive erros (S6-03 / #101).
     "config.observabilidade.CorrelacaoMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    # SessionMiddleware com resposta JSON segura se salvar a sessão falhar (S6-03 / #101).
+    "config.observabilidade.SessaoSeguraMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -149,5 +150,9 @@ LOGGING = {
     "loggers": {
         nome: dict(_LOGGER_DO_PROJETO)
         for nome in ("api", "chat", "comprovantes", "financas", "autenticacao")
+    } | {
+        # Os erros que o próprio Django registra (ex.: django.request) também passam pela
+        # sanitização. Só ERROR: os avisos de 4xx continuam fora do log, como antes.
+        "django": {"handlers": ["console"], "level": "ERROR", "propagate": False},
     },
 }

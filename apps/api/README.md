@@ -143,9 +143,10 @@ estado, motivo e duração por etapa; nunca a pergunta nem a resposta).
 Toda resposta traz o cabeçalho `X-Correlation-ID`, o mesmo ID que aparece em
 todas as linhas de log da requisição, inclusive nas ferramentas usadas pelos
 agentes. Os logs passam por um filtro que remove senhas, tokens, CPF, cartões e
-imagens. Exceções não tratadas respondem 500 `erro_interno` e falhas do banco
-respondem 503 `banco_indisponivel`, sempre com `correlation_id` e sem detalhes
-internos. O nível dos logs vem de `LOG_LEVEL` (padrão `INFO`). Detalhes em
+imagens; o traceback guarda arquivos, linhas e tipos, nunca o texto das exceções.
+Exceções não tratadas respondem 500 `erro_interno` e falhas do banco respondem 503
+`banco_indisponivel`, sempre com `correlation_id` e sem detalhes internos, inclusive
+quando a falha acontece ao salvar a sessão. O nível dos logs vem de `LOG_LEVEL` (padrão `INFO`). Detalhes em
 [logs e erros](../../docs/arquitetura/logs-e-erros.md).
 
 ## Contrato OpenAPI

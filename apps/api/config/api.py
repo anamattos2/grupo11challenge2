@@ -13,7 +13,7 @@ from financas.api_consultas import consultas_router
 from financas.api_reserva import reserva_router
 from financas.api_transacoes import categorias_router, transacoes_router
 
-from .observabilidade import correlation_id_atual
+from .observabilidade import correlation_id_atual, resposta_de_erro
 
 logger = logging.getLogger("api")
 
@@ -30,18 +30,17 @@ api.add_router("/comprovantes", comprovantes_router)
 api.add_router("/chat", chat_router)
 
 
-def _erro_seguro(request, status: int, codigo: str, detail: str):
+def _erro_seguro(request, erro: Exception):
     correlation_id = getattr(request, "correlation_id", None) or correlation_id_atual()
-    return api.create_response(
-        request, {"codigo": codigo, "detail": detail, "correlation_id": correlation_id}, status=status)
+    status, corpo = resposta_de_erro(erro, correlation_id)
+    return api.create_response(request, corpo, status=status)
 
 
 def banco_indisponivel(request, erro: DatabaseError):
     """Banco fora do ar ou conexão perdida: 503 sem SQL nem mensagem do driver (S6-03 / #101)."""
     logger.error("banco indisponivel metodo=%s rota=%s erro=%s",
                  request.method, request.path, type(erro).__name__, exc_info=erro)
-    return _erro_seguro(request, 503, "banco_indisponivel",
-                        "O serviço está temporariamente indisponível. Tente de novo em instantes.")
+    return _erro_seguro(request, erro)
 
 
 api.add_exception_handler(OperationalError, banco_indisponivel)
@@ -57,9 +56,7 @@ def erro_inesperado(request, erro: Exception):
     """
     logger.error("erro inesperado metodo=%s rota=%s erro=%s",
                  request.method, request.path, type(erro).__name__, exc_info=erro)
-    return _erro_seguro(request, 500, "erro_interno",
-                        "Não foi possível concluir a operação. Se o problema continuar, "
-                        "informe o código de rastreio ao suporte.")
+    return _erro_seguro(request, erro)
 
 
 class HealthOut(Schema):

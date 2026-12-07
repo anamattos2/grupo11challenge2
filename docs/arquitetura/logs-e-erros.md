@@ -36,11 +36,26 @@ Duas barreiras garantem isso:
 1. O código só registra IDs, códigos, estados e durações.
 2. O filtro `FiltroSanitizador`, aplicado no handler `console`, troca por marcadores
    o que escapar (`[removido]`, `[imagem removida]`, `[bytes removidos]`,
-   `[conteudo removido]`, `[cpf removido]`, `[numero removido]`), inclusive no
-   traceback, e corta mensagens acima de 4000 caracteres.
+   `[conteudo removido]`, `[cpf removido]`, `[numero removido]`), remove as linhas
+   `DETAIL:`, `Failing row contains (...)` e `Key (...)=(...)` do PostgreSQL e corta
+   mensagens acima de 4000 caracteres.
+3. O traceback vai para o log sem o texto das exceções: ficam arquivos, linhas e
+   tipos, e a mensagem vira `[mensagem omitida]`. A mensagem de uma exceção é
+   conteúdo arbitrário; a do PostgreSQL, por exemplo, pode trazer a linha recusada
+   inteira (descrição, valor, CPF sem pontuação). Dos erros de banco ficam só o
+   SQLSTATE e os nomes da restrição e da tabela:
+
+   ```
+   psycopg.errors.CheckViolation: [mensagem omitida] (sqlstate=23514 restricao=transacao_valor_positivo tabela=financas_transacao)
+   ```
+
+   Tracebacks longos guardam os últimos 16000 caracteres, onde estão a chamada que
+   falhou e o tipo da exceção.
 
 O nível dos loggers do projeto (`api`, `chat`, `comprovantes`, `financas`,
-`autenticacao`) vem de `LOG_LEVEL` (padrão `INFO`).
+`autenticacao`) vem de `LOG_LEVEL` (padrão `INFO`). Os erros que o próprio Django
+registra (logger `django`, nível `ERROR`) passam pelo mesmo handler e pelos mesmos
+filtros.
 
 ## Erros da API
 
@@ -51,7 +66,14 @@ O nível dos loggers do projeto (`api`, `chat`, `comprovantes`, `financas`,
 | Qualquer outra exceção não tratada | 500 | `{"codigo": "erro_interno", "detail": "...", "correlation_id": "req-..."}` |
 
 O corpo de 500 e 503 nunca traz traceback, SQL ou mensagem interna, nem com
-`DEBUG=True`. O traceback vai só para o log, sanitizado.
+`DEBUG=True`. O traceback vai só para o log, sanitizado e sem as mensagens das
+exceções.
+
+A sessão é salva depois da rota, fora dos handlers do Django Ninja. Por isso o
+`SessionMiddleware` padrão foi trocado por `config.observabilidade.SessaoSeguraMiddleware`:
+se salvar a sessão falhar, a resposta é a mesma JSON segura (503
+`banco_indisponivel` para banco fora do ar, 500 `erro_interno` para o resto), em
+vez do 500 em HTML do Django.
 
 ## Falhas cobertas por teste
 
@@ -66,6 +88,9 @@ que nenhum dado foi alterado:
 | Cálculo falha na ferramenta do agente | Chat responde 200 sem `respondida` |
 | Cálculo falha na rota (`GET /api/reserva`) | 500 `erro_interno`, dados intactos |
 | Banco fora do ar | 503 `banco_indisponivel` |
+| Banco recusa a linha (restrição violada) | 500 `erro_interno`; a linha recusada não aparece no log |
+| Banco fora do ar ao salvar a sessão (`DEBUG=True`) | 503 `banco_indisponivel` em JSON, sem detalhes |
+| Outra falha ao salvar a sessão | 500 `erro_interno` em JSON |
 | Upload: falha ao gravar o arquivo | 500, sem registro nem arquivo |
 | Upload: falha ao salvar o registro | 503, arquivo removido |
 | Autorização: outra usuária tenta excluir ou ler | 404 ou 401, dados intactos |
