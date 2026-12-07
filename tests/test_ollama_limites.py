@@ -81,3 +81,34 @@ class LimitesOllamaTests(unittest.TestCase):
             time.sleep(0.01)
         self.assertEqual(limite.em_andamento, 0)
         self.assertEqual(cancelada, [True])
+
+
+class MargemDaReservaPorRegrasTests(unittest.TestCase):
+    """#103: um LLM lento não pode impedir a resposta por regras dentro da etapa."""
+
+    def test_llm_que_usa_todo_o_orcamento_ainda_deixa_tempo_para_as_regras(self):
+        from finance_ai.agents.prazos import LimiteChamadas, executar_com_prazo, tempo_restante_ollama
+
+        def etapa_com_llm_lento():
+            try:
+                time.sleep(tempo_restante_ollama(40))  # o LLM gasta todo o orçamento
+                raise TimeoutError("LLM cortado")
+            except TimeoutError:
+                return "plano por regras"
+
+        self.assertEqual(executar_com_prazo(etapa_com_llm_lento, 0.5, LimiteChamadas(1)), "plano por regras")
+
+    def test_margem_e_limitada(self):
+        from finance_ai.agents.prazos import margem_reserva
+
+        self.assertAlmostEqual(margem_reserva(1), 0.2)
+        self.assertEqual(margem_reserva(90), 2.0)
+
+    def test_etapas_aninhadas_usam_o_menor_prazo_do_llm(self):
+        from finance_ai.agents.prazos import LimiteChamadas, executar_com_prazo, tempo_restante_ollama
+
+        limite = LimiteChamadas(2)
+        restante = executar_com_prazo(
+            lambda: executar_com_prazo(lambda: tempo_restante_ollama(40), 10, limite), 1, limite)
+        self.assertLessEqual(restante, 0.8)
+

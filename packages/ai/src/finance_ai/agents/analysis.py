@@ -46,7 +46,7 @@ from .contratos import (
     SaidaAnalise,
 )
 from .fixtures import normalizar
-from .planejador import PlanejadorPorRegras
+from .planejador import PlanejadorPorRegras, registrar_reserva_llm
 from .redacao import Rascunho, comparar, formatar_valor, materializar_todos, rotulo_periodo
 
 MAX_AFIRMACOES = 5
@@ -527,11 +527,13 @@ class RedatorLLM:
         try:
             saida = self.cadeia.invoke(_prompt_redator(entrada, diag))
             saida = saida if isinstance(saida, RascunhosLLM) else RascunhosLLM.model_validate(saida)
-        except Exception:  # noqa: BLE001 - Ollama fora do ar, JSON inválido, timeout...
+        except Exception as erro:  # noqa: BLE001 - Ollama fora do ar, JSON inválido, timeout...
             self.ultimo_motivo_reserva = "modelo indisponível ou saída inválida"
+            registrar_reserva_llm("analysis", "modelo_indisponivel_ou_saida_invalida", erro)
             return self.reserva.redigir(entrada, diag)
         if not saida.afirmacoes:
             self.ultimo_motivo_reserva = "modelo não redigiu afirmações"
+            registrar_reserva_llm("analysis", "sem_afirmacoes")
             return self.reserva.redigir(entrada, diag)
         return [Rascunho(r.natureza, r.texto, tuple(r.evidencias_ids)) for r in saida.afirmacoes]
 

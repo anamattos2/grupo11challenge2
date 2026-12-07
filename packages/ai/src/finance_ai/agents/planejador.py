@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+import logging
 import os
 import re
 from typing import Protocol
@@ -134,6 +135,21 @@ PROMPT_PLANEJADOR = ChatPromptTemplate.from_messages([
 ])
 
 
+logger = logging.getLogger("finance_ai.agents")
+
+
+def registrar_reserva_llm(etapa: str, motivo: str, erro: BaseException | None = None) -> None:
+    """Registra que a etapa trocou o LLM pelas regras.
+
+    Só etapa, motivo e o tipo da exceção: nunca pergunta, resposta, valores ou a
+    mensagem do erro (que pode trazer conteúdo). O ID de correlação entra pelo
+    filtro de log da API, porque o contexto é copiado para a thread do agente.
+    """
+    nivel = logging.WARNING if erro is not None else logging.INFO
+    logger.log(nivel, "llm_reserva etapa=%s motivo=%s erro=%s",
+               etapa, motivo, type(erro).__name__ if erro is not None else "-")
+
+
 class PlanejadorLLM:
     """Usa um chat model com ``bind_tools`` para escolher as ferramentas.
 
@@ -151,9 +167,11 @@ class PlanejadorLLM:
     def planejar(self, pergunta: str, data_referencia: date) -> Plano:
         try:
             resposta = self.cadeia.invoke({"pergunta": pergunta, "data_referencia": data_referencia.isoformat()})
-        except Exception:  # noqa: BLE001 - Ollama fora do ar, timeout, modelo ausente...
+        except Exception as erro:  # noqa: BLE001 - Ollama fora do ar, timeout, modelo ausente...
+            registrar_reserva_llm("planejador", "modelo_indisponivel", erro)
             return self._reserva(pergunta, data_referencia, "Modelo indisponível; plano feito por regras.")
         if not resposta.tool_calls:
+            registrar_reserva_llm("planejador", "sem_ferramentas")
             return self._reserva(pergunta, data_referencia, "Modelo não pediu ferramentas; plano feito por regras.")
         chamadas = []
         for tool_call in resposta.tool_calls:
