@@ -26,6 +26,7 @@ latência. A conclusão da issue depende da revisão e integração dos PRs.
 - [Arquitetura inicial e responsabilidades](docs/arquitetura/arquitetura-inicial.md)
 - [Ambiente de desenvolvimento e organização do monorepositório](docs/desenvolvimento/ambiente.md)
 - [Instalação do backend: Docker, PostgreSQL e Django](docs/desenvolvimento/instalacao-backend.md)
+- [Ambiente integrado para desenvolvimento local (API e web no host)](docs/desenvolvimento/ambiente-integrado.md); para a demonstração, use o [guia de execução integrada](docs/desenvolvimento/aplicacao-integrada.md)
 - [Experimentos RAG preservados](experiments/rag/README.md)
 - [Issue #55 — BASE-01](https://github.com/anamattos2/grupo11challenge2/issues/55)
 

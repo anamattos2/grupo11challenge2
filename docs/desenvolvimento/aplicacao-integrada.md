@@ -4,6 +4,9 @@ Execução local para a Residência em IA. O ambiente conecta a interface aos
 dados declarados no Django/PostgreSQL e oferece o preparo de Chroma, Ollama,
 quatro agentes, memória de sessão e OCR. Não acessa sistemas bancários.
 
+Para desenvolver com recarga automática (API e web rodando no host, só o banco
+em Docker), use o [ambiente integrado para desenvolvimento local](ambiente-integrado.md).
+
 O roteiro foi validado historicamente com serviços reais e dados fictícios.
 Os PRs #176 e #177 já estão na `main`, incluindo #101 (logs e erros) e #94
 (PWA/offline). A #102 permanece aberta para aceite final: falta revalidar
