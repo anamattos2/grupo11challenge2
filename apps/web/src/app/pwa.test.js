@@ -14,17 +14,18 @@ function iniciarWorker() {
     const self = {
         addEventListener: (nome, handler) => handlers.set(nome, handler),
         clients: { claim: vi.fn() },
+        skipWaiting: vi.fn(),
         location: { origin: "https://app.exemplo" },
     };
     const fetch = vi.fn();
     const sw = readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8");
     runInNewContext(sw, { self, caches, fetch, URL, Response });
-    return { handlers, caches, cache, fetch, pagina };
+    return { handlers, caches, cache, fetch, pagina, self };
 }
 
 describe("cache público da PWA", () => {
     it("instala somente a página pública offline e limpa caches antigos do app", async () => {
-        const { handlers, caches, cache } = iniciarWorker();
+        const { handlers, caches, cache, self } = iniciarWorker();
         for (const evento of ["install", "activate"]) {
             const waitUntil = vi.fn();
             handlers.get(evento)({ waitUntil });
@@ -32,6 +33,9 @@ describe("cache público da PWA", () => {
         }
         expect(cache.add.mock.calls).toEqual([["/offline.html"]]);
         expect(caches.delete.mock.calls).toEqual([["contacomela-interface-v15"]]);
+        // A versão nova assume sem esperar as abas fecharem, para a v15 parar de servir o app shell.
+        expect(self.skipWaiting).toHaveBeenCalledOnce();
+        expect(self.clients.claim).toHaveBeenCalledOnce();
     });
 
     it.each([

@@ -5,6 +5,9 @@ const PAGINA_OFFLINE = "/offline.html";
 
 self.addEventListener("install", (evento) => {
     evento.waitUntil(caches.open(CACHE).then((cache) => cache.add(PAGINA_OFFLINE)));
+    // Assume logo, sem esperar as abas fecharem: versões antigas guardavam o app
+    // shell e não podem continuar servindo navegações offline.
+    self.skipWaiting();
 });
 
 self.addEventListener("activate", (evento) => {

@@ -126,18 +126,27 @@ navegador. O manifesto define escopo na raiz, abertura em janela própria e
   página. Requisições à API, gravações, respostas do chat e comprovantes não
   passam pelo cache da PWA. A ativação remove versões antigas do cache com o
   prefixo `contacomela-interface-`.
-- **Offline.** Quando a conexão cai com o app aberto, as telas e os formulários
-  saem de exibição. O cliente local rejeita operações offline e descarta as
-  operações pendentes interrompidas pela perda de conexão. Não há fila nem
-  reenvio automático ao reconectar. Uma nova tentativa exige ação explícita.
+- **Offline.** Quando a conexão cai com o app aberto, a tela sem conexão
+  cobre o app. As telas continuam montadas, ocultas e inertes, para que uma
+  queda curta não apague formulários em andamento. No modo de demonstração, o
+  cliente local rejeita operações offline e descarta as operações pendentes
+  interrompidas pela perda de conexão. No modo servidor, uma requisição que já
+  saiu pode ser gravada pelo servidor mesmo que a conexão caia em seguida.
+  Não há fila nem reenvio automático ao reconectar. Uma nova tentativa exige
+  ação explícita.
 - **Logout.** Encerrar a sessão remove seu marcador do `sessionStorage` e
-  descarta dados de demonstração, prévias, histórico e operações pendentes da
-  sessão em memória, inclusive se a pessoa sair pela tela offline. A página
-  offline pública pode permanecer no cache. O tema fica salvo como preferência
-  de interface. A revogação da futura sessão autenticada do servidor depende da
-  integração da #90 e exige conexão.
+  descarta dados de demonstração (inclusive perfil e contas), prévias,
+  histórico do chat e operações pendentes da sessão em memória. Offline, o
+  botão "Encerrar sessão local" só aparece quando a sessão é puramente local.
+  Com sessão no servidor (`VITE_API_MODO=api` ou `VITE_CHAT_MODO=api`), sair
+  exige conexão, porque o cookie precisa ser revogado no servidor; a tela
+  offline pede para reconectar. A página offline pública pode permanecer no
+  cache. O tema fica salvo como preferência de interface.
+- **Atualização.** Uma versão nova do service worker assume logo
+  (`skipWaiting` + `clients.claim`), sem esperar as janelas instaladas
+  fecharem, e apaga os caches antigos.
 
-A validação da FE-06 passou com `npm test` (39 testes) e `npm run build`.
+A validação da FE-06 passou com `npm test` (70 testes) e `npm run build`.
 No Chrome, foram conferidos a elegibilidade para instalação, o service
 worker ativo, a página pública em uma navegação sem rede, o bloqueio das
 telas abertas e o encerramento da sessão local offline.

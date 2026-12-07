@@ -70,6 +70,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
     const limpar = useCallback(() => {
         api.iniciarSessao(null);
+        memoriaDemonstracao.reiniciar(false);
         gravarModo(null);
         setModo(null);
         setUsuaria(null);
