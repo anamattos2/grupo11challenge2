@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BriefcaseBusiness, FlaskConical, LayoutDashboard, LogOut, MessageCircleQuestion, Moon, Sun, Target, UserRound, WifiOff } from "lucide-react";
+import { ArrowLeftRight, BriefcaseBusiness, FlaskConical, LayoutDashboard, LogOut, MessageCircleQuestion, Moon, Sun, Target, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { chatIntegrado, sairDoChat } from "../api/chat";
@@ -23,20 +23,6 @@ const CENARIOS: { valor: Cenario; rotulo: string }[] = [
     { valor: "vazio", rotulo: "Vazio" },
     { valor: "erro", rotulo: "Erro" },
 ];
-
-function useConexao(): boolean {
-    const [online, setOnline] = useState(navigator.onLine);
-    useEffect(() => {
-        const atualizar = () => setOnline(navigator.onLine);
-        window.addEventListener("online", atualizar);
-        window.addEventListener("offline", atualizar);
-        return () => {
-            window.removeEventListener("online", atualizar);
-            window.removeEventListener("offline", atualizar);
-        };
-    }, []);
-    return online;
-}
 
 function BarraDemonstracao() {
     const { cenario, mudarCenario } = useSessao();
@@ -63,7 +49,6 @@ function BarraDemonstracao() {
 export function Layout() {
     const { sair, cenario, perfil } = useSessao();
     const { tema, alternar } = useTema();
-    const online = useConexao();
     const [saindo, setSaindo] = useState(false);
     const [erroSaida, setErroSaida] = useState(false);
     const navegar = useNavigate();
@@ -140,12 +125,6 @@ export function Layout() {
                 </header>
                 <BarraDemonstracao />
                 {erroSaida && <Alerta tom="erro" titulo="Não foi possível encerrar a sessão">Confira a conexão e tente sair novamente.</Alerta>}
-                {!online && (
-                    <div className="faixa-offline" role="status">
-                        <WifiOff size={16} aria-hidden />
-                        Você está sem conexão. Nada será salvo até a conexão voltar.
-                    </div>
-                )}
                 <main id="conteudo" ref={principal} tabIndex={-1} className="conteudo">
                     <Outlet key={cenario} />
                 </main>

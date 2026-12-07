@@ -20,7 +20,6 @@
 .barra-demo__texto svg { flex: none; margin-top: 2px; }
 .barra-demo__cenario { display: inline-flex; align-items: center; gap: var(--espaco-2); font-weight: 600; }
 .barra-demo select { min-height: 32px; padding: 0 var(--espaco-2); border: 1px solid currentColor; border-radius: var(--raio-sm); background: var(--cor-superficie); color: var(--cor-texto); }
-.faixa-offline { display: flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-2) var(--espaco-4); background: var(--cor-erro-fundo); color: var(--cor-erro); font-size: var(--texto-sm); font-weight: 600; }
 
 .cabecalho { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--espaco-4); flex-wrap: wrap; margin-bottom: var(--espaco-5); }
 .cabecalho__descricao { margin-top: var(--espaco-2); }
@@ -229,6 +228,9 @@
 }
 .comecar { min-height: 100dvh; }
 .comecar__topo { padding: var(--espaco-4); }
+/* Tela offline: diálogo modal em tela cheia, acima de qualquer diálogo aberto. */
+.sem-conexao { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--cor-fundo); color: var(--cor-texto); }
+.sem-conexao::backdrop { background: var(--cor-fundo); }
 .comecar__corpo { width: min(600px, 100%); margin: 0 auto; padding: var(--espaco-3) var(--espaco-4) var(--espaco-7); }
 .comecar__form { display: grid; gap: var(--espaco-4); }
 .comecar__form h1 { font-size: var(--texto-2xl); }

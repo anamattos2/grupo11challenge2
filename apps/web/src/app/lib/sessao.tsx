@@ -69,7 +69,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     const [mensagens, setMensagens] = useState<MensagemChat[]>([]);
 
     const limpar = useCallback(() => {
-        api.iniciarSessao("demonstracao");
+        api.iniciarSessao(null);
+        memoriaDemonstracao.reiniciar(false);
         gravarModo(null);
         setModo(null);
         setUsuaria(null);
