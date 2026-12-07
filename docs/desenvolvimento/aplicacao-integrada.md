@@ -75,6 +75,10 @@ A senha `DEMO_PASSWORD` é repassada apenas ao contêiner temporário da carga.
 aquecer embeddings enquanto migrações ou carga executam. A API interativa
 usa obrigatoriamente `CHAT_MODO=integrado`, banco da sessão, Chroma e o LLM
 configurado; não há troca automática para mocks quando um serviço falha.
+O plano B de demonstração do #175 pode selecionar `CHAT_MODO=fixtures`
+explicitamente, mas usa dados fictícios e não comprova a integração com
+PostgreSQL, Chroma ou Ollama. Não é evidência de aceite da #102. O fallback
+por regras dentro do modo integrado é distinto de trocar para fixtures.
 
 O índice usa somente páginas já aprovadas em `knowledge/catalogo.json`,
 sem `--academic-local`. Fontes sem aprovação continuam excluídas. PDFs
@@ -180,7 +184,7 @@ Mudanças no código ou catálogo exigem novo build. Mudanças no catálogo tamb
 exigem executar `preparar-indice` com a API parada, pois o banco Chroma é persistente local e
 não deve ser reconstruído por outro processo enquanto o chat o utiliza.
 
-## Evidências do aceite local — 07/12/2026
+## Rastros históricos (anteriores ao #177, sem SHA) — 07/12/2026
 
 [Rastros e resultados em JSON](evidencias-integracao-102.json), sem credenciais
 nem conteúdo de contas reais.
@@ -195,7 +199,7 @@ O Docker estava configurado com cerca de 8 GB de memória. O modelo 7B não
 carregou nesse perfil; o 3B carregou e respondeu. Não há garantia de desempenho
 em outro hardware.
 
-### Integração real
+### Integração real histórica
 
 - Imagens API/web construídas; migrações e carga `demo102` executadas no
   PostgreSQL. `pip check` sem conflitos, `/api/health` com banco `ok`.
@@ -221,7 +225,7 @@ em outro hardware.
   oferece logout local enganoso. Cache contém somente `/offline.html`.
   Logout online revoga a sessão; `/api/auth/me` retorna 401 depois dele.
 
-### Reprodução do README
+### Reprodução histórica do README
 
 Executado em projeto separado, `grupo11-repro102`, com banco, índice e volumes
 novos, credenciais fictícias próprias e porta 8081. As imagens foram construídas
@@ -283,8 +287,10 @@ em perguntas conceituais, não repete frases idênticas e considera as formas
 a inspeção de instruções vê o trecho inteiro, inclusive partes descartadas.
 O índice e os contratos não foram alterados por essa melhoria.
 
-Os prazos agora foram respeitados no perfil testado, mas respostas de cerca de
-um minuto ainda são lentas. Otimizações de latência, síntese mais natural e
+Na execução histórica anterior ao #177, as somas das etapas ficaram abaixo
+dos prazos configurados (68,6 s e 69,0 s); isso não valida o cancelamento
+por prazo total do código atual. Respostas de cerca de um minuto ainda são
+lentas. Otimizações de latência, síntese mais natural e
 apresentação de citações distintas da mesma página continuam como melhorias.
 A instalação gráfica da PWA fora do navegador de testes deve ser conferida na
 máquina da apresentação. O ambiente usa servidor Django de desenvolvimento,
@@ -303,11 +309,13 @@ Antes de encerrar a #102, no ambiente Docker isolado, registre `git rev-parse HE
 
 ## Consolidação da regressão após os merges (07/12/2026)
 
-O CI [#121](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893906291),
+A referência principal é o CI #123 (primeira tentativa). O CI [#121](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893906291),
 [#122](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893949883) e
 [#123](https://github.com/anamattos2/grupo11challenge2/actions/runs/47895888717) foi aprovado no
 commit `f3e2a18bdbb2ac6fbdca08c7c666761797c47e6a` do PR #177. O #122 passou após reexecução do job que
-falhou por timeout de download de onnxruntime; não houve mudança de código
+falhou na tentativa 1, no job `python-and-notebooks`, por timeout no download
+de onnxruntime (`TimeoutError: The read operation timed out`); a tentativa 2
+foi aprovada e não houve mudança de código
 para a reexecução. A comparação do commit testado com a main
 `d4e3332dc34ee696617835929b8880cbc5f9a237` retornou zero arquivos alterados. Isso vincula a regressão à
 árvore integrada, sem alegar uma nova execução diretamente na main.
@@ -331,9 +339,9 @@ não foi medida.
 
 | Critério | Evidência | Situação |
 |---|---|---|
-| Web, chat, RAG, vetor, LLM, quatro agentes e memória integrados | PRs #176/#177; rastros históricos; CI #123 | Implementado; revalidação real pendente |
-| README permite subir ambiente, banco, índice e dados fictícios | Seções 1–3; reprodução histórica com volumes novos e cache de imagens; CI Compose | Atendido com ressalva de reprodução histórica |
-| Demonstração de cadastro, reserva com fontes, comprovante confirmado e falhas seguras sem integração bancária | Rastros históricos, roteiro manual e regressão automatizada | Revalidação integrada pendente |
+| Web, chat, RAG, vetor, LLM, quatro agentes e memória integrados | PRs #176/#177; rastros históricos; CI #123 | Revalidação real pendente |
+| README permite subir ambiente, banco, índice e dados fictícios | Seções 1–3; reprodução histórica com volumes novos e cache de imagens; CI Compose | Revalidação real pendente |
+| Demonstração de cadastro, reserva com fontes, comprovante confirmado e falhas seguras sem integração bancária | Rastros históricos, roteiro manual e regressão automatizada | Revalidação real pendente |
 
 ### Registro a preencher com execução real
 
