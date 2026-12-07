@@ -162,7 +162,8 @@ LOGGING = {
     },
     "loggers": {
         nome: dict(_LOGGER_DO_PROJETO)
-        for nome in ("api", "chat", "comprovantes", "financas", "autenticacao")
+        # finance_ai: avisos de troca do LLM pelas regras (#103), com o mesmo ID e filtro.
+        for nome in ("api", "chat", "comprovantes", "financas", "autenticacao", "finance_ai")
     } | {
         # Os erros que o próprio Django registra (ex.: django.request) também passam pela
         # sanitização. Só ERROR: os avisos de 4xx continuam fora do log, como antes.

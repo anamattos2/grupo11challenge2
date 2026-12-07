@@ -372,6 +372,23 @@ class FalhasDaIATests(TransactionTestCase):
         self.assertIn(dados["estado"], ("respondida", "abstencao", "pedido_complemento", "falha"))
         self.assertTrue(dados["texto"])
 
+    def test_llm_fora_do_ar_deixa_aviso_com_o_id_da_requisicao(self):
+        pergunta = "Quanto gastei com despesas essenciais em outubro?"
+        with mock.patch.object(servico, "_modelo_llm", return_value=ModeloForaDoAr()), \
+             capturar_logs() as logs:
+            resposta = self.cliente.post("/api/chat/perguntas", {"pergunta": pergunta},
+                                         content_type="application/json")
+
+        avisos = [linha for linha in logs.getvalue().splitlines() if "llm_reserva" in linha]
+        self.assertTrue(avisos, "a troca do LLM pelas regras precisa aparecer no log")
+        self.assertTrue(all("WARNING finance_ai.agents" in linha for linha in avisos))
+        self.assertTrue(all(f"[{resposta[CABECALHO]}]" in linha for linha in avisos))
+        self.assertIn("etapa=planejador motivo=modelo_indisponivel", avisos[0])
+        for linha in avisos:
+            self.assertNotIn(pergunta, linha)
+            self.assertNotIn("1234", linha)
+            self.assertNotIn(SEGREDO_INTERNO, linha)
+
     def test_indice_vetorial_fora_do_ar_nao_derruba_o_chat(self):
         from finance_ai.agents.ferramentas import RetrieverChroma
 

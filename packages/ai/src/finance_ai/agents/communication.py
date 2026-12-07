@@ -49,6 +49,7 @@ from typing import Callable
 from pydantic import ValidationError
 
 from .contratos import EntradaComunicacao, Paragrafo, SaidaComunicacao
+from .planejador import registrar_reserva_llm
 from .fluxo import LIMITE_PADRAO, inconsistencias_comunicacao
 from .texto import cobertura, curto, sentido_invertido
 
@@ -182,9 +183,11 @@ class CommunicationAgent:
             saida = SaidaComunicacao(paragrafos=bruto["paragrafos"], limites=limites_resposta)
         except (ValueError, TypeError, KeyError, ValidationError) as erro:
             self.ultimo_descarte = [f"redação inválida: {type(erro).__name__}"]
+            registrar_reserva_llm("communication", "redacao_invalida", erro)
             return None
         except Exception as erro:  # noqa: BLE001 - falha do redator nunca derruba a resposta
             self.ultimo_descarte = [f"redator falhou: {type(erro).__name__}"]
+            registrar_reserva_llm("communication", "redator_indisponivel", erro)
             return None
         problemas = problemas_redacao(entrada, saida)
         if problemas:

@@ -293,10 +293,20 @@ class CommunicationTest(unittest.TestCase):
             "json inválido": (lambda p: "não é json", "redação inválida"),
             "redator quebra": (lambda p: (_ for _ in ()).throw(RuntimeError("offline")), "redator falhou"),
         }
+        # Falhas do redator (exceções) ficam no log; recusas de conteúdo ficam só no descarte.
+        avisos = {"json inválido": "motivo=redacao_invalida erro=JSONDecodeError",
+                  "redator quebra": "motivo=redator_indisponivel erro=RuntimeError"}
         for nome, (redator, motivo) in casos.items():
             with self.subTest(nome):
                 agente = CommunicationAgent(redator=redator)
-                saida = agente(self.entrada())
+                if nome in avisos:
+                    with self.assertLogs("finance_ai.agents", "WARNING") as logs:
+                        saida = agente(self.entrada())
+                    self.assertEqual(len(logs.output), 1)
+                    self.assertIn(f"etapa=communication {avisos[nome]}", logs.output[0])
+                    self.assertNotIn("offline", logs.output[0])
+                else:
+                    saida = agente(self.entrada())
                 self.assertEqual(saida.paragrafos[0].texto, TEXTO_A1)
                 self.assertEqual(saida.paragrafos[1].texto, self.base.analise.afirmacoes[1].texto)
                 self.assertTrue(any(motivo in problema for problema in agente.ultimo_descarte),
