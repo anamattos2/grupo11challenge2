@@ -7,6 +7,7 @@ sockets do Python; por isso o bloqueio não afeta o banco do projeto, mas
 pega qualquer chamada HTTP feita pelo Python (bancos, Open Finance, Ollama).
 """
 import json
+import os
 import re
 import socket
 from contextlib import contextmanager
@@ -33,9 +34,23 @@ CAMPO_BANCARIO = re.compile(
 SDK_BANCARIO = re.compile(r"pluggy|belvo|plaid|open-?finance|openbanking|truelayer|yapily", re.IGNORECASE)
 
 
+# Variáveis que fazem urllib, httpx e requests passarem por um proxy.
+VARIAVEIS_PROXY = ("http_proxy", "https_proxy", "all_proxy", "no_proxy")
+
+
+def ambiente_sem_proxy():
+    """Cópia do ambiente sem proxy, em minúsculas e maiúsculas.
+
+    Com proxy configurado, a conexão iria ao proxy e não ao destino: um proxy
+    remoto faria o bloqueio registrar o host errado, e um proxy local (127.0.0.1)
+    nem seria bloqueado, abrindo uma saída para a rede externa.
+    """
+    return {nome: valor for nome, valor in os.environ.items() if nome.lower() not in VARIAVEIS_PROXY}
+
+
 @contextmanager
 def rede_externa_bloqueada():
-    """Recusa conexões e resoluções de nome que não sejam locais."""
+    """Recusa conexões e resoluções de nome que não sejam locais, sem passar por proxy."""
     tentativas = []
     locais = {"localhost", "127.0.0.1", "::1"}
     conectar = socket.socket.connect
@@ -56,7 +71,8 @@ def rede_externa_bloqueada():
             raise socket.gaierror("rede externa bloqueada no teste")
         return resolver(host, *args, **kwargs)
 
-    with mock.patch.object(socket.socket, "connect", conectar_local), \
+    with mock.patch.dict(os.environ, ambiente_sem_proxy(), clear=True), \
+         mock.patch.object(socket.socket, "connect", conectar_local), \
          mock.patch.object(socket, "getaddrinfo", resolver_local):
         yield tentativas
 
@@ -68,9 +84,22 @@ class BloqueioDeRedeTests(TestCase):
         import urllib.request
 
         with rede_externa_bloqueada() as tentativas:
+            # Opener novo: o padrão do urlopen fica em cache com os proxies da 1ª chamada.
             with self.assertRaises(OSError):
-                urllib.request.urlopen("https://api.banco-ficticio.example/contas", timeout=1)
+                urllib.request.build_opener().open("https://api.banco-ficticio.example/contas", timeout=1)
         self.assertEqual(tentativas, ["api.banco-ficticio.example"])
+
+    def test_proxy_do_ambiente_nao_desvia_nem_abre_saida(self):
+        import urllib.request
+
+        for proxy in ("http://proxy.corp.example:3128", "http://127.0.0.1:3128"):
+            variaveis = {nome: proxy for nome in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy")}
+            with self.subTest(proxy=proxy), mock.patch.dict(os.environ, variaveis):
+                with rede_externa_bloqueada() as tentativas:
+                    with self.assertRaises(OSError):
+                        urllib.request.build_opener().open("https://api.banco-ficticio.example/contas", timeout=1)
+                self.assertEqual(tentativas, ["api.banco-ficticio.example"])
+                self.assertEqual(os.environ["HTTPS_PROXY"], proxy, "o ambiente volta ao normal depois")
 
     def test_bloqueia_conexao_direta_por_ip(self):
         with rede_externa_bloqueada() as tentativas:
