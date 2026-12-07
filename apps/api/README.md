@@ -122,10 +122,19 @@ Exige `pip install --editable './packages/ai[agents]'` (ver o guia de instalaç�
 | `CHAT_CHROMA_COLECAO` | vazio | Nome da coleção do índice (obrigatória no modo `integrado`) |
 | `CHAT_CATALOGO` | `knowledge/catalogo.json` | Catálogo com os títulos dos documentos citados |
 | `CHAT_OLLAMA_MODELO` | vazio | Modelo do Ollama para planejar e redigir (por exemplo `qwen2.5:7b`). Vazio: só regras. Só vale com `CHAT_MODO=integrado`; em `fixtures` é ignorado. `OLLAMA_BASE_URL` indica o servidor |
+| `OLLAMA_NUM_PREDICT` | `384` | Máximo de tokens gerados por chamada (inteiro de 1 a 2048) |
+| `OLLAMA_REQUEST_TIMEOUT` | `40` | Limite total por chamada em segundos (maior que 0 e até 300), reduzido ao tempo restante da etapa quando executada no grafo |
 | `CHAT_PRAZO_TOTAL`, `CHAT_PRAZO_AGENTE` | prazos padrão | Segundos de cada agente e do fluxo todo (ver [orquestrador](../../docs/arquitetura/agentes/orquestrador.md)) |
 | `CHAT_MEMORIA_ITENS` | `5` | Turnos lembrados por conversa (teto 5; `0` desliga a memória) |
 | `CHAT_MEMORIA_CARACTERES` | `500` | Tamanho máximo de cada turno lembrado (teto 500) |
 | `CHAT_MEMORIA_INATIVIDADE` | `30` | Minutos sem perguntas até a conversa recomeçar vazia |
+
+As duas variáveis do Ollama são validadas na inicialização da API. Os scripts
+`avaliar_analysis.py` e `avaliar_research.py` também usam esses limites;
+para comparar avaliações, registre modelo e orçamento, e configure um limite
+maior explicitamente se necessário (por exemplo, `OLLAMA_NUM_PREDICT=1024`).
+Saídas truncadas podem afetar a pontuação; não compare resultados com limites
+diferentes como se fossem equivalentes.
 
 A memória do chat fica na sessão. Sessões vencidas e memória expirada saem do
 banco com o comando abaixo, que deve rodar a cada 15 minutos na implantação

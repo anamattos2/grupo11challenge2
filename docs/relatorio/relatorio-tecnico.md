@@ -1,8 +1,9 @@
 # Relatório técnico — ContaComEla (S7-02 / #104)
 
 Desafio 02 · Grupo 11 · Residência em Inteligência Artificial. Estado verificado
-em 07/12/2026 contra a `main` (commit `404aed8`). Todos os dados de teste e de
-avaliação são fictícios.
+em 07/12/2026 contra a `main` (commit `d4e3332`). Os resultados de CI abaixo
+referem-se ao commit `f3e2a18`, integrado nessa versão sem diferença de
+arquivos. Todos os dados de teste e de avaliação são fictícios.
 
 A rastreabilidade requisito a requisito (issue, PR e evidência de RF01–RF20 e
 RNF01–RNF11) está na [matriz de evidências](matriz-evidencias.md). Este
@@ -16,14 +17,17 @@ carreira, com foco na reserva de emergência. A usuária registra contas,
 receitas, despesas e a reserva, envia fotos de comprovantes para leitura por
 OCR e faz perguntas a um assistente. O assistente é um fluxo de quatro agentes
 (Research, Analysis, Validation e Communication) que só entrega afirmações
-conferidas contra os dados da usuária ou contra um corpus de 20 documentos
-públicos de educação financeira, sempre com a fonte.
+conferidas contra evidências financeiras ou documentais, com fontes nas
+respostas fundamentadas. O ambiente padrão usa dados fictícios; o integrado
+consulta os registros autorizados da usuária e o índice de páginas aprovadas.
+O catálogo identifica 20 PDFs, mas não implica que todos estejam autorizados
+ou presentes no índice da demonstração.
 
 ## 2. Arquitetura
 
 | Camada | Responsabilidade | Onde está |
 |---|---|---|
-| Interface (PWA) | Telas de conta, perfil, contas, movimentações, painel, reserva, comprovante e assistente; sessão do servidor com `VITE_API_MODO=api` | `apps/web` |
+| Interface (PWA) | Telas de conta, perfil, contas, movimentações, painel, reserva, comprovante e assistente; sessão do servidor com `VITE_API_MODO=api`; manifesto, service worker, instalação e bloqueio offline | `apps/web` |
 | API | Autenticação por sessão e CSRF, finanças, reserva, comprovantes, chat, memória, logs e erros | `apps/api` |
 | Pacote de IA | Pipeline RAG, contratos e agentes, orquestrador | `packages/ai/src/finance_ai` |
 | Dados | PostgreSQL (dados e sessões), Chroma (vetores), pasta de comprovantes com expiração | `infra/compose.yaml`, `.runtime/` |
@@ -31,9 +35,25 @@ públicos de educação financeira, sempre com a fonte.
 Fluxo de uma pergunta: a PWA chama `POST /api/chat/perguntas`; a API monta o
 `ContextoAutorizado` a partir da sessão (usuária, permissões só de leitura,
 data, memória e ID de correlação) e executa o grafo LangGraph. O Research busca
-no Chroma e nas ferramentas de leitura da API, o Analysis monta afirmações
-citadas, o Validation confere cada uma e o Communication redige só o que foi
-aprovado. Detalhes: [arquitetura inicial](../arquitetura/arquitetura-inicial.md),
+nas fontes configuradas, o Analysis monta afirmações citadas, o Validation
+confere cada uma e o Communication redige só o que foi aprovado.
+
+- **`CHAT_MODO=fixtures` (padrão da API):** usa evidências financeiras e
+documentais fictícias, planejamento e redação por regras, sem Chroma nem
+Ollama. É o modo padrão dos testes de backend no CI.
+- **`CHAT_MODO=integrado`:** consulta o PostgreSQL da usuária autenticada e
+recupera trechos do Chroma. Com `CHAT_OLLAMA_MODELO` vazio, usa regras; com
+modelo preenchido, Ollama pode planejar, redigir afirmações e comunicar,
+com validação e mecanismos de reserva. O Compose da demonstração usa este
+modo, Qwen2.5:3b, 384 tokens de saída e limite de 40 s por chamada, reduzido
+pelo prazo restante da etapa. O roteiro histórico registrou 32 trechos de
+quatro fontes, não os 20 PDFs identificados.
+
+**Offline (RF19):** o service worker guarda somente a página pública
+`/offline.html`. A perda de conexão bloqueia a interface com modal e mantém
+formulários em memória; não há fila nem reenvio automático de gravações.
+Requisições já enviadas podem concluir no servidor. Logout local é permitido
+apenas para sessão local; revogar a sessão do servidor exige conexão. Detalhes: [arquitetura inicial](../arquitetura/arquitetura-inicial.md),
 [contratos dos agentes](../arquitetura/agentes/contratos-agentes.md),
 [orquestrador](../arquitetura/agentes/orquestrador.md) e
 [logs e erros](../arquitetura/logs-e-erros.md).
@@ -46,14 +66,16 @@ aprovado. Detalhes: [arquitetura inicial](../arquitetura/arquitetura-inicial.md)
 | API | Python 3.12–3.14, Django 5.2, Django Ninja 1.8 | Rotas, sessão, CSRF, OpenAPI em `contracts/openapi.json` |
 | Banco | PostgreSQL 17 (Docker), psycopg 3 | Dados financeiros, sessões, comprovantes |
 | Agentes | LangGraph 1.2, LangChain Core 1.8, Pydantic 2.12 | Grafo do fluxo, ferramentas, contratos validados |
-| LLM | Ollama com Qwen2.5 (local) | Planejamento do Research por *tool calling* e redação opcional do Communication |
+| LLM | Ollama com Qwen2.5 (local) | Planejamento do Research por *tool calling* e redação opcional de Analysis e Communication; apenas no modo integrado com modelo configurado |
 | RAG | PyMuPDF 1.26, Sentence Transformers com Multilingual E5 Small, ChromaDB 1.5 | Extração, embeddings de 384 dimensões, busca por cosseno |
 | Imagem | Pillow 12, Tesseract (`por`) via pytesseract | Validação e leitura de comprovantes |
-| Qualidade | unittest, testes Django, Vitest, GitHub Actions | Testes automatizados e CI a cada PR |
+| Qualidade | unittest, testes Django, Vitest, GitHub Actions | CI para PRs direcionados à `main`: backend, Python/notebooks, web (Vitest e build em modo API) e configuração Compose |
 
 ## 4. Métodos
 
-**RAG.** Catálogo de 20 PDFs com origem e SHA-256; extração por página;
+**RAG.** Catálogo com 20 PDFs identificados, três com origem pendente e uma
+planilha auxiliar, com origem e SHA-256. O índice integrado usa somente páginas
+aprovadas para ingestão; extração por página;
 chunking de até 1.000 caracteres com 150 de sobreposição, sem atravessar
 páginas; embeddings E5 Small com prefixos `passage:`/`query:`; busca de até 5
 trechos com similaridade mínima de 0,85, cada um com documento e página
@@ -65,8 +87,13 @@ números vêm do backend). O Validation aplica cinco regras por afirmação:
 referências existentes, natureza compatível (`fin:` ou `doc:`), números que
 conferem, suporte documental e escopo permitido. Há no máximo uma rodada de
 cálculo e uma revisão após reprovação. Cada agente tem prazo (Research 20 s,
-Analysis 45 s, Validation 15 s, Communication 45 s, total 120 s), e qualquer
-erro termina em abstenção, pedido de complemento ou falha, com mensagem fixa.
+Analysis 45 s, Validation 15 s, Communication 45 s, total 120 s). No Compose
+integrado, os prazos são 90 s por etapa e 240 s no total; o orçamento de cada
+chamada ao Ollama não pode exceder o prazo restante. Falhas de Research,
+Analysis ou Validation levam ao caminho seguro do fluxo, sem alteração de dados;
+a reprovação de Validation pode gerar revisão ou abstenção. Falhas, timeout ou
+redação inválida de Communication resultam no texto literal das afirmações
+já aprovadas, conforme o orquestrador.
 
 **Imagem.** Upload validado pelo conteúdo do arquivo (JPEG, PNG, WebP), com
 metadados removidos e expiração; OCR com Tesseract em português; interpretação
@@ -83,7 +110,7 @@ senha ou imagem.
 
 Todas as métricas abaixo trazem o denominador. As avaliações estão versionadas
 em [`evaluations/`](../../evaluations/README.md) e podem ser reexecutadas
-(seção 8).
+(seção 9).
 
 ### 5.1 LLM puro × RAG × RAG com explicação estruturada
 
@@ -115,14 +142,17 @@ Casos v1.1 (16 casos, 14 pontuados na seleção de ferramentas), baseline de
 |---|---:|
 | Seleção exata de ferramentas | 11/14 (0,786) |
 | Período correto | 5/8 (0,625) |
-| Precisão das operações | 0,846 |
-| Revocação das operações | 0,786 |
-| Status correto | 16/16 |
+| Precisão das ferramentas (inclui busca documental) | 11/13 (0,846) |
+| Revocação das ferramentas (inclui busca documental) | 11/14 (0,786) |
+| Status correto (somente casos com gabarito) | 3/3 (1,000) |
 | Violações de isolamento | 0/16 |
 
 Os três erros de seleção são perguntas com sinônimos ("saiu", "entrou",
-"guardando dinheiro") que as regras não reconhecem; o planejador com LLM existe
-para cobrir esse caso.
+"guardando dinheiro") que as regras não reconhecem. O planejador com LLM
+foi projetado para tratar essas variações, mas não há rodada comparativa
+versionada com o mesmo conjunto que comprove a melhoria. Só três casos têm
+status esperado: `conceito_50_30_20`, `sem_permissao_financeira` e
+`fora_do_escopo`.
 
 ### 5.3 Analysis Agent
 
@@ -151,13 +181,25 @@ errado.
 
 ### 5.5 Testes automatizados
 
-Executados em 07/12/2026 na `main` (`404aed8`):
+Resultados do [CI #122](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893949883),
+em 07/12/2026 no commit `f3e2a18` (PR #177). O commit de merge `d4e3332`
+na `main` tem a mesma árvore de arquivos, confirmada pela comparação dos
+commits. Não se trata de nova execução local diretamente na `main`.
 
 | Suíte | Resultado |
 |---|---:|
-| API (`apps/api`, `manage.py test`) | 405/405 |
-| Pacote de IA (`tests/`, unittest) | 291/297 (6 pulados por exigirem modelo ou serviço externo) |
-| Interface (`apps/web`, Vitest) | 80/80 |
+| API (`apps/api`, `manage.py test`, PostgreSQL 17) | 409/409 |
+| Pacote de IA (`tests/`, unittest) | 309/315 (6 pulados) |
+| Persistência vetorial (ambiente separado com extra `vector`) | 5/5 |
+| Interface (`apps/web`, Vitest) | 97/97 (10 arquivos) |
+| Build da interface em modo API | Aprovado |
+| Validação da configuração Compose | Aprovado |
+
+A suíte vetorial separada não deve ser somada à primeira como se fossem casos
+únicos. O CI #121 também passou no mesmo commit; o #122 passou após nova
+execução da etapa de download de dependências. Os testes de configuração e de
+transporte com servidor HTTP fictício não comprovam inferência com Ollama real.
+Os testes Playwright e a demonstração integrada real não fazem parte deste CI.
 
 ## 6. Rastreabilidade
 
@@ -175,16 +217,22 @@ estão em `docs/desenvolvimento/evidencias-*.md`.
   palavras de conteúdo presentes no trecho. Uma inversão sem negação explícita
   pode passar, e uma paráfrase fiel pode ser reprovada.
 - **Planejador por regras.** Erra perguntas com sinônimos (3/14 casos). O
-  planejador com LLM local cobre isso, mas não foi avaliado com o mesmo
-  conjunto na CI.
+  planejador com LLM local busca tratar esses casos, mas não há avaliação
+  comparativa versionada com o mesmo conjunto.
 - **Dados autodeclarados.** Não há integração bancária: saldos e valores são
   os que a usuária informa.
 - **OCR avaliado só com imagens sintéticas.** Fotos reais de papel térmico,
   com sombra e perspectiva, tendem a ter cobertura menor.
-- **CI sem modo integrado.** A integração contínua não roda o chat com Chroma
-  e Ollama reais; esses caminhos foram verificados localmente.
-- **Prazos dos agentes são propostas.** Os valores (20, 45, 15, 45 e 120 s)
-  não foram medidos com o Ollama em hardware de referência.
+- **Escopo da CI.** Inclui Vitest, build, backend com PostgreSQL e testes
+  vetoriais, mas não executa a PWA no navegador com Playwright nem a
+  demonstração completa com Chroma e Ollama reais. O guia integrado registra
+  execuções históricas, sem SHA exato da árvore originalmente testada; a
+  revalidação com o cancelamento de timeout atual permanece pendente.
+- **Prazos e desempenho.** Os valores padrão do grafo são propostas. O perfil
+  integrado usa 90 s por etapa e 240 s no total. Os rastros históricos
+  registraram somas de etapas de 68,6 s e 69,0 s; não são medidas de latência
+  total percebida nem prova de desempenho no commit atual. O modelo 7B não
+  carregou no ambiente de cerca de 8 GB de memória; o perfil 3B foi adotado.
 
 ## 8. Lições aprendidas
 
@@ -201,28 +249,54 @@ estão em `docs/desenvolvimento/evidencias-*.md`.
 4. **Reserva determinística para cada uso de LLM.** O planejador por regras e
    o texto literal aprovado mantêm o app funcionando quando o Ollama está fora
    do ar, e tornam a CI reproduzível.
-5. **Atribuir a issue antes de começar.** Em S6, duas issues (#100 e #101)
-   tiveram implementações paralelas porque o trabalho começou antes da
-   atribuição. Atribuir e comentar na issue antes do primeiro commit evita
-   retrabalho.
+5. **Vincular resultados à versão executada.** O guia da #102 distingue
+   evidências históricas das validações que ainda precisam ser repetidas.
+   Registrar SHA, modelo, configuração e denominadores junto ao resultado
+   evita atribuir a uma nova versão testes feitos em código anterior.
 6. **PRs pequenos e empilhados exigem sincronização.** PRs baseados em outros
    PRs (#150 → #151 → #157) precisaram de rebase quando a base foi integrada.
    Trazer a branch para a `main` logo após cada merge reduz conflitos.
 
 ## 9. Reprodução
 
-```bash
-# Testes
-cd apps/api && python manage.py test
-cd ../.. && python -m unittest discover -s tests
-cd apps/web && npm test
+Pré-requisitos: Python 3.12 a 3.14, Node.js 22+, Docker/Compose, PostgreSQL
+17 e Tesseract com `por`. Consulte o [guia de instalação do backend](../desenvolvimento/instalacao-backend.md)
+para preparar `.env` local com dados fictícios, instalar Tesseract e fontes
+de teste. No Ubuntu, por exemplo: `sudo apt-get install tesseract-ocr tesseract-ocr-por fonts-dejavu-core`.
+No macOS: `brew install tesseract tesseract-lang`. Confira `tesseract --list-langs`.
 
-# Avaliações
+Execute da raiz do repositório, em Bash/zsh, com ambiente isolado e sem
+sobrescrever uma configuração local existente:
+
+```bash
+# Preparação
+python3 -m venv .venv-api
+source .venv-api/bin/activate
+python -m pip install -r apps/api/requirements.txt
+python -m pip install --editable './packages/ai[documents,agents]'
+python -m pip check
+# Crie .env a partir de .env.example se ainda não existir e configure o banco.
+docker compose --env-file .env -f infra/compose.yaml up -d --wait
+python apps/api/manage.py migrate --noinput
+export CHAT_MODO=fixtures
+
+# Testes (subshells preservam a raiz do repositório)
+(cd apps/api && python manage.py test)
+python -m unittest discover -s tests
+(cd apps/web && npm ci && npm test && npm run build)
+
+# Avaliações com regras e dados fictícios
 python scripts/avaliar_research.py
 python scripts/avaliar_analysis.py
-cd apps/api && python manage.py avaliar_comprovantes
-cd apps/api && python manage.py demonstrar_multimodal
+(cd apps/api && python manage.py avaliar_comprovantes)
+(cd apps/api && python manage.py demonstrar_multimodal)
 ```
+
+Para a persistência vetorial, instale `./packages/ai[vector]` em um ambiente
+virtual separado e execute `python -m unittest discover -s tests -p 'test_vector_index.py' -v`.
+Para o transporte Ollama, instale também `./packages/ai[agents,llm]`. Para
+Playwright, execute `(cd apps/web && npx playwright install chromium && npm run test:e2e)`.
+A demonstração real segue o [guia integrado](../desenvolvimento/aplicacao-integrada.md).
 
 A avaliação LLM × RAG exige o índice Chroma (`scripts/preparar_indice_academico.py`)
 e o Ollama com o modelo registrado; o procedimento está em

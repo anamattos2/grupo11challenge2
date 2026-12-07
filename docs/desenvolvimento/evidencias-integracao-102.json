@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "data_local": "2026-12-07",
+  "base_pr": 176,
+  "modelo": "qwen2.5:3b",
+  "ollama_num_predict": 384,
+  "ollama_request_timeout_s": 40,
+  "perfil": "Docker Desktop 4.82.0, cerca de 8 GB de memória; dados fictícios demo102",
+  "consultas": [
+    {
+      "correlation_id": "req-fdc800a3bfaf4ee2b831",
+      "estado": "respondida",
+      "modo": "integrado",
+      "motivo": null,
+      "etapas": [
+        {
+          "papel": "research",
+          "status": "concluida",
+          "duracao_ms": 14329,
+          "codigo": null,
+          "consumidos": [],
+          "produzidos": [
+            "fin:situacao_reserva:915f460db9c7"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "analysis",
+          "status": "analisada",
+          "duracao_ms": 36742,
+          "codigo": null,
+          "consumidos": [
+            "fin:situacao_reserva:915f460db9c7"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "validation",
+          "status": "aprovada",
+          "duracao_ms": 1,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": "aprovada"
+        },
+        {
+          "papel": "communication",
+          "status": "ok",
+          "duracao_ms": 17561,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": null
+        }
+      ],
+      "fontes": [
+        {
+          "evidencia_id": "fin:situacao_reserva:915f460db9c7",
+          "rotulo": "[1] Meta 12000.00 BRL; saldo declarado 600.00 BRL (5.00%)."
+        }
+      ],
+      "cenario": "reserva",
+      "soma_etapas_ms": 68633
+    },
+    {
+      "correlation_id": "req-bcc9c3b3b1c34c129428",
+      "estado": "respondida",
+      "modo": "integrado",
+      "motivo": null,
+      "etapas": [
+        {
+          "papel": "research",
+          "status": "concluida",
+          "duracao_ms": 12637,
+          "codigo": null,
+          "consumidos": [],
+          "produzidos": [
+            "doc:3e0420a548a8a268",
+            "doc:3a1b7b08f26198ec",
+            "doc:86f8cd03263ca7a3",
+            "doc:bd5cdebc6444d5b8",
+            "doc:811ff1ab69db1c8f"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "analysis",
+          "status": "analisada",
+          "duracao_ms": 19613,
+          "codigo": null,
+          "consumidos": [
+            "doc:3e0420a548a8a268",
+            "doc:3a1b7b08f26198ec",
+            "doc:86f8cd03263ca7a3",
+            "doc:bd5cdebc6444d5b8",
+            "doc:811ff1ab69db1c8f"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "validation",
+          "status": "aprovada",
+          "duracao_ms": 1,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": "aprovada"
+        },
+        {
+          "papel": "communication",
+          "status": "ok",
+          "duracao_ms": 36782,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": null
+        }
+      ],
+      "fontes": [
+        {
+          "evidencia_id": "doc:3e0420a548a8a268",
+          "rotulo": "[1] A educação financeira para a gestão do orçamento pessoal e familiar, p. 20"
+        },
+        {
+          "evidencia_id": "doc:86f8cd03263ca7a3",
+          "rotulo": "[2] A educação financeira para a gestão do orçamento pessoal e familiar, p. 20"
+        }
+      ],
+      "cenario": "educativa_rag",
+      "soma_etapas_ms": 69033
+    },
+    {
+      "correlation_id": "req-df89851353c74603b5b9",
+      "estado": "respondida",
+      "modo": "integrado",
+      "motivo": null,
+      "etapas": [
+        {
+          "papel": "research",
+          "status": "concluida",
+          "duracao_ms": 404,
+          "codigo": null,
+          "consumidos": [],
+          "produzidos": [
+            "fin:situacao_reserva:915f460db9c7"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "analysis",
+          "status": "analisada",
+          "duracao_ms": 4,
+          "codigo": null,
+          "consumidos": [
+            "fin:situacao_reserva:915f460db9c7"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": null
+        },
+        {
+          "papel": "validation",
+          "status": "aprovada",
+          "duracao_ms": 0,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": "aprovada"
+        },
+        {
+          "papel": "communication",
+          "status": "ok",
+          "duracao_ms": 2,
+          "codigo": null,
+          "consumidos": [
+            "a1",
+            "a2"
+          ],
+          "produzidos": [
+            "a1",
+            "a2"
+          ],
+          "decisao": null
+        }
+      ],
+      "fontes": [
+        {
+          "evidencia_id": "fin:situacao_reserva:915f460db9c7",
+          "rotulo": "[1] Meta 12000.00 BRL; saldo declarado 600.00 BRL (5.00%)."
+        }
+      ],
+      "cenario": "ollama_desligado_no_ambiente_isolado",
+      "soma_etapas_ms": 410
+    }
+  ],
+  "regressao": {
+    "backend_postgresql": {
+      "executados": 408,
+      "aprovados": 408,
+      "pulados": 0
+    },
+    "ai": {
+      "executados": 306,
+      "aprovados": 304,
+      "pulados": 2
+    },
+    "frontend": {
+      "executados": 97,
+      "aprovados": 97
+    },
+    "playwright_demonstracao": {
+      "executados": 2,
+      "aprovados": 2
+    }
+  },
+  "reproducao": {
+    "projeto": "grupo11-repro102",
+    "porta": 8081,
+    "banco_e_volumes_novos": true,
+    "cache_de_imagens_reutilizado": true,
+    "indice_chunks": 32,
+    "fontes_aprovadas": 4
+  },
+  "memoria_e_isolamento": "Roteiro manual concluído segundo relato da responsável; testes automatizados incluídos no backend, sem LLM externo.",
+  "limites": [
+    "Tempos são soma das etapas e não medem a latência total percebida no navegador.",
+    "Saídas inválidas ou truncadas do LLM podem ser substituídas por regras e continuam sujeitas à validação.",
+    "Revisão e merge dos PRs pendentes; implantação pública não validada.",
+    "Evidências anteriores à correção de cancelamento total; repetir com o Ollama real."
+  ],
+  "commit_testado": null,
+  "commit_testado_observacao": "SHA exato da execução original não registrado; repetir a validação e registrar git rev-parse HEAD. Não atribuir estes resultados ao commit de revisão.",
+  "chat_prazo_agente_s": 90,
+  "chat_prazo_total_s": 240
+}

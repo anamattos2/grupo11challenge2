@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { Link } from "react-router-dom";
 import { ApiError, api } from "../../api/client";
 import { categoriasDoComprovante, comprovantesIntegrados, confirmarComprovante, ErroComprovante, revisarComprovante, type DespesaConfirmada } from "../../api/comprovantes";
+import { modoServidor } from "../../api/servidor";
 import type { Categoria, PreviaComprovante } from "../../api/types";
 import { Alerta, Botao, CampoMoeda, CampoSelecao, CampoTexto, Cartao, classesBotao, EstadoCarregando, EstadoErro, formatarData, formatarMoeda, Marcador, paraCampoMoeda, paraDecimal, Selo } from "../../design-system";
 import { CabecalhoPagina } from "../CabecalhoPagina";
@@ -187,7 +188,7 @@ export function Comprovante() {
                         <p>{confirmada.descricao}, {formatarMoeda(confirmada.valor)}, em {formatarData(confirmada.data)}.</p>
                         <div className="acoes-dialogo">
                             <Botao variante="secundario" onClick={recomecar}>Ler outro</Botao>
-                            {!comprovantesIntegrados && <Link className={classesBotao("primario")} to="/movimentacoes">Ver movimentações</Link>}
+                            {(!comprovantesIntegrados || modoServidor) && <Link className={classesBotao("primario")} to="/movimentacoes">Ver movimentações</Link>}
                         </div>
                     </div>
                 </Cartao>

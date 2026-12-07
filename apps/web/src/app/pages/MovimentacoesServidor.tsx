@@ -1,10 +1,11 @@
-import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, ReceiptText, Tags, Trash2 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Camera, Pencil, Plus, ReceiptText, Tags, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { comprovantesIntegrados } from "../../api/comprovantes";
 import { contaApi, type Conta } from "../../api/conta";
 import { ErroServidor } from "../../api/servidor";
 import { anosDisponiveis, DATA_MINIMA, hojeEmSaoPaulo, ITENS_POR_PAGINA, mesDe, mesesDoAno, transacoesApi, trocarAno, type ListaTransacoesServidor, type CategoriaServidor, type DadosCategoria, type DadosTransacao, type TipoLancamento, type TransacaoServidor } from "../../api/transacoes";
-import { Alerta, Botao, BotaoIcone, CampoMoeda, CampoSelecao, CampoTexto, Cartao, Dialogo, EstadoCarregando, EstadoErro, EstadoVazio, formatarData, formatarMoeda, Indicador, Marcador, paraCampoMoeda, paraDecimal, Segmentos, Selo, useAviso } from "../../design-system";
+import { Alerta, Botao, BotaoIcone, CampoMoeda, CampoSelecao, CampoTexto, Cartao, classesBotao, Dialogo, EstadoCarregando, EstadoErro, EstadoVazio, formatarData, formatarMoeda, Indicador, Marcador, paraCampoMoeda, paraDecimal, Segmentos, Selo, useAviso } from "../../design-system";
 import { CabecalhoPagina } from "../CabecalhoPagina";
 import { useVigiarSessao } from "../lib/sessao";
 import { useConsulta } from "../lib/useConsulta";
@@ -330,6 +331,7 @@ export function MovimentacoesServidor() {
                 descricao="Receitas e despesas que você registra. Nada é importado de bancos."
                 acao={
                     <>
+                        {comprovantesIntegrados && <Link className={classesBotao("secundario")} to="/comprovante"><Camera size={18} aria-hidden />Ler comprovante</Link>}
                         <Botao variante="secundario" icone={Tags} onClick={() => setGerenciando(true)} disabled={!apoio.dados}>Categorias</Botao>
                         <Botao icone={Plus} onClick={registrar} disabled={!apoio.dados}>Registrar</Botao>
                     </>
