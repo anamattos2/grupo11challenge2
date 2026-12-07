@@ -1,8 +1,8 @@
 import { ArrowDownLeft, ArrowUpRight, PiggyBank, Plus, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ErroServidor } from "../../api/servidor";
-import { marcosDaReserva, MESES_COBERTURA_MAXIMO, NOME_FALTANTE, reservaApi, type MovimentoReserva, type ResumoReserva, type TipoMovimento } from "../../api/reserva";
+import { marcosDaReserva, MESES_COBERTURA_MAXIMO, NOME_FALTANTE, reservaApi, type ListaMovimentos, type MovimentoReserva, type ResumoReserva, type TipoMovimento } from "../../api/reserva";
 import { hojeEmSaoPaulo } from "../../api/transacoes";
 import { Alerta, Botao, BotaoIcone, CampoMoeda, CampoTexto, Cartao, Cota, Dialogo, EstadoCarregando, EstadoErro, EstadoVazio, formatarData, formatarMoeda, formatarNumero, formatarPercentual, paraCampoMoeda, paraDecimal, Segmentos, useAviso } from "../../design-system";
 import { CabecalhoPagina } from "../CabecalhoPagina";
@@ -158,6 +158,27 @@ export function ReservaServidor() {
 
     const resumo = useConsulta(() => vigiar(reservaApi.obterResumo()), []);
     const movimentos = useConsulta(() => vigiar(reservaApi.listarMovimentos()), []);
+    // Páginas extras valem só para a primeira página de onde partiram: um
+    // recarregamento (depois de registrar ou excluir) volta ao início.
+    const [ampliada, setAmpliada] = useState<{ de: ListaMovimentos; lista: ListaMovimentos } | null>(null);
+    const [carregandoMais, setCarregandoMais] = useState(false);
+    const [erroMais, setErroMais] = useState<string | null>(null);
+    const primeira = movimentos.dados;
+    const lista = ampliada && ampliada.de === primeira ? ampliada.lista : primeira;
+    useEffect(() => setErroMais(null), [primeira]);
+
+    const mostrarMais = async () => {
+        if (!primeira || !lista) return;
+        setCarregandoMais(true);
+        setErroMais(null);
+        try {
+            setAmpliada({ de: primeira, lista: await vigiar(reservaApi.mostrarMaisMovimentos(lista)) });
+        } catch (erro) {
+            setErroMais(erro instanceof Error ? erro.message : "Não foi possível carregar mais.");
+        } finally {
+            setCarregandoMais(false);
+        }
+    };
     const recarregar = () => {
         resumo.recarregar();
         movimentos.recarregar();
@@ -251,16 +272,16 @@ export function ReservaServidor() {
                 </div>
 
                 <Cartao titulo="Aportes e retiradas" descricao="Movimentos não são editados: para corrigir, exclua e registre de novo." acao={configurada ? <Botao variante="secundario" icone={Plus} onClick={() => setRegistrando(true)}>Registrar</Botao> : undefined}>
-                    {movimentos.carregando && !movimentos.dados && <EstadoCarregando rotulo="Carregando movimentos" linhas={3} />}
+                    {movimentos.carregando && !lista && <EstadoCarregando rotulo="Carregando movimentos" linhas={3} />}
                     {movimentos.erro && <EstadoErro mensagem={movimentos.erro} aoTentar={movimentos.recarregar} />}
-                    {movimentos.dados && !movimentos.erro && (movimentos.dados.itens.length === 0 ? (
+                    {lista && !movimentos.erro && (lista.itens.length === 0 ? (
                         <EstadoVazio icone={PiggyBank} titulo="Nenhum aporte ou retirada">
                             {configurada ? "Registre cada valor que você guardar ou tirar da reserva." : "Salve o plano para começar a registrar aportes e retiradas."}
                         </EstadoVazio>
                     ) : (
                         <>
                             <ul className="lista">
-                                {movimentos.dados.itens.map((item) => (
+                                {lista.itens.map((item) => (
                                     <li key={item.id} className="linha">
                                         <span className={`linha__icone linha__icone--${item.tipo === "aporte" ? "receita" : "despesa"}`}>{item.tipo === "aporte" ? <ArrowDownLeft size={18} aria-hidden /> : <ArrowUpRight size={18} aria-hidden />}</span>
                                         <span className="linha__texto">
@@ -274,8 +295,13 @@ export function ReservaServidor() {
                                     </li>
                                 ))}
                             </ul>
-                            {movimentos.dados.quantidade > movimentos.dados.itens.length && (
-                                <p className="ds-suave ds-pequeno">Mostrando os {movimentos.dados.itens.length} mais recentes de {movimentos.dados.quantidade}.</p>
+                            {erroMais && <Alerta tom="erro" titulo="Não foi possível carregar mais">{erroMais}</Alerta>}
+                            {lista.quantidade > lista.itens.length && (
+                                <div className="acoes-dialogo">
+                                    <Botao variante="secundario" carregando={carregandoMais} disabled={movimentos.carregando} onClick={() => void mostrarMais()}>
+                                        Mostrar mais ({lista.quantidade - lista.itens.length} restantes)
+                                    </Botao>
+                                </div>
                             )}
                         </>
                     ))}
