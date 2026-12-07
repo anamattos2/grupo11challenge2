@@ -60,9 +60,10 @@ dc up -d --wait postgres ollama
 dc run --rm --no-deps -e CHAT_MODO=fixtures api python apps/api/manage.py migrate --noinput
 dc exec ollama sh -c 'ollama pull "$CHAT_OLLAMA_MODELO"'
 dc run --rm --no-deps preparar-indice
-dc run --rm --no-deps -e CHAT_MODO=fixtures api python apps/api/manage.py carregar_demo
+dc run --rm --no-deps -e DEMO_PASSWORD -e CHAT_MODO=fixtures api python apps/api/manage.py carregar_demo
 ```
 
+A senha `DEMO_PASSWORD` é repassada apenas ao contêiner temporário da carga.
 `fixtures` é usado **somente nos comandos administrativos** para evitar
 aquecer embeddings enquanto migrações ou carga executam. A API interativa
 usa obrigatoriamente `CHAT_MODO=integrado`, banco da sessão, Chroma e o LLM
@@ -105,7 +106,7 @@ informar seus próprios dados fictícios manualmente.
 ```bash
 dc up -d --wait api web
 dc ps
-dc exec api python apps/api/manage.py check
+dc exec -e CHAT_MODO=fixtures api python apps/api/manage.py check
 dc exec ollama ollama list
 ```
 
@@ -158,6 +159,11 @@ durante a demonstração os comandos de retenção existentes:
 ```bash
 dc exec -e CHAT_MODO=fixtures api python apps/api/manage.py limpar_sessoes
 dc exec -e CHAT_MODO=fixtures api python apps/api/manage.py limpar_comprovantes
+```
+
+Somente ao encerrar a demonstração, execute:
+
+```bash
 dc down
 ```
 
