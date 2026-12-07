@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import contextvars
 import threading
+import math
 import time
 from typing import Callable, TypeVar
 
@@ -37,7 +38,7 @@ class PrazosFluxo:
     def __post_init__(self) -> None:
         for nome in ("research", "analysis", "validation", "communication", "total"):
             valor = getattr(self, nome)
-            if valor is not None and valor <= 0:
+            if valor is not None and (not math.isfinite(valor) or valor <= 0):
                 raise ValueError(f"prazo '{nome}' deve ser positivo ou None")
 
 

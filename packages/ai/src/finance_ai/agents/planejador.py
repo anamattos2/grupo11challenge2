@@ -199,9 +199,12 @@ def _criar_modelo_limitado(timeout: float, **opcoes) -> BaseChatModel:
                 # Cada chamada tem cliente próprio: não reutiliza conexões de
                 # outro event loop criado pelo invoke síncrono.
                 cliente = ChatOllama(**opcoes)
-                async with cliente._async_client._client:
-                    return await cliente._agenerate(
-                        messages, stop=stop, run_manager=run_manager, **kwargs)
+                # Os clientes são internos da versão fixada de langchain-ollama.
+                # O teste de transporte cobre o fechamento inclusive no cancelamento.
+                with cliente._client._client:
+                    async with cliente._async_client._client:
+                        return await cliente._agenerate(
+                            messages, stop=stop, run_manager=run_manager, **kwargs)
             return await aguardar_ollama(chamar, timeout)
 
         def _generate(self, messages, stop=None, run_manager=None, **kwargs):

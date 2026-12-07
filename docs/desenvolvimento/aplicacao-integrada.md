@@ -292,3 +292,9 @@ HTTP local e DEBUG; não representa implantação pública de produção.
 O aceite técnico local foi executado. Revisão e integração dos PRs continuam
 necessárias antes de encerrar a #102. Não marque a regressão de outro commit ou
 ambiente como aprovada apenas com base nestes resultados.
+
+## Revalidação após a revisão do PR #177
+
+O teste de transporte usa a biblioteca LangChain/Ollama instalada contra um servidor HTTP fictício local, sem pesos. Ele verifica chamadas consecutivas, ferramentas, cancelamento com resposta em fluxo e liberação da vaga. Não comprova a geração real do modelo nem a interrupção do processamento interno do servidor Ollama.
+
+Antes do merge, no ambiente Docker isolado, registre `git rev-parse HEAD`, `ollama list`, os valores dos quatro limites e os rastros sanitizados das consultas sobre reserva e gestão financeira. Repita com timeout curto (por exemplo 1 s), restaure a configuração e confirme que a próxima consulta funciona. Repita com Ollama desligado e religado, sem usar dados reais. Registre também a duração observada, eventual fallback para regras e a versão do modelo. Não substitua os registros históricos por resultados não executados.
