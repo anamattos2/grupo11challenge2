@@ -1,18 +1,22 @@
-# Ambiente integrado: web, API, banco, índice e agentes
+# Ambiente integrado para desenvolvimento local
 
 Referência: [S6-04 / #102](https://github.com/anamattos2/grupo11challenge2/issues/102).
-Este guia sobe o aplicativo inteiro em uma máquina local: banco PostgreSQL, API
-Django, índice vetorial (Chroma), os quatro agentes com memória do chat e a
-interface web. Todos os dados são fictícios ou cadastrados à mão no aplicativo.
-Nada exige acesso a banco, Open Finance ou serviço pago.
+Este guia sobe o aplicativo inteiro em uma máquina local para desenvolver e
+depurar: banco PostgreSQL em Docker, e API Django, índice vetorial (Chroma), os
+quatro agentes com memória do chat e a interface web rodando direto no host.
+Todos os dados são fictícios ou cadastrados à mão no aplicativo. Nada exige
+acesso a banco, Open Finance ou serviço pago.
+
+> **Para a demonstração, use o [guia de execução integrada](aplicacao-integrada.md)**,
+> que sobe tudo com Docker Compose (web, API, banco, Chroma, Ollama e OCR) e
+> carrega a usuária fictícia `demo102`. Este guia é para quem vai alterar o
+> código e precisa do `runserver` e do `npm run dev` com recarga automática.
 
 > **Estado deste rascunho.** Os comandos vêm dos guias já mergeados na `main`
 > ([backend](instalacao-backend.md), [índice](indice-vetorial.md),
 > [API](../../apps/api/README.md), [web](../../apps/web/README.md)) e não foram
 > executados de ponta a ponta em uma máquina limpa. A regressão final (#103)
-> deve rodar este roteiro do zero e corrigir o que falhar. O único item que
-> ainda depende de PR aberto é o uso offline da PWA
-> ([PR #159](https://github.com/anamattos2/grupo11challenge2/pull/159)).
+> deve rodar este roteiro do zero e corrigir o que falhar.
 
 Execute os comandos na raiz do repositório, salvo indicação diferente. Os
 exemplos usam macOS/Linux; no Windows PowerShell, use os equivalentes da
@@ -48,6 +52,16 @@ Instalação do Docker e do Tesseract: [guia do backend](instalacao-backend.md).
 
 ```bash
 cp .env.example .env
+```
+
+**Antes de subir o banco pela primeira vez**, troque `POSTGRES_PASSWORD` no
+`.env` (o valor de exemplo é só um marcador). O PostgreSQL só aplica a senha
+quando cria o volume: se o banco já subiu com a senha antiga, trocar depois faz o
+`migrate` falhar com `password authentication failed`, e é preciso recriar o
+volume com `docker compose --env-file .env -f infra/compose.yaml down -v`
+(isso apaga os dados locais).
+
+```bash
 docker compose --env-file .env -f infra/compose.yaml up -d --wait
 
 python3 -m venv .venv-api
@@ -59,9 +73,7 @@ python3 -m venv .venv-api
 .venv-api/bin/python apps/api/manage.py migrate
 ```
 
-Antes de subir o banco pela primeira vez, troque `POSTGRES_PASSWORD` no `.env`
-(o valor de exemplo é só um marcador). Sem `[agents]`, a API sobe, mas o chat
-responde `503`.
+Sem `[agents]`, a API sobe, mas o chat responde `503`.
 
 Confira o banco e a API:
 
@@ -99,12 +111,18 @@ Detalhes em [índice vetorial](indice-vetorial.md).
 
 ## 5. Chat integrado
 
-No `.env`, descomente e preencha:
+No `.env`, troque `CHAT_MODO=fixtures` (já ativo no exemplo) por
+`CHAT_MODO=integrado`, sem duplicar a linha. Depois descomente
+`CHAT_CHROMA_DB` e `CHAT_CHROMA_COLECAO` e aponte para o índice que você criou
+na seção 4. O `.env.example` traz a pasta do acervo acadêmico
+(`.runtime/chroma-academico-local`); para o índice padrão, troque por
+`.runtime/chroma`. A pasta e a coleção precisam ser do mesmo índice:
 
 ```bash
 CHAT_MODO=integrado
+# Índice padrão; para o acervo acadêmico, use .runtime/chroma-academico-local.
 CHAT_CHROMA_DB=.runtime/chroma
-CHAT_CHROMA_COLECAO=<nome da coleção da seção 4>
+CHAT_CHROMA_COLECAO=<collection do mesmo índice, seção 4>
 # Opcional: LLM local para planejar e redigir. Vazio usa só regras.
 # CHAT_OLLAMA_MODELO=qwen2.5:7b
 ```
@@ -114,7 +132,14 @@ CHAT_CHROMA_COLECAO=<nome da coleção da seção 4>
 | `fixtures` (padrão) | Fictícios fixos | Fictícios fixos | Nenhum |
 | `integrado` | Os cadastrados pela usuária | Chroma | Ollama, se `CHAT_OLLAMA_MODELO` estiver preenchido |
 
-Com Ollama, rode antes `ollama pull <modelo>` e deixe o servidor ativo em
+Com Ollama, instale também o extra `llm` (`langchain-ollama`); sem ele, com
+`CHAT_OLLAMA_MODELO` preenchido, toda pergunta responde `503`:
+
+```bash
+.venv-api/bin/python -m pip install --editable './packages/ai[agents,llm]'
+```
+
+Rode antes `ollama pull <modelo>` e deixe o servidor ativo em
 `OLLAMA_BASE_URL`. **O LLM ainda não foi exercitado de ponta a ponta**
 ([evidencias-s6-01](evidencias-s6-01.md)); a demonstração confirmada usa regras.
 A memória do chat (`CHAT_MEMORIA_*`) fica ligada por padrão, com 5 turnos.
@@ -154,8 +179,9 @@ No Windows PowerShell:
   que é servidor e o que é fictício.
 - A tela **Comprovante** só usa o servidor com `VITE_COMPROVANTES_MODO=api`;
   sem essa variável, ela continua na demonstração local.
-- Instalação e uso offline da PWA:
-  [PR #159](https://github.com/anamattos2/grupo11challenge2/pull/159).
+- Instalação e uso offline da PWA: sem conexão, o app mostra a tela de sem
+  conexão e não enfileira operações
+  ([README do web](../../apps/web/README.md)).
 
 ### Usuária de demonstração
 
@@ -208,7 +234,7 @@ Use sempre dados fictícios.
 | Sessão vencida | Apagar o cookie ou esperar 8 horas | Volta para **Entrar** com aviso |
 | Servidor fora do ar | Parar o `runserver` | "Não foi possível falar com o servidor agora." |
 | Banco fora do ar | Parar o PostgreSQL com a API no ar | `503 banco_indisponivel` com `correlation_id`, sem detalhes internos ([logs e erros](../arquitetura/logs-e-erros.md)) |
-| Sem rede | Desligar a conexão com o app aberto | Tela de sem conexão, sem fila de operações (após o PR #159) |
+| Sem rede | Desligar a conexão com o app aberto | Tela de sem conexão, sem fila de operações |
 
 Fluxo dos agentes sem a API, com métricas por etapa (Chroma real, dados
 fictícios fixos):
@@ -248,7 +274,9 @@ instalados.
 | Sintoma | Causa provável | Solução |
 |---|---|---|
 | Chat responde `503` | Falta `[agents]`, ou `CHAT_MODO=integrado` sem `CHAT_CHROMA_DB` e `CHAT_CHROMA_COLECAO` | Instale o extra e preencha as variáveis |
-| Chat responde "sem evidências" a tudo | Nome de coleção errado, ou pergunta fora das fontes aprovadas | Use o `collection` da seção 4 e perguntas do tema |
+| Chat responde `503` com Ollama | `CHAT_OLLAMA_MODELO` preenchido sem o extra `[llm]` | Instale `./packages/ai[agents,llm]` (seção 5) |
+| `migrate` falha com `password authentication failed` | `POSTGRES_PASSWORD` trocada depois de o banco já ter subido | `docker compose --env-file .env -f infra/compose.yaml down -v` e suba de novo (apaga os dados locais) |
+| Chat responde "sem evidências" a tudo | Coleção de um índice e `CHAT_CHROMA_DB` de outro, ou pergunta fora das fontes aprovadas | Use a pasta e o `collection` do mesmo índice (seção 4) e perguntas do tema |
 | Primeira pergunta lenta (cerca de 23 s) | Carga única do modelo de embeddings | Aguarde; as seguintes são rápidas |
 | `403` ao entrar ou salvar pelo web | Origem fora de `DJANGO_CSRF_TRUSTED_ORIGINS` | Abra `http://localhost:5173` e confira a variável |
 | HTTP 400 na API | Endereço fora de `DJANGO_ALLOWED_HOSTS` | Inclua o endereço |
