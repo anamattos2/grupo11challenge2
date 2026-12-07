@@ -1,5 +1,6 @@
 """Configuração do backend. Segredos e conexões vêm somente do ambiente."""
 import os
+import math
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -117,6 +118,18 @@ CHAT_CHROMA_DB = os.environ.get("CHAT_CHROMA_DB", "")
 CHAT_CHROMA_COLECAO = os.environ.get("CHAT_CHROMA_COLECAO", "")
 CHAT_CATALOGO = Path(os.environ.get("CHAT_CATALOGO", BASE_DIR.parent.parent / "knowledge" / "catalogo.json"))
 CHAT_OLLAMA_MODELO = os.environ.get("CHAT_OLLAMA_MODELO", "")  # vazio: sem LLM, só regras
+try:
+    OLLAMA_NUM_PREDICT = int(os.environ.get("OLLAMA_NUM_PREDICT", "384"))
+    if not 1 <= OLLAMA_NUM_PREDICT <= 2048:
+        raise ValueError
+except ValueError:
+    raise ImproperlyConfigured("OLLAMA_NUM_PREDICT deve ser inteiro entre 1 e 2048.") from None
+try:
+    OLLAMA_REQUEST_TIMEOUT = float(os.environ.get("OLLAMA_REQUEST_TIMEOUT", "40"))
+    if not math.isfinite(OLLAMA_REQUEST_TIMEOUT) or not 0 < OLLAMA_REQUEST_TIMEOUT <= 300:
+        raise ValueError
+except ValueError:
+    raise ImproperlyConfigured("OLLAMA_REQUEST_TIMEOUT deve ser maior que 0 e até 300 segundos.") from None
 CHAT_PRAZO_TOTAL = float(os.environ["CHAT_PRAZO_TOTAL"]) if os.environ.get("CHAT_PRAZO_TOTAL") else None
 CHAT_PRAZO_AGENTE = float(os.environ["CHAT_PRAZO_AGENTE"]) if os.environ.get("CHAT_PRAZO_AGENTE") else None
 # Memória conversacional (S6-02 / #100), guardada na sessão. Itens e caracteres

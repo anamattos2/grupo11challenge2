@@ -11,10 +11,10 @@ reúne web, Django, PostgreSQL, Chroma, Ollama, quatro agentes, memória e OCR
 para demonstração local com dados fictícios. Inclui preparo do índice e dos
 modelos, migrações e carga optativa. Não exige acesso a sistemas bancários.
 
-Esta é a primeira entrega da [#102](https://github.com/anamattos2/grupo11challenge2/issues/102).
-A base inclui logs/erros (#101) e PWA/offline (#94). Os contêineres já foram
-construídos e iniciados localmente; o roteiro de aceite completo e as limitações
-da demonstração ficam registrados no guia.
+Entrega da [#102](https://github.com/anamattos2/grupo11challenge2/issues/102),
+com logs/erros (#101) e PWA/offline (#94). O guia registra a reprodução em
+volumes novos, regressão automatizada, consultas com LLM real e limites de
+latência. A conclusão da issue depende da revisão e integração dos PRs.
 
 ## Planejamento técnico
 
