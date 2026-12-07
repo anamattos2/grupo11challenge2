@@ -181,7 +181,7 @@ errado.
 
 ### 5.5 Testes automatizados
 
-Resultados do [CI #122](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893949883),
+Resultados do [CI #123](https://github.com/anamattos2/grupo11challenge2/actions/runs/47895888717),
 em 07/12/2026 no commit `f3e2a18` (PR #177). O commit de merge `d4e3332`
 na `main` tem a mesma árvore de arquivos, confirmada pela comparação dos
 commits. Não se trata de nova execução local diretamente na `main`.
@@ -196,8 +196,9 @@ commits. Não se trata de nova execução local diretamente na `main`.
 | Validação da configuração Compose | Aprovado |
 
 A suíte vetorial separada não deve ser somada à primeira como se fossem casos
-únicos. O CI #121 também passou no mesmo commit; o #122 passou após nova
-execução da etapa de download de dependências. Os testes de configuração e de
+únicos. O CI #123 é a referência principal (primeira tentativa); o #121 também
+passou no mesmo commit e o #122 passou na segunda tentativa após falha no
+download de onnxruntime no job python-and-notebooks. Os testes de configuração e de
 transporte com servidor HTTP fictício não comprovam inferência com Ollama real.
 Os testes Playwright e a demonstração integrada real não fazem parte deste CI.
 
