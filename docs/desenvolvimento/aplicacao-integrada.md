@@ -1,25 +1,29 @@
-# Aplicação integrada — primeira entrega da #102
+# Aplicação integrada — execução e aceite local da #102
 
 Execução local para a Residência em IA. O ambiente conecta a interface aos
 dados declarados no Django/PostgreSQL e oferece o preparo de Chroma, Ollama,
 quatro agentes, memória de sessão e OCR. Não acessa sistemas bancários.
 
-Esta entrega prepara a execução; **a #102 permanece aberta** até demonstrar
-todos os critérios com os serviços reais. A base já inclui a #101 (logs e
-erros) e a #94 (PWA/offline). Não confundir testes com mocks ou SQLite com
-essa demonstração final.
+O roteiro foi validado localmente com os serviços reais e dados fictícios.
+A #102 permanece aberta até revisão e integração dos PRs. A base inclui a
+#101 (logs e erros) e a #94 (PWA/offline). Os testes automatizados e a
+demonstração com modelos reais são evidências distintas, descritas abaixo.
 
 ## Pré-requisitos
 
 - Docker Engine ou Docker Desktop em execução, com Compose.
 - Internet no primeiro build e no download dos modelos. Reserve espaço para
   as imagens, o PyTorch CPU, os pesos E5 e o modelo escolhido no Ollama.
-- CPU e memória suficientes para o modelo; `qwen2.5:7b` é o padrão já usado
-  pelo projeto. O tempo de resposta depende do computador. Não há promessa
+- CPU e memória suficientes para o modelo; `qwen2.5:3b` é o padrão deste Compose para o perfil local validado. O tempo de resposta depende do computador. Não há promessa
   de desempenho em hardware sem validação.
 - Na validação local, o Docker tinha cerca de 8 GB de memória: o modelo 7B
   falhou ao carregar por memória insuficiente. Para esse perfil, configure
-  `CHAT_OLLAMA_MODELO=qwen2.5:3b` antes do download e da inicialização.
+  `CHAT_OLLAMA_MODELO=qwen2.5:3b`, já definido no arquivo de exemplo.
+- `OLLAMA_NUM_PREDICT=384` limita a geração. `OLLAMA_REQUEST_TIMEOUT=40`
+  configura o timeout HTTP do cliente Ollama. O prazo do grafo continua em
+  `CHAT_PRAZO_AGENTE=90` e `CHAT_PRAZO_TOTAL=240`. Os limites não garantem
+  a mesma latência em outro computador; saídas truncadas/inválidas continuam
+  sujeitas às validações e à redação por regras.
 
 O comando `docker version` precisa mostrar **Client e Server**. Confira
 `docker compose version`. Se a instalação disponibiliza apenas o executável
@@ -119,7 +123,7 @@ Em **Movimentos**, o botão **Ler comprovante** abre a prévia conectada ao
 servidor. Depois de confirmar, **Ver movimentações** volta à listagem real.
 A faixa do aplicativo identifica quais telas estão integradas.
 
-## 4. Roteiro de aceite a executar antes de encerrar a #102
+## 4. Roteiro de aceite
 
 Use exclusivamente informações e imagens fictícias. Registre commit,
 configuração sem senhas, resultado observado e evidência para cada item.
@@ -167,107 +171,113 @@ Mudanças no código ou catálogo exigem novo build. Mudanças no catálogo tamb
 exigem executar `preparar-indice` com a API parada, pois o banco Chroma é persistente local e
 não deve ser reconstruído por outro processo enquanto o chat o utiliza.
 
-## Evidência desta primeira entrega
+## Evidências do aceite local — 07/12/2026
 
-- Configuração Compose validada com `docker-compose ... config --quiet`.
-- Testes da carga: média/virada do ano, repetição sem sobrescrita, ausência
-  de senha e reversão da carga inteira em falha intermediária.
-- Na retomada sobre `main` (`3397257`), 32 testes de carga e logs/erros
-  passaram com SQLite temporário; 97 testes do frontend e build com os dois
-  modos API ativados passaram. A configuração Compose também foi revalidada.
-- Na preparação anterior, 9 testes de carga e confirmação passaram com SQLite
-  temporário.
-- Chromium com Django local e SQLite temporário: login com a carga `demo102`,
-  botão **Ler comprovante**, preenchimento manual com OCR desligado,
-  confirmação e **Ver movimentações** exibindo a despesa na listagem real.
-  Esse teste não valida os contêineres, o OCR real ou o chat com LLM.
-- Validação com Docker Desktop em 07/12/2026: imagens web/API construídas;
-  PostgreSQL 17, Ollama, API e Nginx iniciados; `/api/health` retornou banco `ok`.
-  Migrações e carga `demo102` executadas no PostgreSQL, `pip check` sem conflitos.
-- Índice real criado com 32 trechos das quatro fontes aprovadas. Login e consulta
-  da reserva retornaram meta de R$ 12.000,00 e saldo declarado de R$ 600,00.
-- Chromium contra `http://localhost:8080`: envio de imagem fictícia ao OCR,
-  revisão manual, confirmação e navegação para a listagem exibiram a despesa
-  persistida no PostgreSQL. Isso comprova o fluxo, não a precisão geral do OCR.
-- LLM: `qwen2.5:7b` não carregou por memória insuficiente (4,3 GiB necessários,
-  4,1 GiB disponíveis). Configuração local alterada para `qwen2.5:3b`; o modelo
-  carregou, Research consultou a reserva, mas Analysis excedeu 90 segundos.
-  A API retornou `estado=falha`, `motivo=tempo_esgotado`, sem resposta financeira
-  inventada. Portanto, resposta completa com LLM/RAG, memória entre perguntas,
-  isolamento entre usuárias e demais falhas do roteiro ainda exigem evidência.
-- Validação direcionada em PostgreSQL novo: 38 testes de carga fictícia,
-  confirmação e logs/erros passaram. O ambiente de testes usou hasher MD5 para
-  agilidade; autenticação da demonstração manteve a configuração original.
-- Regressão completa: a primeira execução teve 29 erros por ausência de contratos
-  e casos de avaliação na imagem de teste. Contratos foram adicionados à imagem;
-  casos de avaliação montados somente para os testes. A segunda execução foi
-  interrompida por duração prolongada; não conta como aprovação da suíte completa.
-  A tentativa de reutilizar o banco interrompido falhou por resíduos; os 38 testes
-  aprovados acima rodaram em outro banco, criado vazio. A regressão integral segue
-  pendente para a #103 e para fechar as evidências finais da entrega.
-- O ambiente está utilizável para os fluxos financeiros e comprovantes, mas a
-  #102 permanece aberta até resolver desempenho/recursos e concluir o aceite.
-- A execução foi validada localmente antes da preparação do PR, sem alterações
-  diretas em `main`. Configurações com senhas permanecem fora do versionamento.
+[Rastros e resultados em JSON](evidencias-integracao-102.json), sem credenciais
+nem conteúdo de contas reais.
 
-Referências: [API](../../apps/api/README.md), [web](../../apps/web/README.md),
-[índice](indice-vetorial.md), [chat e memória](../../contracts/chat.md),
-[comprovantes](../../docs/arquitetura/comprovantes.md).
+Base: PR #176, seguido dos ajustes de limites do Ollama e isolamento dos testes.
+Configuração validada: Docker Desktop 4.82.0, PostgreSQL 17, `qwen2.5:3b`,
+384 tokens de saída, timeout HTTP 40 s, prazo de etapa 90 s e total 240 s.
+O Docker estava configurado com cerca de 8 GB de memória. O modelo 7B não
+carregou nesse perfil; o 3B carregou e respondeu. Não há garantia de desempenho
+em outro hardware.
 
+### Integração real
 
-## Ajuste de qualidade das respostas educativas
+- Imagens API/web construídas; migrações e carga `demo102` executadas no
+  PostgreSQL. `pip check` sem conflitos, `/api/health` com banco `ok`.
+- Índice reconstruído: 32 trechos de quatro fontes aprovadas.
+- Pergunta sobre a reserva: `estado=respondida`, modo integrado, quatro etapas
+  concluídas e Validation aprovada. Meta R$ 12.000,00 e saldo R$ 600,00, obtidos
+  do PostgreSQL. Soma das durações das etapas: aproximadamente 68,6 segundos.
+- Pergunta “O que é gestão financeira?”: resposta com fontes documentais,
+  quatro etapas e Validation aprovada; soma das etapas de aproximadamente
+  69,0 segundos. Ollama real participou das chamadas; uma saída inválida ou
+  truncada pode ser descartada pelos agentes em favor das regras. Não tratar
+  `modo=integrado` como garantia de que todo texto foi redigido pelo LLM.
+- A pessoa responsável informou ter concluído o roteiro manual de memória e
+  isolamento com duas contas fictícias. O backend também testa esses controles;
+  o relato manual não é um rastro automatizado de conversas com LLM real.
+- Chromium contra a aplicação Docker: envio de imagem fictícia, revisão,
+  confirmação e navegação para a listagem real aprovados. O upload não cria
+  despesa antes da confirmação. Repetir a confirmação retorna a mesma despesa;
+  imagem reenviada exige decisão explícita, sem duplicação silenciosa.
+- Valor negativo retorna 422 sem gravar; acesso sem sessão retorna 401.
+- Offline com formulário aberto: modal bloqueia interação, Escape repetido
+  não o fecha, rascunho volta intacto ao reconectar. A sessão de servidor não
+  oferece logout local enganoso. Cache contém somente `/offline.html`.
+  Logout online revoga a sessão; `/api/auth/me` retorna 401 depois dele.
 
-A pergunta “o que é gestão financeira?” revelou uma janela recuperada que
-começava por “ões que…”. A seleção da Analysis passou a descartar fragmentos
-sem início e fim de frase, preferir definições explícitas e curtas em perguntas
-conceituais e eliminar frases duplicadas. As formas “financeiro” e “financeira”
-passam a compartilhar relevância lexical. O texto selecionado continua literal
-e ligado à evidência; os filtros de instruções ainda examinam o trecho inteiro,
-inclusive os fragmentos descartados. Não houve mudança de contratos nem do índice.
+### Reprodução do README
 
-Validação: 97 testes dos agentes executados, 95 aprovados e 2 opcionais pulados;
-incluem seis regressões para cortes, concisão, duplicação, ausência de suporte,
-instruções em fragmentos e correspondência entre as formas do adjetivo.
-A melhoria de seleção não resolve o prazo do LLM nem equivale a uma avaliação
-ampla de qualidade ou de paráfrases.
+Executado em projeto separado, `grupo11-repro102`, com banco, índice e volumes
+novos, credenciais fictícias próprias e porta 8081. As imagens foram construídas
+com cache local de camadas; não foi uma máquina física recém-instalada.
+Foram executados: validação Compose, build API/web, inicialização PostgreSQL e
+Ollama, migrações, download do modelo, preparo do índice, carga `demo102` e
+inicialização API/web. O healthcheck respondeu com banco `ok`, e login e leitura
+da reserva foram aprovados. Para repetir sem interferir na demonstração:
 
-A seleção foi conferida no índice real para “o que é gestão financeira?”, em
-execução isolada com o redator por regras (sem LLM, sem alterar a configuração
-da API interativa). Retornou uma frase completa sobre planejamento financeiro,
-com uma citação à página 5 e Validation aprovada. Research levou aproximadamente
-5,5 segundos nessa execução; isso não mede a latência do aplicativo com LLM.
-A imagem da API foi reconstruída e o contêiner local atualizado.
+```bash
+# Em uma cópia de .env.integrado, configure WEB_PORT=8081 e as duas origens
+# CSRF com :8081. Use outro POSTGRES_DB e senhas locais próprias.
+dc() { docker compose -p grupo11-repro102 --env-file .env.repro102 -f infra/compose.integrado.yaml "$@"; }
+```
 
+Execute então as seções 1–3 com essa função. Não compartilhe o arquivo de
+credenciais nem acrescente `down -v` ao roteiro.
 
-## Continuação do aceite — 07/12/2026
+Falha real exercitada somente nesse ambiente isolado: Ollama desligado durante
+uma pergunta sobre a reserva. A API retornou resposta validada pelas regras,
+com dados e fonte financeira do banco, sem exceção interna no corpo. Ollama foi
+reiniciado depois. Os testes de logs/erros cobrem também cálculo, autorização,
+banco, sanitização de logs e correlação das falhas. O experimento de desligar o
+modelo não substitui esses testes nem significa que o LLM respondeu offline.
 
-A pessoa responsável informou ter concluído o roteiro manual de memória e
-isolamento com duas contas fictícias. Esse registro é relato de teste manual;
-não substitui um rastro automatizado das conversas nem comprova uso do LLM.
+### Regressão automatizada
 
-O roteiro automatizado foi executado no Chromium contra o ambiente Docker
-em `http://localhost:8080`, com contas novas de prefixo `aceite102-` e dados
-fictícios, sem alterar as contas utilizadas pela equipe. Resultados aprovados:
+- Backend: **408 testes aprovados em PostgreSQL**, em aproximadamente 61 s,
+  com hasher padrão da aplicação e banco de testes novo. Contratos e casos de
+  avaliação estavam disponíveis. Não houve teste pulado nessa suíte.
+- IA: **306 testes executados, 304 aprovados e 2 opcionais pulados**, incluindo
+  documentos, persistência vetorial, contratos, agentes e limites do Ollama.
+- Frontend: **97 testes aprovados** e build TypeScript/Vite aprovado.
+- Navegador: **2 testes Playwright aprovados**, com produção em modo demonstração;
+  o roteiro integrado contra Docker foi conferido separadamente acima.
+- Testes de chat com banco/fixtures agora definem explicitamente
+  `CHAT_OLLAMA_MODELO=""`, sem herdar o modelo real do Compose. Antes desse
+  isolamento, a suíte fazia chamadas externas e demorava indevidamente.
+  As chamadas com modelo real ficam na validação de integração separada.
 
-- Upload cria somente prévia, com nenhuma transação antes da confirmação.
-- Confirmação inicial retorna 201; repetir o mesmo ID retorna 200 e a mesma
-  transação. Quantidade de despesas permanece igual a um.
-- Reenviar a imagem sinaliza `duplicacao_provavel`; confirmar sem aceitar
-  explicitamente retorna 409, sem gravar outra despesa.
-- Valor negativo retorna 422, sem gravação. Acesso sem sessão retorna 401.
-- Formulário aberto fica sob o modal offline; Escape repetido não libera o
-  aplicativo. A sessão de servidor não oferece saída local enganosa.
-- Ao reconectar, a descrição digitada no formulário permanece intacta.
-- Cache do navegador contém somente `/offline.html`, sem páginas financeiras
-  nem respostas da API. Navegação sem rede exibe a página pública offline.
-- Logout online invalida a sessão: `/api/auth/me` passa a retornar 401.
+Para repetir a suíte backend na imagem, use um banco de testes vazio e monte
+os casos de avaliação, que não fazem parte da imagem de execução:
 
-A primeira tentativa do roteiro precisou preparar o perfil da conta nova e
-corrigir o seletor para “Descrição (opcional)”; foram ajustes no teste, não
-mudanças no comportamento do aplicativo.
+```bash
+dc run --rm --no-deps -w /app/apps/api \
+  -v "$PWD/evaluations:/app/evaluations:ro" -e CHAT_MODO=fixtures \
+  api python manage.py test --noinput
+```
 
-Pendências para concluir a #102: comprovar resposta completa dentro do prazo
-com LLM efetivamente executado, validar reprodução do roteiro completo a partir
-do README e vincular os PRs revisados/mergeados. A regressão integral permanece
-inconclusiva; não registrar as verificações direcionadas como aprovação de
-408 testes. Esta entrega parcial deve ser revisada por PR e não encerra a #102.
+Execute depois `npm test` e `npm run test:e2e` em `apps/web`; este último exige
+Chromium instalado pelo Playwright. As duas validações com LLM real acima não
+são executadas por esses comandos unitários.
+
+### Qualidade educativa e limites restantes
+
+A seleção da Analysis descarta fragmentos cortados, prefere definições curtas
+em perguntas conceituais, não repete frases idênticas e considera as formas
+“financeiro” e “financeira”. O texto selecionado continua ligado à evidência;
+a inspeção de instruções vê o trecho inteiro, inclusive partes descartadas.
+O índice e os contratos não foram alterados por essa melhoria.
+
+Os prazos agora foram respeitados no perfil testado, mas respostas de cerca de
+um minuto ainda são lentas. Otimizações de latência, síntese mais natural e
+apresentação de citações distintas da mesma página continuam como melhorias.
+A instalação gráfica da PWA fora do navegador de testes deve ser conferida na
+máquina da apresentação. O ambiente usa servidor Django de desenvolvimento,
+HTTP local e DEBUG; não representa implantação pública de produção.
+
+O aceite técnico local foi executado. Revisão e integração dos PRs continuam
+necessárias antes de encerrar a #102. Não marque a regressão de outro commit ou
+ambiente como aprovada apenas com base nestes resultados.
