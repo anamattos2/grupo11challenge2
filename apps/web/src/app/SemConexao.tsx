@@ -68,7 +68,10 @@ export function AcessoOnline({ children }: { children: ReactNode }) {
  *
  * Esc não fecha a tela, mas o navegador só deixa cancelar o Esc uma vez entre
  * interações da pessoa: no segundo Esc seguido o diálogo fecha mesmo assim.
- * Por isso, enquanto a tela estiver montada (ainda sem conexão), ela reabre.
+ * Pior: entre o fechamento e a reabertura, o Esc seguinte chega ao diálogo do
+ * app que estava aberto embaixo e o fecha, apagando o formulário. Por isso o
+ * Esc é barrado já no `keydown` (antes de virar `cancel`) enquanto esta tela
+ * estiver montada, e a reabertura no `close` fica só como garantia.
  */
 function TelaSemConexao({ children }: { children: ReactNode }) {
     const ref = useRef<HTMLDialogElement>(null);
@@ -79,8 +82,13 @@ function TelaSemConexao({ children }: { children: ReactNode }) {
         if (!dialogo) return;
         montada.current = true;
         if (!dialogo.open) dialogo.showModal();
+        const barrarEsc = (evento: KeyboardEvent) => {
+            if (evento.key === "Escape") evento.preventDefault();
+        };
+        window.addEventListener("keydown", barrarEsc, true);
         return () => {
             montada.current = false;
+            window.removeEventListener("keydown", barrarEsc, true);
             if (dialogo.open) dialogo.close();
         };
     }, []);

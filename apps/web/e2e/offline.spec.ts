@@ -45,10 +45,12 @@ test.describe("tela sem conexão com um diálogo do app aberto", () => {
         await expect(telaOffline).toBeVisible();
         await page.keyboard.press("Escape");
         await expect(telaOffline).toBeVisible();
-        // Sem interação entre eles, o navegador não deixa cancelar o segundo Esc
-        // e fecha o diálogo; a tela precisa reabrir enquanto não há conexão.
-        await page.keyboard.press("Escape");
-        await page.keyboard.press("Escape");
+        // Sem interação entre eles, o navegador não deixa cancelar o segundo Esc.
+        // Com pausas, um Esc chegava ao diálogo do app embaixo e apagava o formulário.
+        for (let vez = 0; vez < 4; vez++) {
+            await page.keyboard.press("Escape");
+            await page.waitForTimeout(300);
+        }
         await expect(telaOffline).toBeVisible();
         await expect(page.getByRole("button", { name: "Encerrar sessão local" })).toBeVisible();
 
