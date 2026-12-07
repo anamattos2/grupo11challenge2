@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { modoServidor } from "../api/servidor";
 import { EstadoCarregando, ProvedorAvisos } from "../design-system";
 import { Layout } from "./Layout";
+import { AcessoOnline } from "./SemConexao";
 import { ProvedorSessao, useSessao } from "./lib/sessao";
 import { Assistente } from "./pages/Assistente";
 import { Comecar } from "./pages/Comecar";
@@ -27,25 +28,27 @@ export function App() {
     return (
         <ProvedorSessao>
             <ProvedorAvisos>
-                <Routes>
-                    <Route path="/bem-vinda" element={<BemVinda />} />
-                    <Route path="/entrar" element={<Entrar />} />
-                    <Route path="/cadastro" element={<Cadastro />} />
-                    <Route path="/design-system" element={<DesignSystem />} />
-                    <Route element={<RotaProtegida />}>
-                        <Route path="/comecar" element={<Comecar />} />
-                        <Route element={<Layout />}>
-                            <Route index element={<Painel />} />
-                            <Route path="/movimentacoes" element={<Movimentacoes />} />
-                            <Route path="/comprovante" element={<Comprovante />} />
-                            <Route path="/reserva" element={<ReservaPagina />} />
-                            <Route path="/renda" element={<Renda />} />
-                            <Route path="/assistente" element={<Assistente />} />
-                            <Route path="/perfil" element={<PerfilEContas />} />
+                <AcessoOnline>
+                    <Routes>
+                        <Route path="/bem-vinda" element={<BemVinda />} />
+                        <Route path="/entrar" element={<Entrar />} />
+                        <Route path="/cadastro" element={<Cadastro />} />
+                        <Route path="/design-system" element={<DesignSystem />} />
+                        <Route element={<RotaProtegida />}>
+                            <Route path="/comecar" element={<Comecar />} />
+                            <Route element={<Layout />}>
+                                <Route index element={<Painel />} />
+                                <Route path="/movimentacoes" element={<Movimentacoes />} />
+                                <Route path="/comprovante" element={<Comprovante />} />
+                                <Route path="/reserva" element={<ReservaPagina />} />
+                                <Route path="/renda" element={<Renda />} />
+                                <Route path="/assistente" element={<Assistente />} />
+                                <Route path="/perfil" element={<PerfilEContas />} />
+                            </Route>
                         </Route>
-                    </Route>
-                    <Route path="*" element={<NaoEncontrada />} />
-                </Routes>
+                        <Route path="*" element={<NaoEncontrada />} />
+                    </Routes>
+                </AcessoOnline>
             </ProvedorAvisos>
         </ProvedorSessao>
     );

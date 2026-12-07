@@ -100,12 +100,39 @@ def _termos(texto: str) -> set[str]:
     for palavra in re.findall(r"\w+", normalizar(texto)):
         if palavra in _VAZIAS or len(palavra) < 3 or palavra.isdigit():
             continue
-        termos.add(palavra[:-1] if len(palavra) > 4 and palavra.endswith("s") else palavra)
+        termo = palavra[:-1] if len(palavra) > 4 and palavra.endswith("s") else palavra
+        # O gênero do adjetivo não deve fazer "financeiro" perder relevância
+        # para uma pergunta sobre "gestão financeira".
+        termos.add("financeir" if termo in {"financeiro", "financeira"} else termo)
     return termos
 
 
 def frases(trecho: str) -> list[str]:
     return [f.strip() for f in re.split(r"(?<=[.!?])\s+", trecho) if f.strip()]
+
+
+def frases_completas(trecho: str) -> list[str]:
+    """Seleciona frases para exibição sem completar os cortes das janelas do RAG.
+
+    Não altera ``frases``: a inspeção de instruções continua vendo inclusive
+    os fragmentos descartados. A redação preserva literalmente a fonte.
+    """
+    completas = []
+    for frase in frases(trecho):
+        inicio = frase.lstrip('"\'“”‘’(')
+        if inicio and not inicio[0].islower() and re.search(r'[.!?]["\'“”‘’)]*$', frase):
+            completas.append(frase)
+    return completas
+
+
+def _prioridade_definicao(pergunta: str, frase: str) -> int:
+    """Desempata perguntas conceituais a favor de definições explícitas."""
+    if not re.search(r"\bo que (?:e|significa)\b", normalizar(pergunta)):
+        return 0
+    return int(bool(re.search(
+        r"\b(?:é\s+(?:que\s+)?(?:(?:um|uma|o|a)\s+)?"
+        r"(?:processo|conjunto|forma|prática|ato)|significa|consiste\s+em|refere-se\s+a)\b",
+        frase, flags=re.IGNORECASE)))
 
 
 def parece_instrucao(frase: str) -> bool:
@@ -338,13 +365,26 @@ def diagnosticar(entrada: EntradaAnalise) -> Diagnostico:
                 continue
             if any(parece_instrucao(f) for f in frases(evidencia.trecho)):
                 continue  # trecho que tenta instruir o assistente: descartado inteiro
-            pontuadas = [(len(termos & _termos(f)), f) for f in frases(evidencia.trecho)]
+            pontuadas = [(len(termos & _termos(f)), f) for f in frases_completas(evidencia.trecho)]
             pontuadas = [p for p in pontuadas if p[0] > 0 and len(p[1]) <= 600]
             if pontuadas:
-                melhor = max(pontuadas, key=lambda p: p[0])
+                # Com a mesma cobertura da pergunta, prefira uma frase curta.
+                melhor = max(pontuadas, key=lambda p: (
+                    p[0], _prioridade_definicao(entrada.pergunta, p[1]), -len(p[1])))
                 candidatas.append((melhor[0], evidencia.score, evidencia, melhor[1]))
-        candidatas.sort(key=lambda c: (-c[0], -c[1]))
-        diag.orientacoes = [(c[2], c[3]) for c in candidatas[:MAX_ORIENTACOES]]
+        candidatas.sort(key=lambda c: (
+            -c[0], -_prioridade_definicao(entrada.pergunta, c[3]), -c[1], len(c[3])))
+        limite = (1 if candidatas and _prioridade_definicao(entrada.pergunta, candidatas[0][3])
+                  else MAX_ORIENTACOES)
+        vistas = set()
+        for _, _, evidencia, frase in candidatas:
+            identidade = " ".join(normalizar(frase).split())
+            if identidade in vistas:
+                continue
+            vistas.add(identidade)
+            diag.orientacoes.append((evidencia, frase))
+            if len(diag.orientacoes) == limite:
+                break
         if not diag.orientacoes:
             diag.lacunas.append(Lacuna(
                 codigo="sem_fonte_documental",

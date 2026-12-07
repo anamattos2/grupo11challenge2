@@ -21,6 +21,13 @@ from django.conf import settings
 from django.db import connections
 from django.utils import timezone
 
+from config.observabilidade import (
+    PADRAO_CORRELATION_ID,
+    com_correlation_id,
+    correlation_id_atual,
+    novo_correlation_id as gerar_correlation_id,
+)
+
 from . import memoria
 
 logger = logging.getLogger("chat")
@@ -47,7 +54,9 @@ def referencia_da_usuaria(usuaria) -> str:
 
 
 def novo_correlation_id() -> str:
-    return f"req-{uuid4().hex[:20]}"
+    """ID da requisição em andamento (``CorrelacaoMiddleware``) ou, fora dela, um novo."""
+    atual = correlation_id_atual()
+    return atual if PADRAO_CORRELATION_ID.match(atual) else gerar_correlation_id()
 
 
 def fechar_conexao_da_thread(funcao: Callable, thread_da_requisicao: int) -> Callable:
@@ -113,7 +122,7 @@ def aquecer_busca() -> threading.Thread:
     return thread
 
 
-def construir_agentes(usuaria):
+def construir_agentes(usuaria, correlation_id: str | None = None):
     """Devolve ``(Agentes, ResearchAgent, ref_da_usuaria)`` para esta requisição."""
     from finance_ai.agents.analysis import AnalysisAgent, RedatorLLM
     from finance_ai.agents.backend import FonteFinanceiraBackend
@@ -134,8 +143,12 @@ def construir_agentes(usuaria):
         modelo = _modelo_llm()
         ref = referencia_da_usuaria(usuaria)
         retriever = _retriever_integrado()
+        ferramenta = fechar_conexao_da_thread(executar_ferramenta, threading.get_ident())
+        if correlation_id:
+            # As ferramentas rodam nas threads dos agentes: o ID vai junto (S6-03 / #101).
+            ferramenta = com_correlation_id(ferramenta, correlation_id)
         fonte = FonteFinanceiraBackend(
-            fechar_conexao_da_thread(executar_ferramenta, threading.get_ident()),
+            ferramenta,
             resolver_usuaria=lambda referencia: usuaria if referencia == ref else None,
         )
     else:
@@ -194,7 +207,8 @@ def responder(usuaria, pergunta: str, session=None) -> Resposta:
     try:
         from finance_ai.agents.grafo import construir_grafo, executar_fluxo
 
-        agentes, research, ref = construir_agentes(usuaria)
+        correlation_id = novo_correlation_id()
+        agentes, research, ref = construir_agentes(usuaria, correlation_id)
         grafo = construir_grafo(agentes, prazos=_prazos())
     except IAIndisponivel:
         raise
@@ -208,6 +222,7 @@ def responder(usuaria, pergunta: str, session=None) -> Resposta:
     lembranca = memoria.carregar(session, usuaria) if session is not None else None
     contexto = construir_contexto(
         ref,
+        correlation_id=correlation_id,
         conversa_id=lembranca.conversa_id if lembranca else None,
         memoria=lembranca.itens if lembranca else (),
     )
