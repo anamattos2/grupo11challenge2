@@ -65,18 +65,30 @@ export function AcessoOnline({ children }: { children: ReactNode }) {
  * `hidden`/`inert` e deixaria esta tela inerte. Abrindo esta tela também com
  * `showModal()`, ela entra por último na top layer e passa a ser o modal ativo.
  * Ao fechar, o diálogo de baixo volta a ser o ativo, com o formulário intacto.
+ *
+ * Esc não fecha a tela, mas o navegador só deixa cancelar o Esc uma vez entre
+ * interações da pessoa: no segundo Esc seguido o diálogo fecha mesmo assim.
+ * Por isso, enquanto a tela estiver montada (ainda sem conexão), ela reabre.
  */
 function TelaSemConexao({ children }: { children: ReactNode }) {
     const ref = useRef<HTMLDialogElement>(null);
+    const montada = useRef(false);
 
     useEffect(() => {
         const dialogo = ref.current;
         if (!dialogo) return;
+        montada.current = true;
         if (!dialogo.open) dialogo.showModal();
         return () => {
+            montada.current = false;
             if (dialogo.open) dialogo.close();
         };
     }, []);
+
+    const reabrir = () => {
+        const dialogo = ref.current;
+        if (montada.current && dialogo?.isConnected && !dialogo.open) dialogo.showModal();
+    };
 
     return (
         <dialog
@@ -85,8 +97,9 @@ function TelaSemConexao({ children }: { children: ReactNode }) {
             aria-labelledby="sem-conexao-titulo"
             // Esc não fecha: a tela só sai quando a conexão volta.
             onCancel={(evento) => evento.preventDefault()}
+            onClose={reabrir}
         >
-            <main className="comecar__corpo" aria-labelledby="sem-conexao-titulo">{children}</main>
+            <main className="comecar__corpo">{children}</main>
         </dialog>
     );
 }
