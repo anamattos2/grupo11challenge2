@@ -89,11 +89,15 @@ Com `VITE_API_MODO=api`, **Movimentações** usa as rotas de
   primeiras. "Essencial" é marcado na categoria de despesa, não em cada
   movimentação. Categoria com movimentações não pode ser excluída nem mudar de
   tipo (409), e a tela mostra o motivo.
-- **Movimentações:** listagem por mês (últimos 12, no fuso de São Paulo), com
-  filtro de categoria e de tipo, totais de receitas, despesas e resultado do
-  servidor e "Mostrar mais" até 200 itens. Cadastro e edição pedem valor, data
-  (até hoje), categoria do mesmo tipo, conta opcional e descrição opcional.
-  Vincular uma conta não altera o saldo declarado dela.
+- **Movimentações:** listagem por mês e ano (de janeiro de 2000 até o mês
+  atual, no fuso de São Paulo), com filtro de categoria e de tipo, totais de
+  receitas, despesas e resultado do servidor. "Mostrar mais" busca a próxima
+  página de 50 com `deslocamento`, sem teto de itens. Cadastro e edição pedem
+  valor, data (de 01/01/2000 até hoje, o mesmo intervalo da listagem, para que
+  tudo que se registra possa ser consultado, editado e excluído), categoria do
+  mesmo tipo, conta opcional e descrição opcional. Ao salvar uma movimentação de
+  outro mês, a listagem vai para o mês dela. Vincular uma conta não altera o
+  saldo declarado dela.
 - **Falhas:** o aviso de sucesso só aparece depois da resposta do servidor. Se
   salvar ou excluir falhar, a tela diz "Nada foi salvo" ou "Nada foi excluído",
   mantém o formulário ou a linha como estavam e mostra o motivo; erros que

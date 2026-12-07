@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { contaApi, type Conta } from "../../api/conta";
 import { ErroServidor } from "../../api/servidor";
-import { hojeEmSaoPaulo, LIMITE_MAXIMO, mesesRecentes, transacoesApi, type CategoriaServidor, type DadosCategoria, type DadosTransacao, type TipoLancamento, type TransacaoServidor } from "../../api/transacoes";
+import { anosDisponiveis, DATA_MINIMA, hojeEmSaoPaulo, ITENS_POR_PAGINA, mesDe, mesesDoAno, transacoesApi, trocarAno, type ListaTransacoesServidor, type CategoriaServidor, type DadosCategoria, type DadosTransacao, type TipoLancamento, type TransacaoServidor } from "../../api/transacoes";
 import { Alerta, Botao, BotaoIcone, CampoMoeda, CampoSelecao, CampoTexto, Cartao, Dialogo, EstadoCarregando, EstadoErro, EstadoVazio, formatarData, formatarMoeda, Indicador, Marcador, paraCampoMoeda, paraDecimal, Segmentos, Selo, useAviso } from "../../design-system";
 import { CabecalhoPagina } from "../CabecalhoPagina";
 import { useVigiarSessao } from "../lib/sessao";
@@ -11,7 +11,6 @@ import { useConsulta } from "../lib/useConsulta";
 
 type FiltroTipo = "todos" | TipoLancamento;
 
-const PAGINA = 50;
 const OPCOES_TIPO = [{ valor: "despesa" as const, rotulo: "Despesa" }, { valor: "receita" as const, rotulo: "Receita" }];
 
 /**
@@ -158,7 +157,7 @@ function FormularioTransacao({ categorias, contas, inicial, aoSalvar, aoCancelar
     categorias: CategoriaServidor[];
     contas: Conta[];
     inicial: TransacaoServidor | null;
-    aoSalvar: () => void;
+    aoSalvar: (salva: TransacaoServidor) => void;
     aoCancelar: () => void;
     aoCriarCategoria: () => void;
 }) {
@@ -188,6 +187,7 @@ function FormularioTransacao({ categorias, contas, inicial, aoSalvar, aoCancelar
         else if (decimal.split(".")[0].length > 12) novos.valor = "O valor passou do limite de 12 dígitos.";
         if (!data) novos.data = "Informe a data.";
         else if (data > hoje) novos.data = "A data não pode estar no futuro.";
+        else if (data < DATA_MINIMA) novos.data = `Use uma data a partir de ${formatarData(DATA_MINIMA)}.`;
         if (!categoriaId) novos.categoria_id = `Crie uma categoria de ${tipo} antes de registrar.`;
         if (descricao.trim().length > 200) novos.descricao = "Use no máximo 200 caracteres.";
         setErros(novos);
@@ -197,8 +197,7 @@ function FormularioTransacao({ categorias, contas, inicial, aoSalvar, aoCancelar
         const dados: DadosTransacao = { tipo, valor: decimal, data, categoria_id: Number(categoriaId), conta_id: contaId ? Number(contaId) : null, descricao };
         setSalvando(true);
         try {
-            await vigiar(inicial ? transacoesApi.editarTransacao(inicial.id, dados) : transacoesApi.criarTransacao(dados));
-            aoSalvar();
+            aoSalvar(await vigiar(inicial ? transacoesApi.editarTransacao(inicial.id, dados) : transacoesApi.criarTransacao(dados)));
         } catch (erro) {
             setSalvando(false);
             const separados = separarErros(erro, ["tipo", "valor", "data", "categoria_id", "conta_id", "descricao"]);
@@ -212,7 +211,7 @@ function FormularioTransacao({ categorias, contas, inicial, aoSalvar, aoCancelar
             <Segmentos legenda="Tipo" valor={tipo} aoMudar={mudarTipo} opcoes={OPCOES_TIPO} />
             <div className="grade-2">
                 <CampoMoeda rotulo="Valor" value={valor} onChange={(e) => setValor(e.target.value)} erro={erros.valor} />
-                <CampoTexto rotulo="Data" type="date" max={hoje} value={data} onChange={(e) => setData(e.target.value)} erro={erros.data} />
+                <CampoTexto rotulo="Data" type="date" min={DATA_MINIMA} max={hoje} value={data} onChange={(e) => setData(e.target.value)} erro={erros.data} />
             </div>
             {doTipo.length === 0 ? (
                 <Alerta tom="atencao" titulo={`Nenhuma categoria de ${tipo}`} acao={<Botao variante="secundario" icone={Tags} onClick={aoCriarCategoria}>Criar categoria</Botao>}>
@@ -241,35 +240,57 @@ export function MovimentacoesServidor() {
     const avisar = useAviso();
     const vigiar = useVigiarSessao();
     const [parametros, setParametros] = useSearchParams();
-    const meses = useMemo(() => mesesRecentes(hojeEmSaoPaulo()), []);
-    const [mesId, setMesId] = useState(meses[0].id);
+    const hoje = useMemo(() => hojeEmSaoPaulo(), []);
+    const anos = useMemo(() => anosDisponiveis(hoje), [hoje]);
+    const [mesId, setMesId] = useState(hoje.slice(0, 7));
     const [categoriaId, setCategoriaId] = useState("");
     const [tipo, setTipo] = useState<FiltroTipo>("todos");
-    const [limite, setLimite] = useState(PAGINA);
+    // Páginas extras valem só para a primeira página de onde partiram: um
+    // filtro novo ou um recarregamento produz outra e volta ao início.
+    const [ampliada, setAmpliada] = useState<{ de: ListaTransacoesServidor; lista: ListaTransacoesServidor } | null>(null);
+    const [carregandoMais, setCarregandoMais] = useState(false);
+    const [erroMais, setErroMais] = useState<string | null>(null);
     const [edicao, setEdicao] = useState<{ item: TransacaoServidor | null } | null>(null);
     const [gerenciando, setGerenciando] = useState(false);
     const [exclusao, setExclusao] = useState<TransacaoServidor | null>(null);
     const [excluindo, setExcluindo] = useState(false);
     const [erroExclusao, setErroExclusao] = useState<string | null>(null);
 
-    const mes = meses.find((item) => item.id === mesId) ?? meses[0];
+    const mes = mesDe(mesId);
+    const ano = Number(mesId.slice(0, 4));
+    const meses = useMemo(() => mesesDoAno(ano, hoje), [ano, hoje]);
+    const filtro = {
+        data_inicio: mes.inicio,
+        data_fim: mes.fim,
+        categoria_id: categoriaId ? Number(categoriaId) : undefined,
+        tipo: tipo === "todos" ? undefined : tipo,
+    };
     const apoio = useConsulta(async () => {
         const [categorias, contas] = await vigiar(Promise.all([transacoesApi.listarCategorias(), contaApi.listarContas()]));
         return { categorias, contas };
     }, []);
     const lista = useConsulta(
-        () => vigiar(transacoesApi.listarTransacoes({
-            data_inicio: mes.inicio,
-            data_fim: mes.fim,
-            categoria_id: categoriaId ? Number(categoriaId) : undefined,
-            tipo: tipo === "todos" ? undefined : tipo,
-            limite,
-        })),
-        [mes.inicio, mes.fim, categoriaId, tipo, limite],
+        () => vigiar(transacoesApi.listarTransacoes({ ...filtro, limite: ITENS_POR_PAGINA })),
+        [mes.inicio, mes.fim, categoriaId, tipo],
     );
+    const primeira = lista.dados;
+    const dados = ampliada && ampliada.de === primeira ? ampliada.lista : primeira;
 
-    // Filtro novo começa da primeira página.
-    useEffect(() => setLimite(PAGINA), [mesId, categoriaId, tipo]);
+    useEffect(() => setErroMais(null), [primeira]);
+
+    const mostrarMais = async () => {
+        if (!primeira || !dados) return;
+        setCarregandoMais(true);
+        setErroMais(null);
+        try {
+            const proxima = await vigiar(transacoesApi.mostrarMais(filtro, dados));
+            setAmpliada({ de: primeira, lista: proxima });
+        } catch (erro) {
+            setErroMais(erro instanceof Error ? erro.message : "Não foi possível carregar mais.");
+        } finally {
+            setCarregandoMais(false);
+        }
+    };
 
     useEffect(() => {
         if (parametros.get("novo") === "1" && apoio.dados) {
@@ -323,9 +344,14 @@ export function MovimentacoesServidor() {
             )}
 
             <div className="filtros">
-                <CampoSelecao rotulo="Mês" value={mesId} onChange={(e) => setMesId(e.target.value)}>
-                    {meses.map((item) => <option key={item.id} value={item.id}>{item.rotulo}</option>)}
-                </CampoSelecao>
+                <div className="filtros__periodo">
+                    <CampoSelecao rotulo="Mês" value={mesId} onChange={(e) => setMesId(e.target.value)}>
+                        {meses.map((item) => <option key={item.id} value={item.id}>{item.rotulo.split(" de ")[0]}</option>)}
+                    </CampoSelecao>
+                    <CampoSelecao rotulo="Ano" value={String(ano)} onChange={(e) => setMesId(trocarAno(mesId, Number(e.target.value), hoje))}>
+                        {anos.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </CampoSelecao>
+                </div>
                 <CampoSelecao rotulo="Categoria" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
                     <option value="">Todas</option>
                     {apoio.dados?.categorias.map((item) => <option key={item.id} value={item.id}>{item.nome} ({item.tipo})</option>)}
@@ -334,17 +360,17 @@ export function MovimentacoesServidor() {
             </div>
 
             <Cartao>
-                {lista.carregando && !lista.dados && <EstadoCarregando rotulo="Carregando movimentações" linhas={6} />}
+                {lista.carregando && !dados && <EstadoCarregando rotulo="Carregando movimentações" linhas={6} />}
                 {lista.erro && <EstadoErro mensagem={lista.erro} aoTentar={lista.recarregar} />}
-                {lista.dados && !lista.erro && (
+                {dados && !lista.erro && (
                     <>
                         <div className="totais" aria-live="polite">
-                            <Indicador rotulo="Receitas" valor={`+ ${formatarMoeda(lista.dados.totais.receitas)}`} />
-                            <Indicador rotulo="Despesas" valor={`− ${formatarMoeda(lista.dados.totais.despesas)}`} />
-                            <Indicador rotulo="Resultado" valor={formatarMoeda(lista.dados.totais.resultado)} />
+                            <Indicador rotulo="Receitas" valor={`+ ${formatarMoeda(dados.totais.receitas)}`} />
+                            <Indicador rotulo="Despesas" valor={`− ${formatarMoeda(dados.totais.despesas)}`} />
+                            <Indicador rotulo="Resultado" valor={formatarMoeda(dados.totais.resultado)} />
                             <span className="ds-suave ds-pequeno totais__periodo">{mes.rotulo}, em reais</span>
                         </div>
-                        {lista.dados.itens.length === 0 ? (
+                        {dados.itens.length === 0 ? (
                             <EstadoVazio
                                 icone={ReceiptText}
                                 titulo={temFiltro ? "Nada encontrado com esses filtros" : "Nenhuma movimentação neste mês"}
@@ -355,7 +381,7 @@ export function MovimentacoesServidor() {
                         ) : (
                             <>
                                 <ul className="lista">
-                                    {lista.dados.itens.map((item) => {
+                                    {dados.itens.map((item) => {
                                         const titulo = item.descricao || item.categoria_nome;
                                         const conta = item.conta_id ? contaPorId.get(item.conta_id) : undefined;
                                         return (
@@ -377,16 +403,13 @@ export function MovimentacoesServidor() {
                                         );
                                     })}
                                 </ul>
-                                {lista.dados.quantidade > lista.dados.itens.length && (
-                                    limite < LIMITE_MAXIMO ? (
-                                        <div className="acoes-dialogo">
-                                            <Botao variante="secundario" carregando={lista.carregando} onClick={() => setLimite((atual) => Math.min(atual + PAGINA, LIMITE_MAXIMO))}>
-                                                Mostrar mais ({lista.dados.quantidade - lista.dados.itens.length} restantes)
-                                            </Botao>
-                                        </div>
-                                    ) : (
-                                        <p className="ds-suave ds-pequeno">Mostrando as {LIMITE_MAXIMO} mais recentes de {lista.dados.quantidade}. Use os filtros para ver as demais.</p>
-                                    )
+                                {erroMais && <Alerta tom="erro" titulo="Não foi possível carregar mais">{erroMais}</Alerta>}
+                                {dados.quantidade > dados.itens.length && (
+                                    <div className="acoes-dialogo">
+                                        <Botao variante="secundario" carregando={carregandoMais} disabled={lista.carregando} onClick={() => void mostrarMais()}>
+                                            Mostrar mais ({dados.quantidade - dados.itens.length} restantes)
+                                        </Botao>
+                                    </div>
                                 )}
                             </>
                         )}
@@ -402,10 +425,17 @@ export function MovimentacoesServidor() {
                         inicial={edicao.item}
                         aoCancelar={() => setEdicao(null)}
                         aoCriarCategoria={() => { setEdicao(null); setGerenciando(true); }}
-                        aoSalvar={() => {
+                        aoSalvar={(salva) => {
                             setEdicao(null);
-                            avisar("Movimentação salva.");
-                            lista.recarregar();
+                            // Mostra o mês da movimentação, mesmo que seja outro.
+                            const doMes = salva.data.slice(0, 7);
+                            if (doMes !== mesId) {
+                                setMesId(doMes);
+                                avisar(`Movimentação salva em ${mesDe(doMes).rotulo}.`);
+                            } else {
+                                avisar("Movimentação salva.");
+                                lista.recarregar();
+                            }
                         }}
                     />
                 )}
