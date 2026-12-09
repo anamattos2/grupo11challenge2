@@ -34,7 +34,7 @@ Regras de tempo: cada pessoa ensaia com cronômetro e não passa do tempo do seu
 | 5 | Base de conhecimento e recuperação | 2 | 1:00 | Catálogo com 20 PDFs identificados, mas apenas páginas autorizadas entram no índice padrão. Execução Docker histórica: 4 fontes, 32 trechos; conferir contagem atual no relatório do índice. Texto por página → chunks até 1.000 caracteres, sobreposição 150 → E5 Small → Chroma → até 5 trechos, score ≥ 0,85. Documento e página em cada evidência; página esperada no top 5 em 5/8 casos. |
 | 6 | Comparação LLM × RAG | 3 | 1:00 | Rodada oficial de 23/11, 12 casos, revisão humana, mesmo modelo nas três variantes. Aprovação integral: LLM puro 3/12, RAG 1/12, RAG estruturado 0/12. O estruturado teve 13/13 pares afirmação–citação sustentados, mas 0/12 respostas integralmente aprovadas. Rastreabilidade não equivale a correção integral. Fonte: `evaluations/rag/relatorio-comparativo.md`. |
 | 7 | Por que agentes | 4 | 0:35 | Um modelo só que busca, calcula, confere e escreve deixa o erro chegar à usuária. Cada agente tem o que pode e o que não pode fazer; contratos Pydantic recusam saída fora do formato. |
-| 8 | O fluxo | 4 | 0:30 | Caminho feliz da esquerda para a direita. Dois retornos, uma vez cada; reprovada de novo, abstenção. Falhas geram saídas seguras; Communication pode retornar texto literal aprovado. Padrão Research/Analysis/Validation/Communication: 20/45/15/45 s, total 120 s. Compose: 90 s por etapa, total 240 s; cliente Ollama limita cada chamada a 40 s ou ao tempo restante, o menor. |
+| 8 | O fluxo | 4 | 0:30 | Caminho feliz da esquerda para a direita. Dois retornos, uma vez cada; reprovada de novo, abstenção. Falhas geram saídas seguras; Communication pode retornar texto literal aprovado. Padrão Research/Analysis/Validation/Communication: 20/45/15/45 s, total 120 s. Compose: 90 s por etapa, total 240 s; cliente Ollama limita cada chamada a 40 s ou ao tempo restante, o menor. Antes do fim de cada etapa fica reservada uma margem para a resposta por regras, de até 2 s e limitada a 20% do prazo da etapa (PR #179). |
 | 9 | Validation | 4 | 0:25 | Cinco regras: referência existente, natureza compatível, números conferem, suporte documental e escopo permitido. Reprovada nunca chega à usuária. |
 | 10 | Multimodalidade | 5 | 1:00 | Foto do cupom → arquivo validado, metadados removidos, Tesseract em português, regras para total, data e loja. Caso ambíguo volta para a usuária. Nada vira despesa sem confirmação. Ensaio histórico `demonstrar_multimodal`: 13/13, transação revertida e imagens temporárias apagadas. No aplicativo, imagens ficam privadas e expiram em 72 h, com remoção pelo comando de limpeza. |
 | 11 | Arquitetura | 6 | 0:35 | Como tudo se liga: PWA → API Django (sessão + CSRF) → PostgreSQL; OCR na API; agentes no LangGraph; Research no Chroma e nas ferramentas da API; LLM local no Ollama. |
@@ -114,11 +114,13 @@ comprova integração real nem aceite da #102.
    etapas. Prepare a resposta com antecedência na mesma sessão. Se
    estiver executando ao vivo, iniciar a consulta antes do slide e indicar
    que está em processamento; não garantir duração inferior a 40 s.
-2. (0:45) Mostrar uma abstenção por falta de evidência, conferida no modo
-   que será usado no ensaio. A pergunta "Qual a cotação do bitcoin?"
-   foi testada historicamente em fixtures; não presumir o mesmo resultado
-   no índice real. Se o fluxo não terminar a tempo, usar captura/vídeo
-   previamente identificado com modo e versão, sem fingir execução ao vivo.
+2. (0:45) Mostrar uma abstenção por falta de evidência com a pergunta
+   "Qual a cotação do bitcoin?". Na regressão da #103, no modo integrado
+   (Compose com Ollama real), ela retornou abstenção `sem_evidencias`
+   ([evidências S7-01](../desenvolvimento/evidencias-s7-01.md)). Conferir de
+   novo na máquina da apresentação antes do evento. Se o fluxo não terminar a
+   tempo, usar captura/vídeo previamente identificado com modo e versão, sem
+   fingir execução ao vivo.
 
 A demonstração de OCR pode ser mostrada no slide 10 por captura/vídeo
 preparado; não adicionar uma jornada de três minutos ao tempo do slide 12.
@@ -172,7 +174,7 @@ o tempo, usar o plano B imediatamente, sem repetir operações de escrita.
 
 ## 5. Perguntas prováveis
 
-- **De onde vêm as respostas?** Da base curada de fontes públicas; toda resposta traz a fonte, e sem evidência o sistema se abstém.
+- **De onde vêm as respostas?** Depende da pergunta. As respostas educativas citam trechos da base curada de documentos públicos, com documento e página (evidências `doc:`). As respostas sobre saldo, gastos e reserva usam os registros da própria usuária no aplicativo, lidos pelas ferramentas da API com o filtro da sessão (evidências `fin:`). Sem evidência suficiente, o sistema se abstém.
 - **Por que vários agentes e não um prompt só?** Cada etapa (busca, análise, validação, comunicação) pode ser testada e trocada separadamente, e a validação bloqueia resposta sem base.
 - **E os dados das usuárias?** Sessão com CSRF, isolamento e logs sanitizados. A imagem enviada fica em pasta privada, por padrão `.runtime/comprovantes`, com retenção de 72 h; o comando `limpar_comprovantes` remove arquivos vencidos e deve ser executado periodicamente. Só a demonstração multimodal de terminal usa pasta temporária apagada ao final. Na demo, só dados fictícios.
 - **Funciona offline?** Sem conexão, o aplicativo aberto bloqueia operações com um aviso. Não há fila nem reenvio automático; só `/offline.html`, página pública, fica em cache. Logout de sessão do servidor exige conexão.
