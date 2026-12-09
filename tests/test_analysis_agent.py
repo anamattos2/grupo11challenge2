@@ -411,10 +411,13 @@ class RedatorLLMTest(unittest.TestCase):
         def responder(prompt):
             raise ConnectionError("ollama fora do ar")
         redator = RedatorLLM(ModeloFixo(responder))
-        saida, _, _ = analisar(self.pergunta, agente=AnalysisAgent(redator))
+        with self.assertLogs("finance_ai.agents", "WARNING") as logs:
+            saida, _, _ = analisar(self.pergunta, agente=AnalysisAgent(redator))
         regras, _, _ = analisar(self.pergunta)
         self.assertEqual(saida, regras)
         self.assertEqual(redator.ultimo_motivo_reserva, "modelo indisponível ou saída inválida")
+        self.assertEqual(logs.output, ["WARNING:finance_ai.agents:llm_reserva etapa=analysis "
+                                       "motivo=modelo_indisponivel_ou_saida_invalida erro=ConnectionError"])
 
     def test_modelo_nao_ve_a_usuaria_nem_o_trecho_com_instrucao(self):
         modelo = ModeloFixo(lambda prompt: RascunhosLLM())

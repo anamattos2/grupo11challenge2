@@ -81,10 +81,26 @@ class LimiteChamadas:
 
 
 _PRAZO_ATUAL: contextvars.ContextVar[float | None] = contextvars.ContextVar("prazo_agente", default=None)
+"""Instante (monotônico) em que o LLM da etapa atual precisa desistir."""
+
+MARGEM_RESERVA_MAX_S = 2.0
+FRACAO_MARGEM_RESERVA = 0.2
+
+
+def margem_reserva(prazo_s: float) -> float:
+    """Tempo guardado no fim da etapa para o plano ou a redação por regras.
+
+    Sem margem, o corte do LLM coincidia com o fim da etapa: a reserva por regras
+    (milissegundos) rodava depois do prazo e a resposta virava ``tempo_esgotado``.
+    """
+    return min(MARGEM_RESERVA_MAX_S, prazo_s * FRACAO_MARGEM_RESERVA)
 
 
 def tempo_restante_ollama(limite_s: float) -> float:
-    """Orçamento de uma chamada, limitado pelo prazo absoluto da etapa atual."""
+    """Orçamento de uma chamada, limitado pelo prazo do LLM na etapa atual.
+
+    Esse prazo é o fim da etapa menos ``margem_reserva``, para sobrar tempo às regras.
+    """
     fim = _PRAZO_ATUAL.get()
     restante = limite_s if fim is None else min(limite_s, fim - time.monotonic())
     if restante <= 0:
@@ -108,9 +124,9 @@ def executar_com_prazo(chamada: Callable[[], R], prazo_s: float | None,
         return chamada()
     limite.ocupar()
     contexto = contextvars.copy_context()
-    fim = time.monotonic() + prazo_s
+    fim_llm = time.monotonic() + prazo_s - margem_reserva(prazo_s)
     anterior = contexto.get(_PRAZO_ATUAL)
-    contexto.run(_PRAZO_ATUAL.set, min(fim, anterior) if anterior is not None else fim)
+    contexto.run(_PRAZO_ATUAL.set, min(fim_llm, anterior) if anterior is not None else fim_llm)
     caixa: dict[str, object] = {}
     pronto = threading.Event()
 
