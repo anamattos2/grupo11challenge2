@@ -49,8 +49,8 @@ Regras de tempo: cada pessoa ensaia com cronômetro e não passa do tempo do seu
 [guia de execução e aceite](../desenvolvimento/aplicacao-integrada.md).
 Prepare antes de entrar na sala, a partir da raiz do repositório, em Bash/zsh.
 Requer Docker/Compose, acesso aos modelos na preparação e recursos suficientes.
-O perfil histórico usa Qwen2.5:3b; a revalidação real após #177 continua
-pendente. Não apresentar a execução histórica como se fosse a atual.
+O perfil validado usa Qwen2.5:3b. A revalidação com Docker e Ollama real foi
+aprovada no PR #181 e registrada no guia de aceite da #102.
 
 ```bash
 test -f .env.integrado || cp infra/integrado.env.example .env.integrado
@@ -109,9 +109,9 @@ comprova integração real nem aceite da #102.
 
 **Roteiro do slide 12 (1:25, incluído nos 2 min do tópico 6):**
 
-1. (0:40) Mostrar uma resposta financeira/educativa integrada com fonte
-   e quatro etapas, preparada com antecedência na mesma sessão. Exemplo:
-   "O que é gestão financeira?" ou uma consulta sobre a reserva. Se
+1. (0:40) Abrir a demo integrada com a pergunta “O que é gestão financeira?”. A
+   revalidação do PR #181 retornou duas fontes com páginas e concluiu as quatro
+   etapas. Prepare a resposta com antecedência na mesma sessão. Se
    estiver executando ao vivo, iniciar a consulta antes do slide e indicar
    que está em processamento; não garantir duração inferior a 40 s.
 2. (0:45) Mostrar uma abstenção por falta de evidência, conferida no modo
