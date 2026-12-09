@@ -2,46 +2,48 @@
 
 Material da issue #105 ([S7-03] Preparar slides, roteiro e ensaio da apresentação final).
 
-- **Slides (Canva):** https://canva.link/7xepyrkxqmjp4ks (15 slides, conforme roteiro); responsáveis e falas na tabela da seção 1. Atualizar o Canva e as notas com as correções desta versão e exportar em PDF para o plano B. A edição externa e o PDF ainda precisam ser conferidos.
-- **Duração:** no máximo **10 min**, já contando a demo (planejado: 9:30 + folga para as trocas de apresentador). Perguntas ficam depois.
-- **Dados:** toda a demo usa a usuária fictícia e valores inventados abaixo. Nenhum dado real de pessoa ou conta.
+- **Slides (Canva):** https://canva.link/7xepyrkxqmjp4ks (19 slides). Cada slide tem nas notas do apresentador o bloco, a pessoa, o tempo e o que falar. Exportar em PDF para o plano B e conferir contra este roteiro.
+- **Formato da banca:** 15 min de apresentação e 10 min de perguntas. O roteiro soma **14:30** de fala e deixa 30 s de folga para as trocas.
+- **Dados:** toda a demo usa a usuária fictícia e valores inventados. Nenhum dado real de pessoa ou conta.
 
-## 1. Roteiro por tópico
+## 1. Roteiro pelos critérios da banca
 
-A apresentação segue os 7 tópicos do Challenge 2, na ordem abaixo. Os nomes foram distribuídos em ordem alfabética: Ana Paula e Daltro ficam com dois tópicos cada, e Laura, Mylena e Stenio com um. Quem trocar de tópico atualiza esta tabela e as notas do Canva.
+A apresentação segue a ordem dos critérios de avaliação. Os nomes seguem a ordem alfabética. Mylena e Stenio ficam com um critério cada. Laura junta a demonstração com produção, automação e custos, porque a demo roda no mesmo Compose que ela explica em seguida. Quem trocar de bloco atualiza esta tabela e as notas do Canva.
 
-| Tópico | Slides | Tempo | Quem apresenta |
-|--------|--------|-------|----------------|
-| 1. Problema, stakeholders, riscos e métricas | 1–4 | 1:40 | Ana Paula Gomes de Matos |
-| 2. Base de conhecimento e recuperação | 5 | 1:00 | Ana Paula Gomes de Matos |
-| 3. Comparação LLM × RAG | 6 | 1:00 | Daltro Oliveira Vinuto |
-| 4. Sistema multiagentes | 7–9 | 1:30 | Daltro Oliveira Vinuto |
-| 5. Multimodalidade | 10 | 1:00 | Laura Carolina de Sousa Gomes |
-| 6. Integração completa (com demo) | 11–12 | 2:00 | Mylena Trindade de Mendonça |
-| 7. Testes e refinamento | 13–15 | 1:20 | Stenio Ashlen Simplicio Gomes |
-| **Total** | | **9:30** (+ folga até 10:00) | |
+| Bloco | Critério da banca | Slides | Tempo | Quem apresenta |
+|-------|-------------------|--------|-------|----------------|
+| 1 | Problema e proposta | 1–5 | 2:45 | Ana Paula Gomes de Matos |
+| 2 | Arquitetura da solução | 6–9 | 3:00 | Daltro Oliveira Vinuto |
+| 3 e 4 | Demonstração; produção, automação e custos | 10–13 | 3:30 | Laura Carolina de Sousa Gomes |
+| 5 | Monitoramento, drift e retreino | 14–15 | 2:15 | Mylena Trindade de Mendonça |
+| 6 | Avaliação e resultados | 16–19 | 3:00 | Stenio Ashlen Simplicio Gomes |
+| **Total** | | **19** | **14:30** (+ 0:30 de folga) | |
 
-Regras de tempo: cada pessoa ensaia com cronômetro e não passa do tempo do seu tópico; a troca de apresentador é imediata. Se o grupo estiver atrasado, o tópico 7 fala o slide 13 em uma frase.
+Os critérios 7 (respostas às perguntas) e 8 (comunicação e tempo) valem para o grupo todo. Na banca, cada pessoa responde primeiro pelo próprio bloco (seção 5) e os outros completam. Regras de tempo: cada pessoa ensaia com cronômetro e não passa do seu bloco. Se o grupo atrasar, o slide 13 (custos) vira uma frase e o slide 17 fica só com as três primeiras linhas.
 
 ### O que falar em cada slide
 
-| # | Slide | Tópico | Tempo | O que falar |
-|---|-------|--------|-------|-------------|
-| 1 | Capa — ContaComEla | 1 | 0:15 | Grupo e produto em uma frase: gestão financeira para mulheres em início de carreira, com um assistente de quatro agentes que só responde o que consegue provar. |
-| 2 | O problema | 1 | 0:30 | Um LLM sozinho pode errar um valor com toda a segurança, e em finanças isso é grave. Nossa resposta: nada chega à usuária sem fonte. |
-| 3 | A solução | 1 | 0:20 | PWA com quatro frentes: controle, reserva, assistente e comprovantes. Sem conexão com bancos: saldos declarados pela usuária. |
-| 4 | Stakeholders, riscos e métricas | 1 | 0:35 | Stakeholders (usuárias, equipe, avaliadores, autores das fontes); personas fictícias Clara, Luiza e Marina, sem alegar entrevistas; riscos críticos (acesso cruzado, prompt malicioso, vazamento) e altos (resposta inventada, cálculo errado, OCR sem confirmação); 14 métricas com método e denominador. Fonte: `docs/definicao/`. |
-| 5 | Base de conhecimento e recuperação | 2 | 1:00 | Catálogo com 20 PDFs identificados, mas apenas páginas autorizadas entram no índice padrão. Execução Docker histórica: 4 fontes, 32 trechos; conferir contagem atual no relatório do índice. Texto por página → chunks até 1.000 caracteres, sobreposição 150 → E5 Small → Chroma → até 5 trechos, score ≥ 0,85. Documento e página em cada evidência; página esperada no top 5 em 5/8 casos. |
-| 6 | Comparação LLM × RAG | 3 | 1:00 | Rodada oficial de 23/11, 12 casos, revisão humana, mesmo modelo nas três variantes. Aprovação integral: LLM puro 3/12, RAG 1/12, RAG estruturado 0/12. O estruturado teve 13/13 pares afirmação–citação sustentados, mas 0/12 respostas integralmente aprovadas. Rastreabilidade não equivale a correção integral. Fonte: `evaluations/rag/relatorio-comparativo.md`. |
-| 7 | Por que agentes | 4 | 0:35 | Um modelo só que busca, calcula, confere e escreve deixa o erro chegar à usuária. Cada agente tem o que pode e o que não pode fazer; contratos Pydantic recusam saída fora do formato. |
-| 8 | O fluxo | 4 | 0:30 | Caminho feliz da esquerda para a direita. Dois retornos, uma vez cada; reprovada de novo, abstenção. Falhas geram saídas seguras; Communication pode retornar texto literal aprovado. Padrão Research/Analysis/Validation/Communication: 20/45/15/45 s, total 120 s. Compose: 90 s por etapa, total 240 s; cliente Ollama limita cada chamada a 40 s ou ao tempo restante, o menor. Antes do fim de cada etapa fica reservada uma margem para a resposta por regras, de até 2 s e limitada a 20% do prazo da etapa (PR #179). |
-| 9 | Validation | 4 | 0:25 | Cinco regras: referência existente, natureza compatível, números conferem, suporte documental e escopo permitido. Reprovada nunca chega à usuária. |
-| 10 | Multimodalidade | 5 | 1:00 | Foto do cupom → arquivo validado, metadados removidos, Tesseract em português, regras para total, data e loja. Caso ambíguo volta para a usuária. Nada vira despesa sem confirmação. Ensaio histórico `demonstrar_multimodal`: 13/13, transação revertida e imagens temporárias apagadas. No aplicativo, imagens ficam privadas e expiram em 72 h, com remoção pelo comando de limpeza. |
-| 11 | Arquitetura | 6 | 0:35 | Como tudo se liga: PWA → API Django (sessão + CSRF) → PostgreSQL; OCR na API; agentes no LangGraph; Research no Chroma e nas ferramentas da API; LLM local no Ollama. |
-| 12 | Os agentes em ação | 6 | 1:25 | Demo integrada com consulta já iniciada antes deste slide, se a preparação confirmar estabilidade; exibir fontes e quatro etapas. Se não terminar dentro do tempo, mostrar captura/vídeo identificado como histórico. Se usar fixtures, declarar a simulação. |
-| 13 | Segurança e monitoramento | 7 | 0:25 | O que os testes garantem: isolamento por sessão, agentes só leem, memória curta, log com correlation ID sem guardar o texto. |
-| 14 | Testes e refinamento | 7 | 0:40 | CI #123: API 409/409, IA 309/315 (6 pulados), web 97/97; persistência vetorial 5/5 em execução separada. Não somar suítes como casos únicos. Refinamento: triagem revisada + seleção de trechos por ID levaram a calibração de 2/6 para 4/6. Próximo passo: melhorar a busca (5/8). |
-| 15 | Obrigada | 7 | 0:15 | Cada resposta com fonte, cada afirmação conferida, nada alterado sem confirmação. Abrir para perguntas. |
+| # | Slide | Bloco | Tempo | O que falar |
+|---|-------|-------|-------|-------------|
+| 1 | Capa — ContaComEla | 1 | 0:15 | Grupo e produto numa frase: PWA de gestão financeira para mulheres em início de carreira, com um assistente de quatro agentes que só responde o que consegue provar. |
+| 2 | Roteiro: seis critérios, cinco vozes | 1 | 0:15 | Seguimos a ordem dos critérios da banca, um bloco por pessoa. Não ler a tabela. |
+| 3 | O problema | 1 | 0:50 | Problema: organizar renda e despesas e planejar a reserva com contas conferíveis; um chatbot comum pode inventar um número com toda a segurança. Público: mulheres em início de carreira; personas fictícias (Clara, Luiza, Marina), sem entrevistas. Impacto esperado: decisões apoiadas em números conferidos e fontes citadas. Não prometemos aumento de poupança, porque isso não foi medido. Fonte: `docs/definicao/cenario-problema.md`. |
+| 4 | A proposta | 1 | 0:35 | Quatro frentes: planejar, perguntar, comprovar e registrar. Sem conexão com bancos: saldos declarados pela usuária. |
+| 5 | Critério de sucesso e por que usar IA | 1 | 0:50 | Sucesso = integridade: 0 afirmações sem fonte, 0 acessos cruzados, 0 gravações sem confirmação e cálculos 100% corretos. LLM para entender perguntas livres e redigir; RAG para conhecimento curado e citável; E5 para a busca e OCR para o cupom. Cálculo, autorização e gravação ficam fora da IA de propósito. Metas da #61 (`docs/definicao/riscos-premissas-metricas.md`). |
+| 6 | Arquitetura: cinco contêineres | 2 | 0:50 | `web` (Nginx + PWA), `api` (Django com sessão, CSRF, OCR e chat; Chroma e E5 rodam dentro dela), `postgres`, `ollama` e o job `preparar-indice`. Só 127.0.0.1:8080 fica exposto. A PWA nunca fala com o banco nem com o LLM. |
+| 7 | Fluxo de dados de uma pergunta | 2 | 0:50 | `POST /api/chat/perguntas` → `ContextoAutorizado` com a usuária da sessão → Research (evidências `fin:` do PostgreSQL e `doc:` do Chroma) → Analysis (números por marcadores `{{id\|chave}}`) → Validation (5 regras) → Communication (até 40% de palavras novas por parágrafo). Reprovada volta uma vez; reprovada de novo, abstenção. Prazos no Compose: 90 s por etapa, 240 s no total, com margem para a resposta por regras (PR #179). |
+| 8 | Papel do ML e do LLM | 2 | 0:40 | Pipeline do RAG: página → trechos de até 1.000 caracteres (sobreposição 150) → E5 Small (384 dim.) → Chroma (cosseno) → top 5 com score ≥ 0,85. Índice padrão: 32 trechos de 4 fontes aprovadas. Qwen2.5 3B só planeja, redige e comunica; Tesseract lê o cupom. Nenhum modelo calcula nem decide acesso. |
+| 9 | Decisões e alternativas | 2 | 0:40 | LLM local em vez de API paga (privacidade e custo); Chroma embutido em vez de pgvector ou serviço gerenciado; quatro papéis com conferência por regras em vez de um LLM só; cálculo em `Decimal` no backend; Tesseract local em vez de OCR em nuvem. O 7B não carregou em cerca de 8 GB; o 3B é o perfil validado. |
+| 10 | Demonstração: os agentes em ação | 3 | 1:30 | Rastro real do modo integrado: Research 10,8 s, Analysis 15,4 s, Validation 0 ms, Communication 9,6 s; meta R$ 12.000 e saldo R$ 600. Demo ao vivo conforme a seção 2. |
+| 11 | Demonstração: do cupom à despesa | 3 | 0:40 | Arquivo validado pelo conteúdo, metadados removidos, Tesseract em português, regras para total, data e loja. Ambíguo ou ausente volta para a usuária. Nada vira despesa sem confirmação; reenvio não duplica. `demonstrar_multimodal`: 13/13. |
+| 12 | Produção e automação | 4 | 0:40 | Deploy com Docker Compose num host, healthchecks e volumes; sem CD e sem nuvem (limitação). CI no GitHub Actions a cada PR para a `main`: 4 jobs (backend com PostgreSQL 17 e Tesseract, Python/notebooks com o teste do Chroma, web com Vitest e build, validação do Compose) e o verificador do legado. Execução de 09/12 em `e1ba9d8`: API 417/417, IA e RAG 316/318 (2 pulados exigem Ollama), web 97/97. |
+| 13 | Custos: construir ou comprar | 4 | 0:40 | Estimativas com preços de 09/12/2026: VM de 8 GB 24 h (t3.large em São Paulo, US$ 0,1344/h) ≈ US$ 98/mês e US$ 0 por pergunta; API de LLM paga ≈ US$ 0,01 por pergunta (até 3 chamadas, ~6 mil tokens de entrada e ~1,2 mil de saída a US$ 1/5 por milhão); Google Cloud Vision: 1.000 imagens grátis por mês e depois US$ 1,50 por mil. Escolhemos construir: dado financeiro no servidor e CI reproduzível, ao custo de ~30 s por pergunta em CPU. |
+| 14 | Monitoramento: logs, métricas e alertas | 5 | 1:05 | Uma linha `INFO chat` por pergunta, com correlation ID (o mesmo do cabeçalho `X-Correlation-ID`), etapas com duração e status, estado e motivo; filtro de sanitização. Falhas têm linhas próprias (`llm_reserva`, banco indisponível, comprovante recusado). Healthchecks no banco, no Ollama e na API; o `web` só sobe com a API saudável. Alertas ainda são manuais: proposta de alertar abstenção alta, p95 acima de 60 s e erros 5xx. Fonte: `docs/arquitetura/logs-e-erros.md`. |
+| 15 | Drift, atualização e retreino | 5 | 1:10 | Não há treino próprio: E5 fixado por revisão e Qwen pela tag `qwen2.5:3b` (fixar por digest é melhoria). Drift de perguntas aparece como abstenção `sem_evidencias`; drift das fontes é detectado pelo SHA-256 do catálogo, e o índice é refeito pelo `preparar-indice` com nome por hash. Troca de modelo só depois de repetir as avaliações fixas. Retreino, aqui, é reindexar e reavaliar; hoje é manual. |
+| 16 | Avaliação: comparação com baselines | 6 | 0:55 | Rodada oficial de 23/11, 12 casos, revisão humana, mesmo modelo: aprovação integral LLM puro 3/12, RAG 1/12, RAG estruturado 0/12; o estruturado teve 13/13 citações sustentadas. Baselines por regras: Research 11/14 na escolha de ferramentas e 0 violações de isolamento; Analysis 14/14 e 0 números sem origem; OCR com 47 cupons: valor lido em 38/42 e correto em 38/38. Fonte: `docs/relatorio/relatorio-tecnico.md`. |
+| 17 | Análise de erros e limitações | 6 | 0:55 | Busca acha a página certa em 5/8; Validation mede palavras, não sentido; planejador por regras erra sinônimos (3/14); OCR só com cupons sintéticos; ~30 s por pergunta em CPU e corpus de 32 trechos. Exemplo: “Como montar uma reserva de emergência?” vira abstenção. |
+| 18 | Resultados frente aos critérios | 6 | 0:55 | Isolamento, cálculos, fonte e confirmação: atingidos nos conjuntos testados (zero violações num conjunto finito não prova segurança universal). Qualidade das respostas educativas: não atingida (melhor 3/12). Próximos passos: busca, Validation semântico e alertas automáticos. |
+| 19 | Obrigada | 6 | 0:15 | Fechar e abrir para as perguntas, lembrando quem responde cada bloco. |
 
 ## 2. Demo ao vivo (dados fictícios)
 
@@ -107,14 +109,16 @@ chat usa a usuária sintética fixa `usuaria-ficticia-a` e documentos
 banca e não compare seus números com os do painel. Este plano B não
 comprova integração real nem aceite da #102.
 
-**Roteiro do slide 12 (1:25, incluído nos 2 min do tópico 6):**
+**Roteiro do slide 10 (1:30, dentro dos 3:30 do bloco da Laura):**
 
-1. (0:40) Abrir a demo integrada com a pergunta “O que é gestão financeira?”. A
-   revalidação do PR #181 retornou duas fontes com páginas e concluiu as quatro
-   etapas. Prepare a resposta com antecedência na mesma sessão. Se
-   estiver executando ao vivo, iniciar a consulta antes do slide e indicar
-   que está em processamento; não garantir duração inferior a 40 s.
-2. (0:45) Mostrar uma abstenção por falta de evidência com a pergunta
+1. (0:20) Mostrar o rastro do slide: quatro etapas, tempo de cada uma e a
+   resposta com meta e saldo da `demo102`. Validation leva 0 ms porque é código.
+2. (0:40) Na demo integrada, perguntar “O que é gestão financeira?”. A
+   revalidação do PR #181 retornou duas fontes com páginas (F001 p. 20 e
+   F018 p. 4) e concluiu as quatro etapas. Iniciar a consulta antes de
+   comentar o slide e falar enquanto ela processa; não garantir duração
+   inferior a 40 s.
+3. (0:30) Mostrar uma abstenção por falta de evidência com a pergunta
    "Qual a cotação do bitcoin?". Na regressão da #103, no modo integrado
    (Compose com Ollama real), ela retornou abstenção `sem_evidencias`
    ([evidências S7-01](../desenvolvimento/evidencias-s7-01.md)). Conferir de
@@ -122,9 +126,13 @@ comprova integração real nem aceite da #102.
    tempo, usar captura/vídeo previamente identificado com modo e versão, sem
    fingir execução ao vivo.
 
-A demonstração de OCR pode ser mostrada no slide 10 por captura/vídeo
-preparado; não adicionar uma jornada de três minutos ao tempo do slide 12.
-Se o limite de 1:25 for atingido ou houver falha, avançar imediatamente.
+Não usar “Como montar uma reserva de emergência?” na demo: no índice padrão
+nenhuma página trata do tema e a pergunta vira abstenção. Ela aparece no
+slide 17 como exemplo de limitação.
+
+A demonstração de OCR fica no slide 11, por captura/vídeo preparado; não
+adicionar uma jornada de três minutos ao bloco. Se o limite de 1:30 do slide 10
+for atingido ou houver falha, avançar imediatamente.
 
 ## 3. Plano B (serviço indisponível)
 
@@ -161,21 +169,61 @@ o tempo, usar o plano B imediatamente, sem repetir operações de escrita.
 
 **Regressão de referência para slides e relatório:** [CI #123](https://github.com/anamattos2/grupo11challenge2/actions/runs/47895888717), commit `f3e2a18bdbb2ac6fbdca08c7c666761797c47e6a` do #177, árvore idêntica ao merge `d4e3332`. API 409/409, IA 309/315 (6 pulados), web 97/97, persistência vetorial 5/5 em execução separada; build e Compose config aprovados. Não somar as suítes como testes únicos nem confundir com nova execução real. Fonte: [relatório técnico](../relatorio/relatorio-tecnico.md).
 
+**Verificação de 09/12/2026** (`main` em `e1ba9d8`, execução local fora do CI): API 417/417, IA e RAG 316/318 (2 pulados porque exigem Ollama), persistência vetorial 5/5, web 97/97 e build aprovado; `demonstrar_multiagente` 3/3 e `demonstrar_multimodal` 13/13. São os números do slide 12. Não somar as suítes.
+
 **Ensaio geral com o grupo** (preencher após o ensaio):
 
-- [ ] Data: ___/___/2026 — duração total: ____ min
-- [ ] Cada pessoa escolheu seu tópico e passou sua parte dentro do tempo
+- [ ] Data: ___/___/2026 — duração total: ____ min (meta: até 14:30)
+- [ ] Cada pessoa passou o próprio bloco dentro do tempo da seção 1
 - [ ] Demo executada do zero na máquina que será usada na apresentação
 - [ ] Plano B ensaiado por tipo de falha (fixtures declaradas, script multiagente sem banco, captura/vídeo sem OCR)
-- [ ] Contagens, corpus, prazos, privacidade e offline atualizados no Canva e notas; PDF conferido contra o roteiro
+- [ ] Cada pessoa respondeu em voz alta as perguntas do próprio bloco na seção 5
+- [ ] Números do Canva e das notas conferidos contra este roteiro; PDF exportado
 - [ ] Consulta integrada conferida na máquina da apresentação; registrar SHA, modo e fontes ou identificar claramente a contingência
 - [ ] PDF do deck e vídeo da jornada salvos no Teams (canal 4_Second Challenge)
 - [ ] Ajustes combinados: ______________________
 
-## 5. Perguntas prováveis
+## 5. Perguntas prováveis da banca
 
-- **De onde vêm as respostas?** Depende da pergunta. As respostas educativas citam trechos da base curada de documentos públicos, com documento e página (evidências `doc:`). As respostas sobre saldo, gastos e reserva usam os registros da própria usuária no aplicativo, lidos pelas ferramentas da API com o filtro da sessão (evidências `fin:`). Sem evidência suficiente, o sistema se abstém.
-- **Por que vários agentes e não um prompt só?** Cada etapa (busca, análise, validação, comunicação) pode ser testada e trocada separadamente, e a validação bloqueia resposta sem base.
-- **E os dados das usuárias?** Sessão com CSRF, isolamento e logs sanitizados. A imagem enviada fica em pasta privada, por padrão `.runtime/comprovantes`, com retenção de 72 h; o comando `limpar_comprovantes` remove arquivos vencidos e deve ser executado periodicamente. Só a demonstração multimodal de terminal usa pasta temporária apagada ao final. Na demo, só dados fictícios.
-- **Funciona offline?** Sem conexão, o aplicativo aberto bloqueia operações com um aviso. Não há fila nem reenvio automático; só `/offline.html`, página pública, fica em cache. Logout de sessão do servidor exige conexão.
-- **Qual LLM?** Qwen2.5:3b via Ollama no perfil Compose; no modo integrado pode recorrer a regras validadas sem trocar os dados reais por fixtures. O modo fixtures é simulação declarada, sem banco financeiro real no chat nem Chroma/Ollama.
+Cada pessoa responde primeiro pelo próprio bloco. As respostas abaixo são curtas de propósito: dizer o fato, o número e, quando houver, a limitação.
+
+### Problema e proposta — Ana Paula
+
+- **Como vocês sabem que o público precisa disso?** Não sabemos por pesquisa: as personas são fictícias e não fizemos entrevistas. O recorte vem do PRD do desafio, e as necessidades estão registradas como hipóteses em `docs/definicao/cenario-problema.md`.
+- **Por que usar LLM se o cálculo é determinístico?** O LLM entra onde há linguagem: entender a pergunta, escolher ferramentas e redigir. O número sempre vem do backend. Uma calculadora não responde “quanto falta para a minha reserva e como chego lá?”.
+- **Qual era o critério de sucesso?** Integridade (fonte, isolamento, confirmação e cálculo) com metas fixadas antes de medir na #61. Qualidade das respostas educativas não tinha meta numérica aprovada; reportamos o que medimos.
+
+### Arquitetura — Daltro
+
+- **Por que quatro agentes e não um prompt só?** Na comparação oficial, um LLM sozinho aprovou 3 de 12 e errava com segurança. Separar quem escreve de quem confere permite testar cada etapa e bloquear afirmação sem suporte. Cada agente tem contrato Pydantic com campos extras recusados.
+- **Por que Chroma e não pgvector?** Com 32 trechos, o Chroma embutido na API foi o caminho mais simples, sem extensão no Postgres nem outro serviço. pgvector seria a escolha natural se o índice crescesse e quiséssemos um único banco.
+- **O que acontece se o LLM falhar?** Cada etapa cai para regras. O Research usa o planejador por regras, o Analysis usa o redator por regras e o Communication devolve o texto literal aprovado. O log registra `llm_reserva ... erro=...`.
+- **Como o agente não vê dados de outra usuária?** A identidade vem da sessão, nunca da pergunta. As ferramentas filtram pela usuária do `ContextoAutorizado` e os parâmetros recusam campos extras, inclusive um `usuaria_id` injetado.
+
+### Demonstração, produção e custos — Laura
+
+- **A demo é real ou simulada?** O rastro do slide 10 é do modo integrado (Compose com Ollama real). Se usarmos fixtures no plano B, dizemos isso na hora.
+- **Por que a resposta demora uns 30 s?** O Qwen2.5 3B roda em CPU e são até três chamadas por pergunta. Validation e Research por regras levam milissegundos.
+- **Como é o deploy?** Docker Compose num único host, com healthchecks no banco, no Ollama e na API; só a porta 8080 fica exposta, e só no localhost. Não há CD nem nuvem: é uma limitação assumida.
+- **O CI testa o LLM de verdade?** Não. O CI usa fixtures e servidores HTTP falsos para o Ollama. A integração real foi validada à parte (PR #181), e por isso os 2 testes que exigem Ollama aparecem como pulados.
+- **Quanto custaria em produção?** Estimativa: cerca de US$ 98 por mês para uma VM de 8 GB ligada 24 h, sem custo por pergunta. Com API paga, cerca de US$ 0,01 por pergunta, mas os dados financeiros sairiam do servidor.
+
+### Monitoramento, drift e retreino — Mylena
+
+- **Vocês têm alertas?** Não automáticos. Temos logs estruturados e healthchecks; a proposta é alertar abstenção alta, p95 acima de 60 s e erros 5xx a partir dos campos que o log já tem.
+- **O log guarda a pergunta da usuária?** Não. Guarda o correlation ID, as etapas, os tempos, o estado e o motivo. Um filtro remove senha, token, CPF e e-mail antes de gravar.
+- **Como detectariam drift?** Perguntas fora da base aparecem como abstenção `sem_evidencias`; uma subida dessa taxa indica lacuna no corpus. Mudança de fonte é detectada pelo SHA-256 no catálogo.
+- **Quando vocês retreinam?** Não treinamos modelo. Atualizar é reindexar (`preparar-indice`) e repetir as avaliações fixas antes de aceitar a mudança. Fine-tuning só faria sentido com dados reais e consentidos.
+
+### Avaliação e resultados — Stenio
+
+- **O RAG piorou em relação ao LLM puro?** Em aprovação integral, sim: 1/12 contra 3/12. Mas o LLM puro não cita nada; o RAG estruturado teve 13/13 citações sustentadas. O ganho foi rastreabilidade, e a qualidade continua sendo a principal limitação.
+- **Doze casos não é pouco?** É. Os números valem como evidência do conjunto testado, com denominador explícito, e não como taxa geral.
+- **Zero violações de isolamento prova que é seguro?** Não. Prova que os casos executados (16 do Research e os testes da API com duas usuárias) foram bloqueados.
+- **O que fariam com mais tempo?** Melhorar a busca (só 5 de 8 páginas certas no top 5), ampliar o corpus, um Validation semântico e alertas automáticos.
+
+### Para qualquer pessoa
+
+- **De onde vêm as respostas?** Respostas educativas citam trechos da base curada, com documento e página (evidências `doc:`). Respostas sobre saldo, gastos e reserva usam os registros da própria usuária, lidos pelas ferramentas da API com o filtro da sessão (evidências `fin:`). Sem evidência suficiente, o sistema se abstém.
+- **E os dados das usuárias?** Sessão com CSRF, isolamento e logs sanitizados. A imagem enviada fica em pasta privada com retenção de 72 h, e o comando `limpar_comprovantes` remove os arquivos vencidos. Na demo, só dados fictícios.
+- **Funciona offline?** Sem conexão, o aplicativo bloqueia operações com um aviso. Não há fila nem reenvio automático; só `/offline.html` fica em cache.
