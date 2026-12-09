@@ -9,8 +9,8 @@ em Docker), use o [ambiente integrado para desenvolvimento local](ambiente-integ
 
 O roteiro foi validado historicamente com serviços reais e dados fictícios.
 Os PRs #176 e #177 já estão na `main`, incluindo #101 (logs e erros) e #94
-(PWA/offline). A #102 permanece aberta para aceite final: falta revalidar
-com Ollama real após a correção do cancelamento por prazo total. Os testes
+(PWA/offline). A #102 permanece aberta para a revisão do aceite. A revalidação com Ollama
+real está registrada na execução de 09/12/2026. Os testes
 automatizados e a demonstração com modelos reais são evidências distintas.
 
 ## Pré-requisitos
@@ -310,6 +310,36 @@ O teste de transporte usa a biblioteca LangChain/Ollama instalada contra um serv
 Antes de encerrar a #102, no ambiente Docker isolado, registre `git rev-parse HEAD`, `ollama list`, os valores dos quatro limites e os rastros sanitizados das consultas sobre reserva e gestão financeira. Repita com timeout curto (por exemplo 1 s), restaure a configuração e confirme que a próxima consulta funciona. Repita com Ollama desligado e religado, sem usar dados reais. Registre também a duração observada, eventual fallback para regras e a versão do modelo. Não substitua os registros históricos por resultados não executados.
 
 
+### Execução de 09/12/2026
+
+O roteiro foi reproduzido no commit `2b4fe43d23967a01778a3cd8a8fc5839e09aa203`,
+em um projeto Docker isolado com volumes novos, porta 8102 e dados fictícios.
+O PostgreSQL recebeu as migrações e a carga demo102, o Chroma indexou 32 trechos,
+e o Ollama carregou `qwen2.5:3b` (`357c53fb659c`). Os quatro serviços ficaram
+saudáveis, e o healthcheck retornou banco `ok`.
+
+A reserva retornou saldo de R$ 600 e meta de R$ 12.000 em 36,07 s.
+A continuação na mesma conversa levou 33,84 s. A consulta
+educativa retornou fontes com páginas em 29,02 s. As três
+consultas concluíram Research, Analysis, Validation e Communication.
+Outra conta fictícia não recebeu dados nem a conversa da primeira.
+
+A API confirmou aportes, retiradas, bloqueio por saldo insuficiente,
+confirmação única de comprovante e rejeição de valores negativos e duplicação.
+No Chrome, o cache continha apenas a página pública offline e o rascunho
+voltou ao reconectar. A sessão revogada retornou HTTP 401 em nova consulta.
+
+Com timeout de 1 s, seis requisições no Ollama terminaram em cerca de 1 s.
+As duas consultas do aplicativo responderam por regras em 3,38 s e 3,14 s.
+Com o Ollama desligado, a reserva respondeu com fonte financeira em
+0,62 s. Após restaurar o serviço e o timeout de 40 s, a
+consulta seguinte foi concluída em 51,19 s, com chamadas
+HTTP 200 registradas pelo Ollama. O consumo interno do runner após o
+cancelamento não foi medido.
+
+Os rastros da execução estão no [JSON de evidências](evidencias-integracao-102.json).
+O aceite aguarda revisão dos resultados.
+
 ## Consolidação da regressão após os merges (07/12/2026)
 
 A referência principal é o CI #123 (primeira tentativa). O CI [#121](https://github.com/anamattos2/grupo11challenge2/actions/runs/47893906291),
@@ -342,18 +372,19 @@ não foi medida.
 
 | Critério | Evidência | Situação |
 |---|---|---|
-| Web, chat, RAG, vetor, LLM, quatro agentes e memória integrados | PRs #176/#177; rastros históricos; CI #123 | Revalidação real pendente |
-| README permite subir ambiente, banco, índice e dados fictícios | Seções 1–3; reprodução histórica com volumes novos e cache de imagens; CI Compose | Revalidação real pendente |
-| Demonstração de cadastro, reserva com fontes, comprovante confirmado e falhas seguras sem integração bancária | Rastros históricos, roteiro manual e regressão automatizada | Revalidação real pendente |
+| Web, chat, RAG, vetor, LLM, quatro agentes e memória integrados | PRs #176/#177; rastros históricos; CI #123; `revalidacao_real` (09/12) | Revalidado em 09/12; aguarda revisão |
+| README permite subir ambiente, banco, índice e dados fictícios | Seções 1–3; reprodução histórica com volumes novos e cache de imagens; CI Compose; `revalidacao_real` (09/12) | Revalidado em 09/12; aguarda revisão |
+| Demonstração de cadastro, reserva com fontes, comprovante confirmado e falhas seguras sem integração bancária | Rastros históricos, roteiro manual e regressão automatizada; `revalidacao_real` (09/12) | Revalidado em 09/12; aguarda revisão |
 
-### Registro a preencher com execução real
+### Checklist da execução real
 
-- [ ] SHA obtido por `git rev-parse HEAD` e data/hardware/versões sem segredos.
-- [ ] Compose e serviços reais iniciados em projeto isolado; modelo em `ollama list`, índice e carga fictícia conferidos.
-- [ ] Cadastro/movimentos e reserva; pergunta financeira e educativa com fontes, quatro etapas, Validation e rastros sanitizados; registrar fallback quando houver.
-- [ ] Continuação de conversa e isolamento com duas contas fictícias.
-- [ ] Comprovante confirmado uma vez, duplicação bloqueada, falhas de autorização e valor inválido sem gravação; offline/reconexão.
-- [ ] Timeout curto, retorno seguro, restauração de limites, consulta seguinte; Ollama desligado e religado. Verificar desconexão/liberação de recursos e, se observável, cessação da geração no servidor; não inferir esse último resultado apenas da resposta HTTP.
-- [ ] Registrar resultados efetivos no JSON (campo `revalidacao_real`) e revisar os três critérios de aceite antes de encerrar a issue.
+- [x] SHA obtido por `git rev-parse HEAD` e data/hardware/versões sem segredos.
+- [x] Compose e serviços reais iniciados em projeto isolado; modelo em `ollama list`, índice e carga fictícia conferidos.
+- [x] Cadastro/movimentos e reserva; pergunta financeira e educativa com fontes, quatro etapas, Validation e rastros sanitizados; registrar fallback quando houver.
+- [x] Continuação de conversa e isolamento com duas contas fictícias.
+- [x] Comprovante confirmado uma vez, duplicação bloqueada, falhas de autorização e valor inválido sem gravação; offline/reconexão.
+- [x] Timeout curto, retorno seguro, restauração de limites, consulta seguinte; Ollama desligado e religado. Verificar desconexão/liberação de recursos e, se observável, cessação da geração no servidor; não inferir esse último resultado apenas da resposta HTTP.
+- [x] Registrar os resultados no JSON, no campo `revalidacao_real`.
+- [ ] Revisar os três critérios de aceite antes de encerrar a issue.
 
 A aprovação deste documento não equivale à aprovação de uma execução ainda não realizada. Não é necessário publicar em produção nem integrar contas bancárias para cumprir a #102.
