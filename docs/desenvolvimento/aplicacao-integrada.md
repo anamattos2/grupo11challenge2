@@ -318,9 +318,9 @@ O PostgreSQL recebeu as migrações e a carga demo102, o Chroma indexou 32 trech
 e o Ollama carregou `qwen2.5:3b` (`357c53fb659c`). Os quatro serviços ficaram
 saudáveis, e o healthcheck retornou banco `ok`.
 
-A reserva retornou saldo de R$ 600 e meta de R$ 12.000 em 36.07 s.
-A continuação na mesma conversa levou 33.84 s. A consulta
-educativa retornou fontes com páginas em 29.02 s. As três
+A reserva retornou saldo de R$ 600 e meta de R$ 12.000 em 36,07 s.
+A continuação na mesma conversa levou 33,84 s. A consulta
+educativa retornou fontes com páginas em 29,02 s. As três
 consultas concluíram Research, Analysis, Validation e Communication.
 Outra conta fictícia não recebeu dados nem a conversa da primeira.
 
@@ -332,8 +332,8 @@ voltou ao reconectar. A sessão revogada retornou HTTP 401 em nova consulta.
 Com timeout de 1 s, seis requisições no Ollama terminaram em cerca de 1 s.
 As duas consultas do aplicativo responderam por regras em 3,38 s e 3,14 s.
 Com o Ollama desligado, a reserva respondeu com fonte financeira em
-0.62 s. Após restaurar o serviço e o timeout de 40 s, a
-consulta seguinte foi concluída em 51.19 s, com chamadas
+0,62 s. Após restaurar o serviço e o timeout de 40 s, a
+consulta seguinte foi concluída em 51,19 s, com chamadas
 HTTP 200 registradas pelo Ollama. O consumo interno do runner após o
 cancelamento não foi medido.
 
@@ -372,9 +372,9 @@ não foi medida.
 
 | Critério | Evidência | Situação |
 |---|---|---|
-| Web, chat, RAG, vetor, LLM, quatro agentes e memória integrados | PRs #176/#177; rastros históricos; CI #123 | Revalidado em 09/12; aguarda revisão |
-| README permite subir ambiente, banco, índice e dados fictícios | Seções 1–3; reprodução histórica com volumes novos e cache de imagens; CI Compose | Revalidado em 09/12; aguarda revisão |
-| Demonstração de cadastro, reserva com fontes, comprovante confirmado e falhas seguras sem integração bancária | Rastros históricos, roteiro manual e regressão automatizada | Revalidado em 09/12; aguarda revisão |
+| Web, chat, RAG, vetor, LLM, quatro agentes e memória integrados | PRs #176/#177; rastros históricos; CI #123; `revalidacao_real` (09/12) | Revalidado em 09/12; aguarda revisão |
+| README permite subir ambiente, banco, índice e dados fictícios | Seções 1–3; reprodução histórica com volumes novos e cache de imagens; CI Compose; `revalidacao_real` (09/12) | Revalidado em 09/12; aguarda revisão |
+| Demonstração de cadastro, reserva com fontes, comprovante confirmado e falhas seguras sem integração bancária | Rastros históricos, roteiro manual e regressão automatizada; `revalidacao_real` (09/12) | Revalidado em 09/12; aguarda revisão |
 
 ### Checklist da execução real
 

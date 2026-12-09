@@ -156,9 +156,9 @@ servidor ativo em `OLLAMA_BASE_URL`. O perfil 3B foi escolhido após o 7B não
 carregar no ambiente Docker histórico com cerca de 8 GB de memória.
 O [guia de execução integrada](aplicacao-integrada.md) registra consultas
 históricas com Ollama real e quatro agentes, com somas de etapas de 68,6 s e
-69,0 s. O SHA exato dessa execução não foi registrado; a revalidação com o
-cancelamento por prazo total do #177 continua pendente. Essas medições não
-comprovam a latência do desenvolvimento no host.
+69,0 s. O SHA exato dessa execução não foi registrado. A revalidação de
+09/12/2026, no commit `2b4fe43` com o #177, está registrada no mesmo guia.
+Essas medições não comprovam a latência do desenvolvimento no host.
 
 O padrão do cliente é 384 tokens e 40 s por chamada, limitado pelo tempo
 restante da etapa. Sem `CHAT_PRAZO_*`, os prazos do grafo são Research 20 s,

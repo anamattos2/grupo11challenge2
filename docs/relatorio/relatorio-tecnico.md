@@ -227,8 +227,9 @@ estão em `docs/desenvolvimento/evidencias-*.md`.
 - **Escopo da CI.** Inclui Vitest, build, backend com PostgreSQL e testes
   vetoriais, mas não executa a PWA no navegador com Playwright nem a
   demonstração completa com Chroma e Ollama reais. O guia integrado registra
-  execuções históricas, sem SHA exato da árvore originalmente testada; a
-  revalidação com o cancelamento de timeout atual permanece pendente.
+  execuções históricas, sem SHA exato da árvore originalmente testada, e a
+  revalidação de 09/12/2026 no commit `2b4fe43`, com timeout curto e Ollama
+  desligado e religado.
 - **Prazos e desempenho.** Os valores padrão do grafo são propostas. O perfil
   integrado usa 90 s por etapa e 240 s no total. Os rastros históricos
   registraram somas de etapas de 68,6 s e 69,0 s; não são medidas de latência
